@@ -1,0 +1,63 @@
+# ============================================
+# Beverly Tools – Netlify Configuration
+# ============================================
+
+[build]
+  publish = "."
+  # No build command needed – static HTML/CSS/JS site
+
+# Redirect www to non-www
+[[redirects]]
+  from = "https://www.beverlytools.xyz/*"
+  to = "https://beverlytools.xyz/:splat"
+  status = 301
+  force = true
+
+# Custom headers for performance & security
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Cache static assets aggressively
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.ico"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# HTML pages – short cache for fresh content
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+# Pretty URLs – serve index.html for directories
+[[redirects]]
+  from = "/tools/*"
+  to = "/tools/:splat/index.html"
+  status = 200
+  conditions = {Role = ["admin"]}
+
+# 404 fallback
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
