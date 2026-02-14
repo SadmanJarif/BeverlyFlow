@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, ChangeEvent, useEffect, DragEvent } from "react";
-import { Upload, Download, RefreshCw, X, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to: "png" | "jpg" | "jpeg" }) {
@@ -9,7 +8,7 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
     const [originalPreview, setOriginalPreview] = useState<string | null>(null);
     const [convertedPreview, setConvertedPreview] = useState<string | null>(null);
     const [quality, setQuality] = useState<number>(90);
-    const [fileInfo, setFileInfo] = useState<{ originalSize: string; newSize: string } | null>(null);
+    const [fileInfo, setFileInfo] = useState<{ name: string; originalSize: string; newSize: string } | null>(null);
     const [isConverting, setIsConverting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,12 +35,12 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
         reader.onload = (e) => {
             const result = e.target?.result as string;
             setOriginalPreview(result);
-            convertImage(result, quality, selectedFile.size);
+            convertImage(result, quality, selectedFile);
         };
         reader.readAsDataURL(selectedFile);
     };
 
-    const convertImage = (imgSrc: string, qualityValue: number, originalSizeBytes: number) => {
+    const convertImage = (imgSrc: string, qualityValue: number, currentFile: File) => {
         setIsConverting(true);
         const img = new Image();
         img.onload = () => {
@@ -51,7 +50,7 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
 
             const ctx = canvas.getContext('2d');
             if (ctx) {
-                // Draw white background for JPG (transparency handling)
+                // Draw white background for JPG
                 if (to === 'jpg' || to === 'jpeg') {
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -68,7 +67,8 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
                 const sizeInBytes = (base64Length * 3) / 4;
 
                 setFileInfo({
-                    originalSize: formatFileSize(originalSizeBytes),
+                    name: currentFile.name,
+                    originalSize: formatFileSize(currentFile.size),
                     newSize: formatFileSize(sizeInBytes)
                 });
                 setIsConverting(false);
@@ -80,26 +80,25 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
     // Re-convert when quality changes
     useEffect(() => {
         if (originalPreview && file) {
-            // Debounce slightly for slider performance
             const timer = setTimeout(() => {
-                convertImage(originalPreview, quality, file.size);
-            }, 100);
+                convertImage(originalPreview, quality, file);
+            }, 50); // Faster debounce
             return () => clearTimeout(timer);
         }
     }, [quality]);
 
     const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        e.currentTarget.classList.add('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/20');
+        e.currentTarget.classList.add('border-[#764ba2]', 'bg-[#e8e9ff]', 'scale-[1.02]');
     };
 
     const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
-        e.currentTarget.classList.remove('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/20');
+        e.currentTarget.classList.remove('border-[#764ba2]', 'bg-[#e8e9ff]', 'scale-[1.02]');
     };
 
     const handleDrop = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        e.currentTarget.classList.remove('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/20');
+        e.currentTarget.classList.remove('border-[#764ba2]', 'bg-[#e8e9ff]', 'scale-[1.02]');
         const droppedFile = e.dataTransfer.files[0];
         if (droppedFile) processFile(droppedFile);
     };
@@ -125,87 +124,85 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto">
-            {/* Main Card */}
-            <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-xl ring-1 ring-gray-900/5 p-6 md:p-10 transition-all">
+        <div className="flex justify-center items-center p-5 font-[family-name:var(--font-geist-sans)]">
+            <style jsx>{`
+                input[type="range"]::-webkit-slider-thumb {
+                    -webkit-appearance: none;
+                    appearance: none;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: #667eea;
+                    cursor: pointer;
+                }
+                input[type="range"]::-moz-range-thumb {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: #667eea;
+                    cursor: pointer;
+                    border: none;
+                }
+            `}</style>
 
-                {/* Upload Section */}
+            <div className="bg-white rounded-[20px] shadow-[0_20px_60px_rgba(0,0,0,0.3)] p-[40px] max-w-[600px] w-full text-black">
+                <h1 className="text-[#333] text-center mb-[10px] text-[28px] font-bold">
+                    {from.toUpperCase()} to {to.toUpperCase()} Converter
+                </h1>
+                <p className="text-center text-[#666] mb-[30px] text-[14px]">
+                    Convert your {from.toUpperCase()} images to {to.toUpperCase()} format with quality control
+                </p>
+
                 {!file ? (
                     <div
-                        className="group border-3 border-dashed border-indigo-300 dark:border-indigo-700 hover:border-indigo-500 dark:hover:border-indigo-500 bg-indigo-50/50 dark:bg-zinc-800/50 hover:bg-indigo-50 dark:hover:bg-zinc-800 rounded-2xl p-12 text-center cursor-pointer transition-all duration-300 transform hover:scale-[1.01]"
+                        className="border-[3px] border-dashed border-[#667eea] rounded-[15px] py-[50px] px-[20px] text-center cursor-pointer transition-all duration-300 bg-[#f8f9ff] hover:border-[#764ba2] hover:bg-[#f0f1ff]"
                         onClick={() => fileInputRef.current?.click()}
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
                     >
+                        <div className="text-[48px] mb-[15px] text-[#667eea]">📁</div>
+                        <div className="text-[#666] text-[16px] mb-[10px]">Click to upload or drag and drop</div>
+                        <div className="text-[#999] text-[13px]">{from.toUpperCase()} files only</div>
                         <input
                             type="file"
+                            id="fileInput"
                             ref={fileInputRef}
                             onChange={(e) => {
                                 const f = e.target.files?.[0];
                                 if (f) processFile(f);
                             }}
-                            accept={from === 'png' ? ".png,image/png" : ".jpg,.jpeg,image/jpeg,image/jpg"}
-                            className="hidden"
+                            accept={from === 'png' ? ".png" : ".jpg,.jpeg"}
+                            style={{ display: 'none' }}
                         />
-                        <div className="bg-white dark:bg-zinc-700 p-5 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6 shadow-md group-hover:scale-110 transition-transform">
-                            <Upload className="h-10 w-10 text-indigo-600 dark:text-indigo-400" />
-                        </div>
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-                            Click to upload or drag and drop
-                        </h3>
-                        <p className="text-gray-500 dark:text-gray-400 font-medium">
-                            {from.toUpperCase()} files only
-                        </p>
                     </div>
                 ) : (
-                    <div className="animate-in fade-in zoom-in duration-300 space-y-8">
-
-                        {/* Previews Grid */}
-                        <div className="grid md:grid-cols-2 gap-8">
-                            {/* Original */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">Original PNG</span>
-                                    <span className="text-xs font-mono bg-gray-100 dark:bg-zinc-800 px-2 py-1 rounded text-gray-600 dark:text-gray-400">{fileInfo?.originalSize}</span>
-                                </div>
-                                <div className="aspect-[4/3] bg-gray-100 dark:bg-zinc-800 rounded-xl border-2 border-gray-200 dark:border-zinc-700 overflow-hidden flex items-center justify-center relative group">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={originalPreview || ''} alt="Original" className="max-w-full max-h-full object-contain p-2" />
-                                </div>
+                    <div className="mt-[30px] block animate-in fade-in duration-300">
+                        <div className="flex gap-[20px] mb-[20px] flex-wrap sm:flex-nowrap">
+                            <div className="flex-1 min-w-[200px]">
+                                <div className="font-[600] text-[#333] mb-[10px] text-[14px]">Original {from.toUpperCase()}</div>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={originalPreview || ''}
+                                    alt="Original"
+                                    className="w-full h-[200px] object-contain rounded-[10px] bg-[#f5f5f5] border-[2px] border-[#e0e0e0]"
+                                />
                             </div>
-
-                            {/* Converted */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-bold text-green-600 dark:text-green-400 uppercase tracking-wide">Converted JPG</span>
-                                    <span className="text-xs font-mono bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded text-green-600 dark:text-green-400">
-                                        {isConverting ? 'Calculating...' : fileInfo?.newSize}
-                                    </span>
-                                </div>
-                                <div className="aspect-[4/3] bg-gray-100 dark:bg-zinc-800 rounded-xl border-2 border-green-200 dark:border-green-900/30 overflow-hidden flex items-center justify-center relative">
-                                    {isConverting ? (
-                                        <div className="flex flex-col items-center gap-3 text-indigo-600 dark:text-indigo-400">
-                                            <RefreshCw className="h-8 w-8 animate-spin" />
-                                            <span className="text-sm font-medium">Processing...</span>
-                                        </div>
-                                    ) : (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img src={convertedPreview || ''} alt="Converted" className="max-w-full max-h-full object-contain p-2" />
-                                    )}
-                                </div>
+                            <div className="flex-1 min-w-[200px]">
+                                <div className="font-[600] text-[#333] mb-[10px] text-[14px]">Converted {to.toUpperCase()}</div>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={convertedPreview || ''}
+                                    alt="Converted"
+                                    className="w-full h-[200px] object-contain rounded-[10px] bg-[#f5f5f5] border-[2px] border-[#e0e0e0]"
+                                />
                             </div>
                         </div>
 
-                        {/* Controls */}
-                        <div className="bg-gray-50 dark:bg-zinc-800/50 rounded-xl p-6 border border-gray-100 dark:border-zinc-700/50">
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                                    <ImageIcon className="h-4 w-4" /> Quality
-                                </span>
-                                <span className="text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-900/20 px-3 py-1 rounded-full text-sm">
-                                    {quality}%
-                                </span>
+                        <div className="my-[20px]">
+                            <div className="flex justify-between mb-[10px] font-[600] text-[#333] text-[14px]">
+                                <span>JPG Quality</span>
+                                <span className="text-[#667eea]">{quality}%</span>
                             </div>
                             <input
                                 type="range"
@@ -213,23 +210,37 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
                                 max="100"
                                 value={quality}
                                 onChange={(e) => setQuality(Number(e.target.value))}
-                                className="w-full h-2 bg-gray-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                                className="w-full h-[8px] rounded-[5px] bg-[#e0e0e0] outline-none appearance-none"
                             />
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex gap-4 pt-4">
+                        <div className="bg-[#f8f9ff] p-[15px] rounded-[10px] my-[20px] text-[13px] text-[#666]">
+                            <div className="flex justify-between mb-[8px]">
+                                <span className="font-[600]">Original file:</span>
+                                <span>{fileInfo?.name}</span>
+                            </div>
+                            <div className="flex justify-between mb-[8px]">
+                                <span className="font-[600]">Original size:</span>
+                                <span>{fileInfo?.originalSize}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="font-[600]">New size:</span>
+                                <span>{isConverting ? 'Calculating...' : fileInfo?.newSize}</span>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-[10px] mt-[20px] flex-col sm:flex-row">
                             <button
                                 onClick={handleDownload}
-                                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                                className="flex-1 p-[15px_30px] border-none rounded-[10px] text-[16px] font-[600] cursor-pointer transition-all duration-300 bg-[linear-gradient(135deg,#667eea_0%,#764ba2_100%)] text-white hover:-translate-y-[2px] hover:shadow-[0_5px_20px_rgba(102,126,234,0.4)]"
                             >
-                                <Download className="h-5 w-5" /> Download JPG
+                                Download {to.toUpperCase()}
                             </button>
                             <button
                                 onClick={handleReset}
-                                className="flex-1 bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-200 font-bold py-4 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
+                                className="flex-1 p-[15px_30px] border-none rounded-[10px] text-[16px] font-[600] cursor-pointer transition-all duration-300 bg-[#f0f0f0] text-[#666] hover:bg-[#e0e0e0]"
                             >
-                                <X className="h-5 w-5" /> Start Over
+                                Upload New Image
                             </button>
                         </div>
                     </div>
@@ -238,5 +249,3 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
         </div>
     );
 }
-
-
