@@ -57,6 +57,7 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
 
     const convertImage = (imgSrc: string, qualityValue: number, currentFile: File) => {
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.onload = () => {
             const canvas = document.createElement('canvas');
             canvas.width = img.width;
@@ -75,8 +76,9 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
 
                 // Convert
                 const mimeType = to === 'png' ? 'image/png' : 'image/jpeg';
-                // quality valid for image/jpeg and image/webp
-                const dataUrl = canvas.toDataURL(mimeType, qualityValue / 100);
+                // quality valid for image/jpeg and image/webp - use proper quality for JPEG
+                const quality = mimeType === 'image/jpeg' ? qualityValue / 100 : undefined;
+                const dataUrl = canvas.toDataURL(mimeType, quality);
                 setConvertedPreview(dataUrl);
 
                 // Calculate new size
@@ -88,6 +90,9 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
                     newSize: formatFileSize(sizeInBytes)
                 }) : null);
             }
+        };
+        img.onerror = () => {
+            alert('Failed to load image. Please try again.');
         };
         img.src = imgSrc;
     };
