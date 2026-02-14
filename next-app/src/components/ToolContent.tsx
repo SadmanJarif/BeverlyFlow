@@ -1,80 +1,157 @@
 import { Tool } from "@/lib/tools";
 
 export function ToolContent({ tool }: { tool: Tool }) {
+    switch (tool.type) {
+        case 'calculator':
+            return <CalculatorTemplate tool={tool} />;
+        case 'converter':
+            return <ConverterTemplate tool={tool} />;
+        case 'generator':
+            return <GeneratorTemplate tool={tool} />;
+        default:
+            return <DefaultTemplate tool={tool} />;
+    }
+}
+
+function CalculatorTemplate({ tool }: { tool: Tool }) {
     return (
         <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
             <h2>What is the {tool.name}?</h2>
             <p>
-                In today&apos;s digital landscape, having access to reliable, fast, and free online tools is essential for professionals, students, and everyday users alike.
-                Whether you are a web developer, content creator, marketer, or simply someone who needs to get things done quickly, the right tool can save you hours of manual work.
-                Our free <strong>{tool.name}</strong> is designed to handle {tool.description.toLowerCase()} with precision and speed, all within your browser.
-                No downloads, no installations, no account creation — just visit the page and start using it immediately.
+                The <strong>{tool.name}</strong> is a specialized utility designed to help you {tool.description.toLowerCase()} quickly and accurately.
+                Whether for professional projects, academic studies, or personal use, obtaining precise calculations is crucial.
+                Our tool eliminates the need for manual formulas and reduces the risk of human error.
             </p>
 
-            <h2>Why You Need a {tool.name}</h2>
+            <h2>How to Calculate</h2>
             <p>
-                The {tool.name} from Beverly Tools is a browser-based utility that allows you to {tool.description.toLowerCase()} instantly.
-                Unlike desktop software that requires installation and often costs money, our tool runs entirely in your web browser.
-                This means it works on any device — Windows, Mac, Linux, Chromebook, tablets, and even smartphones.
-                Your data never leaves your device, ensuring complete privacy and security.
-                The tool processes everything locally using JavaScript, so there is no server-side processing, no data storage, and no risk of your information being compromised.
+                Using this calculator is simple:
+            </p>
+            <ol>
+                <li>Input the required values into the fields above.</li>
+                <li>Check your units (if applicable) to ensure accuracy.</li>
+                <li>Click the "Calculate" button path to see the results instantly.</li>
+            </ol>
+            <p>
+                The tool uses standard industry formulas to process your input and provide reliable data for your needs.
             </p>
 
-            <h2>How to Use {tool.name}</h2>
-            <p>Using our free {tool.name.toLowerCase()} is simple and straightforward. Follow these steps to get started:</p>
+            <h2>Accuracy & Reliability</h2>
+            <p>
+                Our {tool.name} is built with precision in mind. We use verified algorithms to ensure that every result is mathematically correct.
+                However, for critical engineering or financial decisions, we always recommend double-checking with a professional.
+            </p>
+
+            <h2>Frequently Asked Questions</h2>
+            <FAQ tool={tool} />
+        </article>
+    );
+}
+
+function ConverterTemplate({ tool }: { tool: Tool }) {
+    return (
+        <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
+            <h2>Convert {tool.name.replace(' Converter', '').replace(' to ', ' to ')} Instantly</h2>
+            <p>
+                Need to transform files or units? The <strong>{tool.name}</strong> makes it effortless.
+                Instead of installing heavy software or registering for complex services, you can perform your conversion right here in the browser.
+            </p>
+
+            <h2>How to Use This Converter</h2>
             <ol>
-                <li><strong>Navigate to the tool page</strong> — You are already here! Scroll up to find the {tool.name} interface.</li>
-                <li><strong>Enter your input</strong> — Depending on the tool, this could be text, numbers, a file upload, or specific parameters. Follow the labels and placeholders for guidance.</li>
-                <li><strong>Click the process button</strong> — The tool will instantly process your input and display the results.</li>
-                <li><strong>Review the output</strong> — Check the results to make sure they meet your expectations.</li>
-                <li><strong>Copy or download</strong> — Use the copy button to grab the results, or download them if applicable.</li>
+                <li>Upload your file or enter the value you wish to convert.</li>
+                <li>Select your desired output format or unit.</li>
+                <li>Click "Convert" and download or copy the result immediately.</li>
             </ol>
 
-            <h2>Key Benefits</h2>
+            <h2>Why Use Our Online Converter?</h2>
             <ul>
-                <li><strong>100% free forever</strong> — No hidden charges, no premium tiers, no trial periods. This tool is completely free to use, now and always.</li>
-                <li><strong>No signup required</strong> — Start using the tool immediately without creating an account or providing your email address.</li>
-                <li><strong>Privacy first</strong> — All processing happens directly in your browser. We never upload, store, or transmit your data to any server.</li>
-                <li><strong>Lightning fast</strong> — Results are generated instantly because everything is processed locally on your device.</li>
-                <li><strong>Cross-platform compatibility</strong> — Works on desktop computers, laptops, tablets, and smartphones. Any modern web browser will work.</li>
+                <li><strong>Speed:</strong> Get results in seconds.</li>
+                <li><strong>Privacy:</strong> Files are processed locally where possible.</li>
+                <li><strong>Quality:</strong> High-fidelity conversions without watermarks.</li>
             </ul>
 
             <h2>Frequently Asked Questions</h2>
-            <div className="space-y-4">
-                <details className="group">
-                    <summary className="flex justify-between items-center font-medium cursor-pointer list-none">
-                        <span>Is {tool.name} really free?</span>
-                        <span className="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p className="text-gray-600 dark:text-gray-300 mt-3 group-open:animate-fadeIn">
-                        Yes! {tool.name} is completely free to use with no limits, no signup, and no credit card required.
-                    </p>
-                </details>
-                <details className="group">
-                    <summary className="flex justify-between items-center font-medium cursor-pointer list-none">
-                        <span>Is my data safe?</span>
-                        <span className="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p className="text-gray-600 dark:text-gray-300 mt-3 group-open:animate-fadeIn">
-                        Absolutely. All processing happens directly in your browser using JavaScript. Your data never leaves your device.
-                    </p>
-                </details>
-                <details className="group">
-                    <summary className="flex justify-between items-center font-medium cursor-pointer list-none">
-                        <span>Does it work on mobile?</span>
-                        <span className="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p className="text-gray-600 dark:text-gray-300 mt-3 group-open:animate-fadeIn">
-                        Yes, {tool.name} is fully responsive and works great on smartphones and tablets.
-                    </p>
-                </details>
-            </div>
+            <FAQ tool={tool} />
         </article>
+    );
+}
+
+function GeneratorTemplate({ tool }: { tool: Tool }) {
+    return (
+        <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
+            <h2>Generate {tool.name.replace(' Generator', '')} Online</h2>
+            <p>
+                Create {tool.description.toLowerCase()} with our free <strong>{tool.name}</strong>.
+                Whether you need random data, secure passwords, or structured code, this tool delivers custom results tailored to your specifications.
+            </p>
+
+            <h2>Customization Options</h2>
+            <p>
+                Our generator allows you to tweak various settings to get exactly what you need.
+                Adjust output length, complexity, formatting, and more using the controls provided above.
+            </p>
+
+            <h2>How It Works</h2>
+            <ol>
+                <li>Configure your desired settings.</li>
+                <li>Click "Generate" to create your output.</li>
+                <li>Copy the result to your clipboard or download it.</li>
+            </ol>
+
+            <h2>Frequently Asked Questions</h2>
+            <FAQ tool={tool} />
+        </article>
+    );
+}
+
+function DefaultTemplate({ tool }: { tool: Tool }) {
+    return (
+        <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
+            <h2>About {tool.name}</h2>
+            <p>
+                The {tool.name} is a powerful online utility that allows you to {tool.description.toLowerCase()}.
+                It is designed for speed, ease of use, and privacy.
+            </p>
+
+            <h2>Features</h2>
+            <ul>
+                <li>Free to use</li>
+                <li>No signup required</li>
+                <li>Works on all devices</li>
+            </ul>
+
+            <h2>Frequently Asked Questions</h2>
+            <FAQ tool={tool} />
+        </article>
+    );
+}
+
+function FAQ({ tool }: { tool: Tool }) {
+    return (
+        <div className="space-y-4">
+            <details className="group">
+                <summary className="flex justify-between items-center font-medium cursor-pointer list-none">
+                    <span>Is this {tool.name} free?</span>
+                    <span className="transition group-open:rotate-180">
+                        <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                    </span>
+                </summary>
+                <p className="text-gray-600 dark:text-gray-300 mt-3 group-open:animate-fadeIn">
+                    Yes, it is 100% free with no usage limits.
+                </p>
+            </details>
+            <details className="group">
+                <summary className="flex justify-between items-center font-medium cursor-pointer list-none">
+                    <span>Is my data private?</span>
+                    <span className="transition group-open:rotate-180">
+                        <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                    </span>
+                </summary>
+                <p className="text-gray-600 dark:text-gray-300 mt-3 group-open:animate-fadeIn">
+                    Yes. We prioritize client-side processing to ensure your data stays on your device.
+                </p>
+            </details>
+        </div>
     );
 }

@@ -23,6 +23,7 @@ export interface Tool {
     description: string;
     category: string;
     icon: any;
+    type: 'calculator' | 'converter' | 'generator' | 'web';
     popular?: boolean;
 }
 
@@ -70,6 +71,7 @@ export const allTools: Tool[] = [
         name: "Roofing Calculator",
         description: "Calculate the area of a roof and estimated shingles needed.",
         category: "construction",
+        type: "calculator",
         icon: Construction,
         popular: true
     },
@@ -78,6 +80,7 @@ export const allTools: Tool[] = [
         name: "Concrete Calculator",
         description: "Determine the amount of concrete needed for slabs, footings, and columns.",
         category: "construction",
+        type: "calculator",
         icon: Construction
     },
     {
@@ -85,6 +88,7 @@ export const allTools: Tool[] = [
         name: "BMI Calculator",
         description: "Calculate Body Mass Index to understand your healthy weight range.",
         category: "health",
+        type: "calculator",
         icon: Activity,
         popular: true
     },
@@ -93,6 +97,7 @@ export const allTools: Tool[] = [
         name: "Loan Calculator",
         description: "Calculate monthly loan payments and total interest.",
         category: "finance",
+        type: "calculator",
         icon: BadgeDollarSign,
         popular: true
     }
