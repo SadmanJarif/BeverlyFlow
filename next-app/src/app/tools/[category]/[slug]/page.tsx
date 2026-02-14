@@ -53,8 +53,20 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                     {tool.slug === 'jpg-to-png' && (
                         <ImageConverter from="jpg" to="png" />
                     )}
+                    {tool.slug === 'png-to-webp' && (
+                        <ImageConverter from="png" to="webp" />
+                    )}
+                    {tool.slug === 'jpg-to-webp' && (
+                        <ImageConverter from="jpg" to="webp" />
+                    )}
+                    {tool.slug === 'webp-to-png' && (
+                        <ImageConverter from="webp" to="png" />
+                    )}
+                    {tool.slug === 'webp-to-jpg' && (
+                        <ImageConverter from="webp" to="jpg" />
+                    )}
                     {/* Fallback for other tools (Phase 2 placeholder) */}
-                    {!['png-to-jpg', 'jpg-to-png'].includes(tool.slug) && (
+                    {!['png-to-jpg', 'jpg-to-png', 'png-to-webp', 'jpg-to-webp', 'webp-to-png', 'webp-to-jpg'].includes(tool.slug) && (
                         <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 text-center">
                             <p className="text-gray-500">Tool interface coming soon...</p>
                             <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
