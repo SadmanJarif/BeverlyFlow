@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, DragEvent } from "react";
 import styles from "./ImageConverter.module.css";
 import { cn } from "@/lib/utils";
 
-export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to: "png" | "jpg" | "jpeg" }) {
+export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "webp"; to: "png" | "jpg" | "jpeg" | "webp" }) {
     const [file, setFile] = useState<File | null>(null);
     const [originalPreview, setOriginalPreview] = useState<string | null>(null);
     const [convertedPreview, setConvertedPreview] = useState<string | null>(null);
@@ -25,13 +25,16 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
 
     const processFile = (selectedFile: File) => {
         // Validate file type
-        const validTypes = from === 'png' ? ['image/png'] : ['image/jpeg', 'image/jpg'];
-        // Double check against User's strict requirement for 'png' if from is png
-        if (from === 'png' && selectedFile.type !== 'image/png') {
-            alert('Please upload a PNG file');
-            return;
+        let validTypes: string[] = [];
+        if (from === 'png') {
+            validTypes = ['image/png'];
+        } else if (from === 'webp') {
+            validTypes = ['image/webp'];
+        } else {
+            validTypes = ['image/jpeg', 'image/jpg'];
         }
-        if (from !== 'png' && !validTypes.includes(selectedFile.type)) {
+
+        if (!validTypes.includes(selectedFile.type)) {
             alert(`Please upload a ${from.toUpperCase()} file`);
             return;
         }
@@ -56,45 +59,62 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
     };
 
     const convertImage = (imgSrc: string, qualityValue: number, currentFile: File) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
+        // Use a timeout to ensure the image source is set after all event listeners are configured
+        setTimeout(() => {
+            const img = new Image();
+            // Don't set crossOrigin for data URLs - it can cause issues
+            
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
 
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-                // Draw white background if converting to JPG (transparency handling)
-                // User code specifically does this for PNG->JPG
-                if (to === 'jpg' || to === 'jpeg') {
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        alert('Failed to get canvas context');
+                        return;
+                    }
+
+                    // Draw white background if converting to JPG (transparency handling)
+                    if (to === 'jpg' || to === 'jpeg') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+
+                    ctx.drawImage(img, 0, 0);
+
+                    // Convert to the target format
+                    let mimeType = 'image/jpeg';
+                    if (to === 'png') {
+                        mimeType = 'image/png';
+                    } else if (to === 'webp') {
+                        mimeType = 'image/webp';
+                    }
+                    const qualityParam = (mimeType === 'image/jpeg' || mimeType === 'image/webp') ? qualityValue / 100 : undefined;
+                    const dataUrl = canvas.toDataURL(mimeType, qualityParam);
+                    setConvertedPreview(dataUrl);
+
+                    // Calculate new size
+                    const base64Length = dataUrl.length - `data:${mimeType};base64,`.length;
+                    const sizeInBytes = (base64Length * 3) / 4;
+
+                    setFileInfo(prev => prev ? ({
+                        ...prev,
+                        newSize: formatFileSize(sizeInBytes)
+                    }) : null);
+                } catch (error) {
+                    console.error('Error during image conversion:', error);
+                    alert('Error converting image. Please try again.');
                 }
+            };
 
-                ctx.drawImage(img, 0, 0);
+            img.onerror = () => {
+                alert('Failed to load image. Please try again.');
+            };
 
-                // Convert
-                const mimeType = to === 'png' ? 'image/png' : 'image/jpeg';
-                // quality valid for image/jpeg and image/webp - use proper quality for JPEG
-                const quality = mimeType === 'image/jpeg' ? qualityValue / 100 : undefined;
-                const dataUrl = canvas.toDataURL(mimeType, quality);
-                setConvertedPreview(dataUrl);
-
-                // Calculate new size
-                const base64Length = dataUrl.length - `data:${mimeType};base64,`.length;
-                const sizeInBytes = (base64Length * 3) / 4;
-
-                setFileInfo(prev => prev ? ({
-                    ...prev,
-                    newSize: formatFileSize(sizeInBytes)
-                }) : null);
-            }
-        };
-        img.onerror = () => {
-            alert('Failed to load image. Please try again.');
-        };
-        img.src = imgSrc;
+            img.src = imgSrc;
+        }, 0);
     };
 
     // Re-convert when quality changes
@@ -127,7 +147,9 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
     const handleDownload = () => {
         if (convertedPreview && file) {
             const link = document.createElement('a');
-            const fileName = file.name.replace(new RegExp(`\\.${from}$`, 'i'), `.${to}`);
+            // Extract the original extension and replace it
+            const originalExt = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+            const fileName = file.name.substring(0, file.name.lastIndexOf('.')) + `.${to}`;
             link.download = fileName;
             link.href = convertedPreview;
             document.body.appendChild(link);
@@ -165,7 +187,7 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg"; to:
                         <input
                             type="file"
                             id="fileInput"
-                            accept={from === 'png' ? ".png,image/png" : ".jpg,.jpeg,image/jpeg"}
+                            accept={from === 'png' ? ".png,image/png" : from === 'webp' ? ".webp,image/webp" : ".jpg,.jpeg,image/jpeg"}
                             ref={fileInputRef}
                             onChange={(e) => {
                                 const f = e.target.files?.[0];

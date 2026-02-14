@@ -109,6 +109,127 @@ export const allTools: Tool[] = [
         type: "converter",
         icon: ImageIcon,
         popular: true
+    },
+    {
+        slug: "jpg-to-png",
+        name: "JPG to PNG Converter",
+        description: "Convert JPG images to PNG format with transparency support.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon,
+        popular: true
+    },
+    {
+        slug: "png-to-webp",
+        name: "PNG to WebP Converter",
+        description: "Convert PNG images to modern WebP format for better compression.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "jpg-to-webp",
+        name: "JPG to WebP Converter",
+        description: "Convert JPG images to WebP format for improved quality and smaller file sizes.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "webp-to-png",
+        name: "WebP to PNG Converter",
+        description: "Convert WebP images to PNG format.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "webp-to-jpg",
+        name: "WebP to JPG Converter",
+        description: "Convert WebP images to JPG format.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-compressor",
+        name: "Image Compressor",
+        description: "Compress your images while maintaining quality.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-resizer",
+        name: "Image Resizer",
+        description: "Resize images to specific dimensions with aspect ratio control.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-rotator",
+        name: "Image Rotator",
+        description: "Rotate your images to any angle.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-flipper",
+        name: "Image Flipper",
+        description: "Flip or mirror your images horizontally or vertically.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-watermark",
+        name: "Image Watermark",
+        description: "Add text watermarks to protect your images.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-cropper",
+        name: "Image Cropper",
+        description: "Crop images to remove unwanted portions.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "favicon-generator",
+        name: "Favicon Generator",
+        description: "Generate favicon files from your images.",
+        category: "image-tools",
+        type: "generator",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-to-base64",
+        name: "Image to Base64",
+        description: "Convert images to Base64 encoded strings.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "image-color-extractor",
+        name: "Image Color Extractor",
+        description: "Extract dominant colors from your images.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon
+    },
+    {
+        slug: "qr-code-generator",
+        name: "QR Code Generator",
+        description: "Generate QR codes from text or URLs.",
+        category: "digital",
+        type: "generator",
+        icon: ImageIcon
     }
 ];
 
