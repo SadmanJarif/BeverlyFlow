@@ -100,6 +100,15 @@ export const allTools: Tool[] = [
         type: "calculator",
         icon: BadgeDollarSign,
         popular: true
+    },
+    {
+        slug: "png-to-jpg",
+        name: "PNG to JPG Converter",
+        description: "Convert PNG images to JPG format instantly.",
+        category: "image-tools",
+        type: "converter",
+        icon: ImageIcon,
+        popular: true
     }
 ];
 

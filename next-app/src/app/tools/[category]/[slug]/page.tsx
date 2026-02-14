@@ -21,6 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     };
 }
 
+import { ImageConverter } from "@/components/tools/ImageConverter";
+
 export default async function ToolPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
     const { category, slug } = await params;
     const tool = getTool(slug);
@@ -44,15 +46,22 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                     </p>
                 </div>
 
-                {/* Tool Interface Placeholder */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 mb-12">
-                    <div className="text-center py-12">
-                        <p className="text-gray-500">Tool interface loading...</p>
-                        {/* In Phase 2, this will be replaced by the actual calculator component */}
-                        <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
-                            Input fields and calculation logic will be rendered here.
+                <div className="mb-12">
+                    {tool.slug === 'png-to-jpg' && (
+                        <ImageConverter from="png" to="jpg" />
+                    )}
+                    {tool.slug === 'jpg-to-png' && (
+                        <ImageConverter from="jpg" to="png" />
+                    )}
+                    {/* Fallback for other tools (Phase 2 placeholder) */}
+                    {!['png-to-jpg', 'jpg-to-png'].includes(tool.slug) && (
+                        <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 text-center">
+                            <p className="text-gray-500">Tool interface coming soon...</p>
+                            <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
+                                This {tool.type} is under development.
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <ToolContent tool={tool} />
