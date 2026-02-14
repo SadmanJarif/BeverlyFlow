@@ -173,7 +173,7 @@ function renderHeader() {
   <header class="header" id="header">
     <div class="header-inner">
       <a href="${BASE}index.html" class="header-logo">
-        <img src="${BASE}Logo.png" alt="Beverly Tools" height="36">
+        <img src="${BASE}Logo.png" alt="Beverly Tools" height="44">
       </a>
       <nav class="header-nav" id="desktopNav">
         <a href="${BASE}index.html" class="${isActive('index') || currentPath.endsWith('/') ? 'active' : ''}">Home</a>
@@ -234,7 +234,7 @@ function renderFooter() {
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-logo">
-            <img src="${BASE}Logo Light.png" alt="Beverly Tools" height="36">
+            <img src="${BASE}Logo Light.png" alt="Beverly Tools" height="44">
           </div>
           <p>Beverly Tools offers 100% free online tools for everyday tasks. No signup required, no usage limits. From text tools to calculators, image converters to SEO tools – everything you need in one place.</p>
         </div>
