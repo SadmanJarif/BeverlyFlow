@@ -124,6 +124,24 @@ const tools = {
     { slug: 'pressure-converter', name: 'Pressure Converter', icon: '🔧', desc: 'Convert pressures.', type: 'converter', conv: 'pressure' },
     { slug: 'energy-converter', name: 'Energy Converter', icon: '⚡', desc: 'Convert energy units.', type: 'converter', conv: 'energy' },
     { slug: 'time-converter', name: 'Time Converter', icon: '⏱️', desc: 'Convert time units.', type: 'converter', conv: 'time' },
+  ],
+  'energy-calculators': [
+    { slug: 'solar-panel-calculator', name: 'Solar Panel Calculator', icon: '☀️', desc: 'Calculate how many solar panels you need based on energy usage.', type: 'energy' },
+    { slug: 'solar-roi-calculator', name: 'Solar ROI Calculator', icon: '💰', desc: 'Calculate return on investment for solar panel installation.', type: 'energy' },
+    { slug: 'solar-savings-calculator', name: 'Solar Savings Calculator', icon: '🏠', desc: 'Estimate monthly and yearly savings from solar panels.', type: 'energy' },
+    { slug: 'solar-battery-calculator', name: 'Solar Battery Calculator', icon: '🔋', desc: 'Size battery storage for your solar energy system.', type: 'energy' },
+    { slug: 'solar-panel-angle-calculator', name: 'Solar Panel Angle Calculator', icon: '📐', desc: 'Calculate optimal tilt angle for solar panels by latitude.', type: 'energy' },
+    { slug: 'wind-energy-calculator', name: 'Wind Energy Calculator', icon: '💨', desc: 'Calculate energy output from wind turbines.', type: 'energy' },
+    { slug: 'wind-turbine-size-calculator', name: 'Wind Turbine Size Calculator', icon: '🌀', desc: 'Determine the right turbine size for your energy needs.', type: 'energy' },
+    { slug: 'wind-speed-power-calculator', name: 'Wind Speed Power Calculator', icon: '🌬️', desc: 'Calculate power output at different wind speeds.', type: 'energy' },
+    { slug: 'hydro-power-calculator', name: 'Hydro Power Calculator', icon: '🌊', desc: 'Calculate hydroelectric power potential from water flow.', type: 'energy' },
+    { slug: 'electricity-cost-calculator', name: 'Electricity Cost Calculator', icon: '💡', desc: 'Calculate electricity costs from usage and rate.', type: 'energy' },
+    { slug: 'energy-consumption-calculator', name: 'Energy Consumption Calculator', icon: '🔌', desc: 'Calculate total energy consumption of your appliances.', type: 'energy' },
+    { slug: 'carbon-footprint-calculator', name: 'Carbon Footprint Calculator', icon: '🌍', desc: 'Estimate CO₂ emissions from your energy usage.', type: 'energy' },
+    { slug: 'led-savings-calculator', name: 'LED Savings Calculator', icon: '💡', desc: 'Calculate savings from switching to LED lighting.', type: 'energy' },
+    { slug: 'ac-energy-cost-calculator', name: 'AC Energy Cost Calculator', icon: '❄️', desc: 'Calculate air conditioning running costs.', type: 'energy' },
+    { slug: 'ev-charging-cost-calculator', name: 'EV Charging Cost Calculator', icon: '🚗', desc: 'Calculate electric vehicle charging costs.', type: 'energy' },
+    { slug: 'power-generator-size-calculator', name: 'Power Generator Size Calculator', icon: '⚡', desc: 'Calculate the right generator size for backup power.', type: 'energy' },
   ]
 };
 
@@ -263,7 +281,7 @@ function toolHTML(tool, cat) {
 }
 
 function getCatName(cat) {
-  const map = { generators: 'Generators', 'image-tools': 'Image Tools', 'text-tools': 'Text Tools', calculators: 'Calculators', 'seo-tools': 'SEO Tools', 'dev-tools': 'Developer Tools', 'social-media-tools': 'Social Media', converters: 'Converters' };
+  const map = { generators: 'Generators', 'image-tools': 'Image Tools', 'text-tools': 'Text Tools', calculators: 'Calculators', 'seo-tools': 'SEO Tools', 'dev-tools': 'Developer Tools', 'social-media-tools': 'Social Media', converters: 'Converters', 'energy-calculators': 'Energy Calculators' };
   return map[cat] || cat;
 }
 

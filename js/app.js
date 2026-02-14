@@ -126,6 +126,24 @@ const TOOLS = [
     { name: 'Pressure Converter', slug: 'pressure-converter', category: 'Converters', categorySlug: 'converters', icon: '🔧', desc: 'Convert between PSI, bar, atm, Pascal, and more.' },
     { name: 'Energy Converter', slug: 'energy-converter', category: 'Converters', categorySlug: 'converters', icon: '⚡', desc: 'Convert between joules, calories, BTU, and kWh.' },
     { name: 'Time Converter', slug: 'time-converter', category: 'Converters', categorySlug: 'converters', icon: '⏱️', desc: 'Convert between seconds, minutes, hours, days, weeks, and more.' },
+
+    // Energy Calculators
+    { name: 'Solar Panel Calculator', slug: 'solar-panel-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '☀️', desc: 'Calculate how many solar panels you need based on energy usage.' },
+    { name: 'Solar ROI Calculator', slug: 'solar-roi-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '💰', desc: 'Calculate return on investment for solar panel installation.' },
+    { name: 'Solar Savings Calculator', slug: 'solar-savings-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🏠', desc: 'Estimate monthly and yearly savings from solar panels.' },
+    { name: 'Solar Battery Calculator', slug: 'solar-battery-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🔋', desc: 'Size battery storage for your solar energy system.' },
+    { name: 'Solar Panel Angle Calculator', slug: 'solar-panel-angle-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '📐', desc: 'Calculate optimal tilt angle for solar panels by latitude.' },
+    { name: 'Wind Energy Calculator', slug: 'wind-energy-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '💨', desc: 'Calculate energy output from wind turbines.' },
+    { name: 'Wind Turbine Size Calculator', slug: 'wind-turbine-size-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🌀', desc: 'Determine the right turbine size for your energy needs.' },
+    { name: 'Wind Speed Power Calculator', slug: 'wind-speed-power-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🌬️', desc: 'Calculate power output at different wind speeds.' },
+    { name: 'Hydro Power Calculator', slug: 'hydro-power-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🌊', desc: 'Calculate hydroelectric power potential from water flow.' },
+    { name: 'Electricity Cost Calculator', slug: 'electricity-cost-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '💡', desc: 'Calculate electricity costs from usage and rate.' },
+    { name: 'Energy Consumption Calculator', slug: 'energy-consumption-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🔌', desc: 'Calculate total energy consumption of your appliances.' },
+    { name: 'Carbon Footprint Calculator', slug: 'carbon-footprint-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🌍', desc: 'Estimate CO₂ emissions from your energy usage.' },
+    { name: 'LED Savings Calculator', slug: 'led-savings-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '💡', desc: 'Calculate savings from switching to LED lighting.' },
+    { name: 'AC Energy Cost Calculator', slug: 'ac-energy-cost-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '❄️', desc: 'Calculate air conditioning running costs.' },
+    { name: 'EV Charging Cost Calculator', slug: 'ev-charging-cost-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '🚗', desc: 'Calculate electric vehicle charging costs.' },
+    { name: 'Power Generator Size Calculator', slug: 'power-generator-size-calculator', category: 'Energy Calculators', categorySlug: 'energy-calculators', icon: '⚡', desc: 'Calculate the right generator size for backup power.' },
 ];
 
 // ============================================
@@ -140,6 +158,7 @@ const CATEGORIES = [
     { name: 'Developer Tools', slug: 'dev-tools', icon: '💻', desc: 'UUID, passwords, colors, regex, and more for developers.', badge: 'badge-dev' },
     { name: 'Social Media', slug: 'social-media-tools', icon: '📱', desc: 'Tools for social media content creation.', badge: 'badge-social' },
     { name: 'Converters', slug: 'converters', icon: '🔄', desc: 'Convert units, numbers, and formats easily.', badge: 'badge-converter' },
+    { name: 'Energy Calculators', slug: 'energy-calculators', icon: '🌱', desc: 'Solar, wind, hydro & energy efficiency calculators.', badge: 'badge-energy' },
 ];
 
 // ============================================
