@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 export const metadata: Metadata = {
   title: "Beverly Tools - Free Online Tools & Calculators",
-  description: "100+ Free online tools including construction calculators, scientific calculators, SEO tools, and more.",
+  description: "100+ Free online tools including construction calculators, scientific calculators, and more.",
 };
 
 export default function RootLayout({
