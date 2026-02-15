@@ -331,6 +331,18 @@ function setupMobileMenu() {
       overlay.classList.remove('active');
     });
   });
+
+  // Portrait / orientation change: close menu so overlay never blocks touch
+  window.addEventListener('orientationchange', () => {
+    header.classList.remove('menu-open');
+    overlay.classList.remove('active');
+  });
+  window.addEventListener('resize', () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      header.classList.remove('menu-open');
+      overlay.classList.remove('active');
+    }
+  });
 }
 
 // ============================================

@@ -6,6 +6,23 @@
 /* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
+/* Touch: remove 300ms delay and improve tap on mobile/tablet (especially portrait) */
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+}
+a, button, input, select, textarea, .tool-card, .search-result-item, .blog-card, .category-card, [role="button"] {
+    touch-action: manipulation;
+}
+@media (orientation: portrait) {
+    body {
+        touch-action: manipulation;
+    }
+}
+
 /* ============================================
    CSS Custom Properties (Design Tokens)
    ============================================ */
@@ -350,9 +367,10 @@ select {
     background: var(--primary-50);
 }
 
-/* Mobile overlay */
+/* Mobile overlay – when closed must not block touch (portrait/tablet) */
 .mobile-nav-overlay {
     display: none;
+    visibility: hidden;
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.3);
@@ -364,6 +382,7 @@ select {
 
 .mobile-nav-overlay.active {
     display: block;
+    visibility: visible;
     opacity: 1;
     pointer-events: auto;
 }

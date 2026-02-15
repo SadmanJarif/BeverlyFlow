@@ -8,9 +8,19 @@ const PAGES_DIR = path.join(__dirname, 'pages');
 const urls = [];
 const today = new Date().toISOString().split('T')[0];
 
+/** Escape URL for XML so Google can fetch (no raw &, <, >, ", ') */
+function escapeLoc(url) {
+    return url
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
 function addUrl(loc, priority = '0.8', changefreq = 'weekly') {
     urls.push(`  <url>
-    <loc>${loc}</loc>
+    <loc>${escapeLoc(loc)}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
@@ -20,7 +30,10 @@ function addUrl(loc, priority = '0.8', changefreq = 'weekly') {
 // 1. Homepage
 addUrl(BASE + '/', '1.0', 'daily');
 
-// 2. Static Pages
+// 2. All Tools index
+addUrl(BASE + '/tools/index.html', '0.95', 'weekly');
+
+// 3. Static Pages
 const staticPages = ['about', 'contact', 'privacy-policy', 'terms', 'cookie-policy', 'dmca', 'disclaimer', 'affiliate-disclosure', 'blog'];
 staticPages.forEach(p => {
     // Check if file exists to be safe
@@ -29,7 +42,7 @@ staticPages.forEach(p => {
     }
 });
 
-// 3. Tool Categories
+// 4. Tool Categories
 const categories = ['generators', 'image-tools', 'text-tools', 'calculators', 'dev-tools', 'converters', 'energy-calculators'];
 
 categories.forEach(c => {
@@ -50,13 +63,13 @@ categories.forEach(c => {
     }
 });
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join('\n')}
-</urlset>`;
+const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+urls.join('\n') + '\n' +
+'</urlset>';
 
 const outputPath = path.join(__dirname, 'sitemap.xml');
-fs.writeFileSync(outputPath, xml);
+fs.writeFileSync(outputPath, xml, { encoding: 'utf8' });
 
 console.log(`Sitemap generated at ${outputPath}`);
 console.log(`Total URLs: ${urls.length}`);

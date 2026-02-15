@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://beverlytools.xyz/tools/index.html</loc>
+    <lastmod>2026-02-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://beverlytools.xyz/pages/about.html</loc>
     <lastmod>2026-02-15</lastmod>
     <changefreq>weekly</changefreq>
