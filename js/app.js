@@ -182,7 +182,7 @@ function renderHeader() {
         <a href="${BASE}pages/about.html" class="${isActive('about')}">About</a>
         <a href="${BASE}pages/contact.html" class="${isActive('contact')}">Contact</a>
       </nav>
-      <button class="hamburger" id="hamburger" aria-label="Toggle Menu">
+      <button type="button" class="hamburger" id="hamburger" aria-label="Toggle Menu">
         <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -210,8 +210,7 @@ function renderHeader() {
       <a href="${BASE}pages/about.html">About</a>
       <a href="${BASE}pages/contact.html">Contact</a>
     </div>
-  </header>
-  <div class="mobile-nav-overlay" id="mobileOverlay"></div>`;
+  </header>`;
 
   document.body.insertAdjacentHTML('afterbegin', headerHTML);
   setupMobileMenu();
@@ -304,44 +303,44 @@ function declineCookies() {
 }
 
 // ============================================
-// Mobile Menu
+// Mobile Menu – overlay only exists when menu is open (never blocks touch when closed)
 // ============================================
 function setupMobileMenu() {
   const hamburger = document.getElementById('hamburger');
   const mobileNav = document.getElementById('mobileNav');
-  const overlay = document.getElementById('mobileOverlay');
   const header = document.getElementById('header');
 
-  if (!hamburger) return;
+  if (!hamburger || !header) return;
 
-  hamburger.addEventListener('click', () => {
-    const isActive = header.classList.toggle('menu-open');
-    overlay.classList.toggle('active', isActive);
-  });
-
-  overlay.addEventListener('click', () => {
+  function closeMenu() {
     header.classList.remove('menu-open');
-    overlay.classList.remove('active');
+    const overlay = document.getElementById('mobileOverlay');
+    if (overlay) overlay.remove();
+  }
+
+  function openMenu() {
+    header.classList.add('menu-open');
+    const overlay = document.createElement('div');
+    overlay.id = 'mobileOverlay';
+    overlay.className = 'mobile-nav-overlay active';
+    overlay.setAttribute('aria-hidden', 'false');
+    header.parentNode.insertBefore(overlay, header.nextSibling);
+    overlay.addEventListener('click', closeMenu);
+  }
+
+  hamburger.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (header.classList.contains('menu-open')) closeMenu();
+    else openMenu();
   });
 
-  // Close on link click
   mobileNav.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      header.classList.remove('menu-open');
-      overlay.classList.remove('active');
-    });
+    a.addEventListener('click', closeMenu);
   });
 
-  // Portrait / orientation change: close menu so overlay never blocks touch
-  window.addEventListener('orientationchange', () => {
-    header.classList.remove('menu-open');
-    overlay.classList.remove('active');
-  });
+  window.addEventListener('orientationchange', closeMenu);
   window.addEventListener('resize', () => {
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      header.classList.remove('menu-open');
-      overlay.classList.remove('active');
-    }
+    if (window.matchMedia('(min-width: 1024px)').matches) closeMenu();
   });
 }
 

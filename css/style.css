@@ -196,6 +196,12 @@ select {
     max-width: var(--container-wide);
 }
 
+.section,
+.category-section {
+    position: relative;
+    z-index: 0;
+}
+
 .section {
     padding: var(--space-16) 0;
 }
@@ -367,24 +373,14 @@ select {
     background: var(--primary-50);
 }
 
-/* Mobile overlay – when closed must not block touch (portrait/tablet) */
-.mobile-nav-overlay {
-    display: none;
-    visibility: hidden;
+/* Mobile overlay – only in DOM when menu is open (never blocks touch when closed) */
+.mobile-nav-overlay.active {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.35);
     z-index: 999;
-    opacity: 0;
-    transition: opacity var(--transition-base);
-    pointer-events: none;
-}
-
-.mobile-nav-overlay.active {
-    display: block;
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* ============================================
@@ -395,6 +391,7 @@ select {
     padding: calc(90px + var(--space-16)) 0 var(--space-20);
     text-align: center;
     position: relative;
+    z-index: 0;
     overflow: hidden;
     min-height: 520px;
     display: flex;
@@ -555,6 +552,7 @@ select {
 
 /* Search Bar */
 .hero-search {
+    position: relative;
     max-width: 500px;
     margin: 0 auto;
     position: relative;
@@ -759,6 +757,8 @@ select {
     color: inherit;
     position: relative;
     overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .tool-card::before {
@@ -771,6 +771,7 @@ select {
     background: var(--gradient-primary);
     transform: scaleX(0);
     transition: transform var(--transition-base);
+    pointer-events: none;
 }
 
 .tool-card:hover {
@@ -2103,6 +2104,9 @@ select.form-control {
 
     .hamburger {
         display: flex;
+        min-width: 44px;
+        min-height: 44px;
+        touch-action: manipulation;
     }
 
     .header {
@@ -2111,6 +2115,13 @@ select.form-control {
 
     .header.menu-open {
         border-radius: var(--radius-2xl);
+    }
+
+    .mobile-nav a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        touch-action: manipulation;
     }
 
     .hero h1 {
@@ -2160,14 +2171,20 @@ select.form-control {
         gap: var(--space-3);
     }
 
+    /* Full-width header bar on mobile – no pill so touch area is clear */
     .header {
-        top: 8px;
-        width: calc(100% - 16px);
-        border-radius: var(--radius-xl);
+        top: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
 
     .header.menu-open {
-        border-radius: var(--radius-xl);
+        border-radius: 0;
     }
 
     .section-header h2 {
