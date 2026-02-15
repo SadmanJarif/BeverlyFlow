@@ -360,61 +360,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/canonical-url-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/keyword-density-checker.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/meta-tag-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/open-graph-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/robots-txt-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/schema-markup-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/serp-snippet-preview.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/sitemap-xml-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/title-tag-optimizer.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/seo-tools/word-counter-seo.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
+
   <url>
     <loc>https://beverlytools.xyz/tools/dev-tools/</loc>
     <changefreq>weekly</changefreq>
@@ -490,51 +436,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/bio-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/emoji-picker.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/hashtag-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/instagram-caption-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/linkedin-post-formatter.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/social-media-image-sizer.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/twitter-character-counter.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://beverlytools.xyz/tools/social-media-tools/youtube-title-generator.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
+
   <url>
     <loc>https://beverlytools.xyz/tools/converters/</loc>
     <changefreq>weekly</changefreq>
