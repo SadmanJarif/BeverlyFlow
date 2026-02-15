@@ -323,6 +323,7 @@ select {
 }
 
 .header.menu-open .mobile-nav {
+    display: block;
     max-height: 500px;
     padding: var(--space-2) var(--space-6) var(--space-4);
     overflow-y: auto;
@@ -362,6 +363,7 @@ select {
 }
 
 .mobile-nav-overlay.active {
+    display: block;
     opacity: 1;
     pointer-events: auto;
 }
@@ -2082,11 +2084,6 @@ select.form-control {
 
     .hamburger {
         display: flex;
-    }
-
-    .mobile-nav,
-    .mobile-nav-overlay {
-        display: block;
     }
 
     .header {
