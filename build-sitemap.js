@@ -1,16 +1,62 @@
 const fs = require('fs');
+const path = require('path');
+
 const BASE = 'https://beverlytools.xyz';
-const urls = [BASE + '/'];
-const pages = ['about', 'contact', 'privacy-policy', 'terms', 'cookie-policy', 'dmca', 'disclaimer', 'affiliate-disclosure', 'blog'];
-pages.forEach(p => urls.push(BASE + '/pages/' + p + '.html'));
-const cats = ['generators', 'image-tools', 'text-tools', 'calculators', 'dev-tools', 'converters', 'energy-calculators'];
-cats.forEach(c => {
-    urls.push(BASE + '/tools/' + c + '/');
-    const dir = 'c:/Users/sadma/Desktop/BeverlyFlow/BeverlyFlow/tools/' + c;
-    fs.readdirSync(dir).filter(f => f.endsWith('.html') && f !== 'index.html').forEach(f => urls.push(BASE + '/tools/' + c + '/' + f));
+const TOOLS_DIR = path.join(__dirname, 'tools');
+const PAGES_DIR = path.join(__dirname, 'pages');
+
+const urls = [];
+const today = new Date().toISOString().split('T')[0];
+
+function addUrl(loc, priority = '0.8', changefreq = 'weekly') {
+    urls.push(`  <url>
+    <loc>${loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`);
+}
+
+// 1. Homepage
+addUrl(BASE + '/', '1.0', 'daily');
+
+// 2. Static Pages
+const staticPages = ['about', 'contact', 'privacy-policy', 'terms', 'cookie-policy', 'dmca', 'disclaimer', 'affiliate-disclosure', 'blog'];
+staticPages.forEach(p => {
+    // Check if file exists to be safe
+    if (fs.existsSync(path.join(PAGES_DIR, p + '.html'))) {
+        addUrl(BASE + '/pages/' + p + '.html', '0.9');
+    }
 });
-const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map(u => '  <url>\n    <loc>' + u + '</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>').join('\n') +
-    '\n</urlset>';
-fs.writeFileSync('c:/Users/sadma/Desktop/BeverlyFlow/BeverlyFlow/sitemap.xml', xml);
-console.log('Sitemap generated with ' + urls.length + ' URLs');
+
+// 3. Tool Categories
+const categories = ['generators', 'image-tools', 'text-tools', 'calculators', 'dev-tools', 'converters', 'energy-calculators'];
+
+categories.forEach(c => {
+    const catDir = path.join(TOOLS_DIR, c);
+    if (fs.existsSync(catDir)) {
+        // Category Index
+        addUrl(BASE + '/tools/' + c + '/', '0.9');
+
+        // Tools in Category
+        try {
+            const files = fs.readdirSync(catDir);
+            files.filter(f => f.endsWith('.html') && f !== 'index.html').forEach(f => {
+                addUrl(BASE + '/tools/' + c + '/' + f, '0.8');
+            });
+        } catch (err) {
+            console.error(`Error reading directory ${catDir}:`, err);
+        }
+    }
+});
+
+const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>`;
+
+const outputPath = path.join(__dirname, 'sitemap.xml');
+fs.writeFileSync(outputPath, xml);
+
+console.log(`Sitemap generated at ${outputPath}`);
+console.log(`Total URLs: ${urls.length}`);

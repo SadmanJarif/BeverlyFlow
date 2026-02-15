@@ -308,3 +308,11 @@ for (const [cat, toolList] of Object.entries(tools)) {
 // Create js/tools directory
 fs.mkdirSync(path.join(BASE, 'js', 'tools'), { recursive: true });
 console.log(`Generated ${count} tool pages successfully.`);
+
+// Auto-generate sitemap
+try {
+  console.log('Generating sitemap...');
+  require('child_process').execSync('node build-sitemap.js', { stdio: 'inherit', cwd: __dirname });
+} catch (error) {
+  console.error('Failed to generate sitemap:', error);
+}
