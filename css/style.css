@@ -705,19 +705,9 @@ select {
     color: #9d174d;
 }
 
-.badge-seo {
-    background: #fed7aa;
-    color: #9a3412;
-}
-
 .badge-dev {
     background: #e0e7ff;
     color: #3730a3;
-}
-
-.badge-social {
-    background: #fae8ff;
-    color: #86198f;
 }
 
 .badge-converter {

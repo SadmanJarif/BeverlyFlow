@@ -3,7 +3,7 @@ const BASE = 'https://beverlyflow.com';
 const urls = [BASE + '/'];
 const pages = ['about', 'contact', 'privacy-policy', 'terms', 'cookie-policy', 'dmca', 'disclaimer', 'affiliate-disclosure', 'blog'];
 pages.forEach(p => urls.push(BASE + '/pages/' + p + '.html'));
-const cats = ['generators', 'image-tools', 'text-tools', 'calculators', 'seo-tools', 'dev-tools', 'social-media-tools', 'converters'];
+const cats = ['generators', 'image-tools', 'text-tools', 'calculators', 'dev-tools', 'converters', 'energy-calculators'];
 cats.forEach(c => {
     urls.push(BASE + '/tools/' + c + '/');
     const dir = 'c:/Users/sadma/Desktop/BeverlyFlow/BeverlyFlow/tools/' + c;
