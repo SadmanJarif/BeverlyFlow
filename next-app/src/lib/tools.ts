@@ -1,20 +1,10 @@
 import {
     Calculator,
-    Cpu,
     Image as ImageIcon,
     Type,
-    ArrowRightLeft,
-    Globe,
-    Share2,
-    Leaf,
-    Zap,
-    Activity,
-    Construction,
-    Tractor,
-    Beaker,
-    Atom,
-    BadgeDollarSign,
-    Trophy
+    RefreshCw,
+    Code,
+    Zap
 } from "lucide-react";
 
 export interface Tool {
@@ -31,84 +21,88 @@ export interface Tool {
 
 export const categories = [
     {
+        name: "Generator Tools",
+        slug: "generators",
+        icon: Zap,
+        description: "Generate legal pages, disclaimers, and other website content.",
+    },
+    {
+        name: "Image Tools",
+        slug: "image-tools",
+        icon: ImageIcon,
+        description: "Compress, convert and transform images for free.",
+    },
+    {
+        name: "Text Tools",
+        slug: "text-tools",
+        icon: Type,
+        description: "Count, format, convert, and manipulate text.",
+    },
+    {
         name: "Calculators",
         slug: "calculators",
         icon: Calculator,
-        description: "Solve complex problems instantly with our range of mathematical, financial, and scientific calculators.",
-        subcategories: ['construction', 'agriculture', 'finance', 'health', 'ecology', 'engineering']
+        description: "Calculate BMI, loans, tips, and much more.",
     },
     {
-        name: "Productivity",
-        slug: "productivity",
-        icon: Zap,
-        description: "Boost your efficiency with tools designed to speed up your workflow.",
-        subcategories: ['text-tools', 'image-tools', 'converters']
+        name: "Developer Tools",
+        slug: "dev-tools",
+        icon: Code,
+        description: "UUID, passwords, colors, regex, and more for developers.",
     },
     {
-        name: "Digital",
-        slug: "digital",
-        icon: Globe,
-        description: "Essential tools for web developers and content creators.",
-        subcategories: ['dev-tools', 'generators']
-    },
-    {
-        name: "Educational",
-        slug: "educational",
-        icon: Atom,
-        description: "Learning aids and calculators for students and teachers.",
-        subcategories: ['physics', 'chemistry', 'study-tools']
-    },
-    {
-        name: "Sports",
-        slug: "sports",
-        icon: Trophy,
-        description: "Performance calculators and tracking tools for athletes and coaches.",
-        subcategories: []
+        name: "Converters",
+        slug: "converters",
+        icon: RefreshCw,
+        description: "Convert units, numbers, and formats easily.",
     }
 ];
 
 export const allTools: Tool[] = [
+    // --- Calculators ---
     {
         slug: "roofing-calculator",
         name: "Roofing Calculator",
         description: "Calculate the area of a roof and estimated shingles needed.",
-        category: "construction",
+        category: "calculators",
         type: "calculator",
-        icon: Construction,
+        icon: Calculator,
         popular: true
     },
     {
         slug: "concrete-calculator",
         name: "Concrete Calculator",
         description: "Determine the amount of concrete needed for slabs, footings, and columns.",
-        category: "construction",
+        category: "calculators",
         type: "calculator",
-        icon: Construction
+        icon: Calculator
     },
     {
         slug: "bmi-calculator",
         name: "BMI Calculator",
         description: "Calculate Body Mass Index to understand your healthy weight range.",
-        category: "health",
+        category: "calculators",
         type: "calculator",
-        icon: Activity,
+        icon: Calculator,
         popular: true
     },
     {
         slug: "loan-calculator",
         name: "Loan Calculator",
         description: "Calculate monthly loan payments and total interest.",
-        category: "finance",
+        category: "calculators",
         type: "calculator",
-        icon: BadgeDollarSign,
+        icon: Calculator,
         popular: true
     },
+
+    // --- Image Tools ---
     {
         slug: "png-to-jpg",
         name: "PNG to JPG Converter",
         description: "Convert PNG images to JPG format instantly.",
         image: "/images/tools/placeholder.svg",
-        longDescription: "Convert your PNG images to high-quality JPG format instantly. PNG files are great for transparency but can be large in file size. JPG format significantly reduces file size while maintaining excellent visual quality, making it ideal for photographs and web use. Our tool ensures fast conversion without uploading your files to any server—everything happens directly in your browser for maximum privacy and speed. Perfect for reducing page load times and meeting Google's Core Web Vitals requirements.",
+        longDescription: "Convert your PNG images to high-quality JPG format instantly.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon,
@@ -126,7 +120,7 @@ export const allTools: Tool[] = [
     {
         slug: "png-to-webp",
         name: "PNG to WebP Converter",
-        description: "Convert PNG images to modern WebP format for better compression.",
+        description: "Convert PNG images to modern WebP format.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -134,7 +128,7 @@ export const allTools: Tool[] = [
     {
         slug: "jpg-to-webp",
         name: "JPG to WebP Converter",
-        description: "Convert JPG images to WebP format for improved quality and smaller file sizes.",
+        description: "Convert JPG images to WebP format.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -166,7 +160,7 @@ export const allTools: Tool[] = [
     {
         slug: "image-resizer",
         name: "Image Resizer",
-        description: "Resize images to specific dimensions with aspect ratio control.",
+        description: "Resize images to specific dimensions.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -182,7 +176,7 @@ export const allTools: Tool[] = [
     {
         slug: "image-flipper",
         name: "Image Flipper",
-        description: "Flip or mirror your images horizontally or vertically.",
+        description: "Flip or mirror your images.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -190,7 +184,7 @@ export const allTools: Tool[] = [
     {
         slug: "image-watermark",
         name: "Image Watermark",
-        description: "Add text watermarks to protect your images.",
+        description: "Add text watermarks to your images.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -214,7 +208,7 @@ export const allTools: Tool[] = [
     {
         slug: "image-to-base64",
         name: "Image to Base64",
-        description: "Convert images to Base64 encoded strings.",
+        description: "Convert images to Base64 strings.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon
@@ -231,35 +225,35 @@ export const allTools: Tool[] = [
         slug: "qr-code-generator",
         name: "QR Code Generator",
         description: "Generate QR codes from text or URLs.",
-        category: "digital",
+        category: "generators",
         type: "generator",
         icon: ImageIcon
     },
+
+    // --- Generators ---
     {
         slug: "privacy-policy-generator",
         name: "Privacy Policy Generator",
-        description: "Create a comprehensive privacy policy for your website.",
-        image: "/images/tools/placeholder.svg",
-        longDescription: "Generate a comprehensive, legally compliant Privacy Policy for your website or app. With privacy regulations like GDPR, CCPA, and CalOPPA becoming stricter, it's essential to inform your users about how you collect, use, and protect their data. Our free Privacy Policy Generator guides you through a simple questionnaire to customize the policy for your specific needs—covering data collection, cookies, third-party services (like Google Analytics and AdSense), and user rights. Protect your business and build trust with your users by having a transparent privacy policy today.",
+        description: "Create a comprehensive privacy policy.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "terms-and-conditions-generator",
-        name: "Terms and Conditions Generator",
+        name: "Terms & Conditions Generator",
         description: "Create comprehensive terms and conditions.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "disclaimer-generator",
         name: "Disclaimer Generator",
-        description: "Generate a legal disclaimer for your website.",
+        description: "Generate a legal disclaimer.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "cookie-policy-generator",
@@ -267,17 +261,16 @@ export const allTools: Tool[] = [
         description: "Generate a GDPR-compliant cookie policy.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "contact-page-generator",
         name: "Contact Us Page Generator",
         description: "Create a complete contact us page.",
-        image: "/images/tools/placeholder.svg",
-        longDescription: "Create a professional, responsive 'Contact Us' page for your website in seconds. Our free generator lets you customize every detail—from business information to color schemes and map integration. Whether you run a small business, a portfolio site, or a large enterprise, having a clear and accessible contact page is crucial for building trust with your audience. This tool outputs clean, semantic HTML and CSS code that you can copy and paste directly into your project. Features include real-time preview, mobile-friendly design, and ensuring your contact details are presented clearly.",
+        longDescription: "Create a professional Contact Us page.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "about-us-page-generator",
@@ -285,7 +278,7 @@ export const allTools: Tool[] = [
         description: "Build a professional about us page.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "dmca-policy-generator",
@@ -293,31 +286,37 @@ export const allTools: Tool[] = [
         description: "Create a DMCA policy page.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
     {
         slug: "affiliate-disclosure-generator",
         name: "Affiliate Disclosure Generator",
-        description: "Generate an FTC-compliant affiliate disclosure.",
+        description: "Generate an affiliate disclosure.",
         category: "generators",
         type: "generator",
-        icon: Type
+        icon: Zap
     },
+
+    // --- Developer Tools ---
     {
         slug: "uuid-generator",
         name: "UUID Generator",
         description: "Generate random UUIDs (v4).",
-        longDescription: "Generate random UUIDs (Universally Unique Identifiers) version 4 instantly. Essential for developers needing unique keys for databases, testing, or API development. Our tool generates cryptographically secure UUIDs directly in your browser, ensuring no data is ever sent to a server.",
+        longDescription: "Generate random UUIDs version 4 instantly.",
         category: "dev-tools",
         type: "generator",
-        icon: Type
+        icon: Code
     },
     {
         slug: "lorem-ipsum-generator",
         name: "Lorem Ipsum Generator",
-        description: "Generate placeholder text for designs.",
-        longDescription: "Generate Lorem Ipsum placeholder text for your design mockups and prototypes. Customize the number of paragraphs, words, or sentences to fit your layout perfectly. Copy the generated text with a single click.",
-        category: "dev-tools",
+        description: "Generate placeholder text.",
+        longDescription: "Generate Lorem Ipsum placeholder text.",
+        category: "text-tools", // Fits better in text tools usually, but static site placed in dev/generators? 
+        // Static site had it in "Generators" or "Dev Tools". Let's put in Text Tools or Dev Tools. 
+        // Based on static site categories in app.js: 
+        // generators, image-tools, text-tools, calculators, dev-tools, converters.
+        // I will put it in text-tools for now as it generates text.
         type: "generator",
         icon: Type
     },
@@ -325,11 +324,30 @@ export const allTools: Tool[] = [
         slug: "json-formatter",
         name: "JSON Formatter",
         description: "Format and validate JSON data.",
-        longDescription: "Format, validate, and beautify your JSON data. Paste minified or ugly JSON, and our tool will automatically indent and structure it for readability. It also checks for syntax errors, making it a must-have for debugging APIs and configuration files.",
+        longDescription: "Format, validate, and beautify your JSON data.",
         category: "dev-tools",
+        type: "web",
+        icon: Code
+    },
+
+    // --- Text Tools (Adding some placehodlers if needed, or moving logic) ---
+    {
+        slug: "word-counter",
+        name: "Word Counter",
+        description: "Count words, characters, and lines.",
+        category: "text-tools",
+        type: "web",
+        icon: Type
+    },
+    {
+        slug: "case-converter",
+        name: "Case Converter",
+        description: "Convert text case (upper, lower, title, etc).",
+        category: "text-tools",
         type: "web",
         icon: Type
     }
+
 ];
 
 export function getToolsByCategory(category: string) {
