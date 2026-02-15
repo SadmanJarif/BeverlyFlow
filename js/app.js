@@ -134,9 +134,7 @@ const CATEGORIES = [
   { name: 'Image Tools', slug: 'image-tools', icon: '🖼️', desc: 'Compress, convert and transform images for free.', badge: 'badge-image' },
   { name: 'Text Tools', slug: 'text-tools', icon: '📝', desc: 'Count, format, convert, and manipulate text.', badge: 'badge-text' },
   { name: 'Calculators', slug: 'calculators', icon: '🧮', desc: 'Calculate BMI, loans, tips, and much more.', badge: 'badge-calculator' },
-  { name: 'SEO Tools', slug: 'seo-tools', icon: '🔍', desc: 'Optimize your website for search engines.', badge: 'badge-seo' },
   { name: 'Developer Tools', slug: 'dev-tools', icon: '💻', desc: 'UUID, passwords, colors, regex, and more for developers.', badge: 'badge-dev' },
-  { name: 'Social Media', slug: 'social-media-tools', icon: '📱', desc: 'Tools for social media content creation.', badge: 'badge-social' },
   { name: 'Converters', slug: 'converters', icon: '🔄', desc: 'Convert units, numbers, and formats easily.', badge: 'badge-converter' },
   { name: 'Energy Calculators', slug: 'energy-calculators', icon: '🌱', desc: 'Solar, wind, hydro & energy efficiency calculators.', badge: 'badge-energy' },
 ];
@@ -181,8 +179,6 @@ function renderHeader() {
         <a href="${BASE}tools/generators/index.html" class="${isActive('generators')}">Generators</a>
         <a href="${BASE}tools/converters/index.html" class="${isActive('converters')}">Converters</a>
         <a href="${BASE}tools/dev-tools/index.html" class="${isActive('dev-tools')}">Developers</a>
-        <a href="${BASE}tools/seo-tools/index.html" class="${isActive('seo-tools')}">SEO Tools</a>
-        <a href="${BASE}tools/social-media-tools/index.html" class="${isActive('social')}">Social Media</a>
         <a href="${BASE}pages/about.html" class="${isActive('about')}">About</a>
         <a href="${BASE}pages/contact.html" class="${isActive('contact')}">Contact</a>
       </nav>
@@ -234,7 +230,7 @@ function renderFooter() {
           <div class="footer-logo">
             <img src="${BASE}Logo Light.png" alt="Beverly Tools" height="44">
           </div>
-          <p>Beverly Tools offers 100% free online tools for everyday tasks. No signup required, no usage limits. From text tools to calculators, image converters to SEO tools – everything you need in one place.</p>
+          <p>Beverly Tools offers 100% free online tools for everyday tasks. No signup required, no usage limits. From text tools to calculators, image converters and more – everything you need in one place.</p>
         </div>
         <div class="footer-col">
           <h4>Tools</h4>

@@ -266,7 +266,7 @@ function toolHTML(tool, cat) {
 }
 
 function getCatName(cat) {
-  const map = { generators: 'Generators', 'image-tools': 'Image Tools', 'text-tools': 'Text Tools', calculators: 'Calculators', 'seo-tools': 'SEO Tools', 'dev-tools': 'Developer Tools', 'social-media-tools': 'Social Media', converters: 'Converters', 'energy-calculators': 'Energy Calculators' };
+  const map = { generators: 'Generators', 'image-tools': 'Image Tools', 'text-tools': 'Text Tools', calculators: 'Calculators', 'dev-tools': 'Developer Tools', converters: 'Converters', 'energy-calculators': 'Energy Calculators' };
   return map[cat] || cat;
 }
 
