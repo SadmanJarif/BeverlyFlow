@@ -478,23 +478,6 @@ function renderToolCards(containerId, categorySlug, limit) {
     </a>
   `).join('');
 
-  container.querySelectorAll('a.tool-card').forEach(function (card) {
-    var href = card.getAttribute('href');
-    if (!href || href === '#') return;
-    function go() {
-      window.location.href = href;
-    }
-    card.addEventListener('touchend', function (ev) {
-      ev.preventDefault();
-      go();
-    }, { passive: false });
-    card.addEventListener('click', function (ev) {
-      if (ev.button === 0 && !ev.ctrlKey && !ev.metaKey) {
-        ev.preventDefault();
-        go();
-      }
-    });
-  });
 }
 
 // ============================================
@@ -516,49 +499,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('touchend', _logTouch, true);
   document.addEventListener('click', _logTouch, true);
   // #endregion
-
-  // Backup touch/click: use coordinates so we hit the element under the finger (not what captured the event)
-  function _isContentLink(link) {
-    if (!link || !link.href) return false;
-    var href = link.getAttribute('href');
-    if (!href || href === '#' || link.getAttribute('target') === '_blank') return false;
-    try {
-      if (new URL(link.href, window.location.origin).origin !== window.location.origin) return false;
-    } catch (e) { return false; }
-    return link.classList.contains('tool-card') || link.classList.contains('btn') || !!link.closest('.category-section a') || !!link.closest('.why-card') || !!link.closest('.cta-section a');
-  }
-  function _handleBackupTap(ev) {
-    var x, y;
-    if (ev.type === 'touchend' && ev.changedTouches && ev.changedTouches[0]) {
-      x = ev.changedTouches[0].clientX;
-      y = ev.changedTouches[0].clientY;
-    } else if (ev.type === 'click' && ev.clientX != null && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
-      x = ev.clientX;
-      y = ev.clientY;
-    } else return;
-    var header = document.getElementById('header');
-    if (header) {
-      var rect = header.getBoundingClientRect();
-      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return;
-      header.style.pointerEvents = 'none';
-    }
-    var el = document.elementFromPoint(x, y);
-    if (header) header.style.pointerEvents = '';
-    if (!el || !el.closest) return;
-    var inSearch = el.closest('.hero-search');
-    var input = inSearch && inSearch.querySelector('input');
-    if (input) {
-      ev.preventDefault();
-      input.focus();
-      return;
-    }
-    var link = el.closest('a[href]');
-    if (!_isContentLink(link)) return;
-    ev.preventDefault();
-    window.location.href = link.href;
-  }
-  document.addEventListener('touchend', _handleBackupTap, true);
-  document.addEventListener('click', _handleBackupTap, true);
 
   var heroSearchWrap = document.querySelector('.hero-search');
   var heroInput = document.getElementById('heroSearch');

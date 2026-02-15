@@ -49,7 +49,7 @@ categories.forEach(c => {
     const catDir = path.join(TOOLS_DIR, c);
     if (fs.existsSync(catDir)) {
         // Category Index
-        addUrl(BASE + '/tools/' + c + '/', '0.9');
+        addUrl(BASE + '/tools/' + c + '/index.html', '0.9');
 
         // Tools in Category
         try {
