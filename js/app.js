@@ -3,6 +3,23 @@
    Header, Footer, Navigation, Search, Cookie
    ============================================ */
 
+// #region agent log
+function _dbg(payload) {
+  var entry = { ...payload, timestamp: Date.now() };
+  try {
+    fetch('http://127.0.0.1:7243/ingest/164090dc-eb94-440b-a5ed-6682a0180b33', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(function() {});
+  } catch (e) {}
+  try {
+    var key = 'beverlyDebugLog';
+    var cur = localStorage.getItem(key);
+    var arr = cur ? JSON.parse(cur) : [];
+    arr.push(entry);
+    if (arr.length > 100) arr = arr.slice(-80);
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch (e2) {}
+}
+// #endregion
+
 // ============================================
 // Tool Registry (all 100+ tools)
 // ============================================
@@ -315,6 +332,9 @@ function setupMobileMenu() {
   function closeMenu() {
     header.classList.remove('menu-open');
     const overlay = document.getElementById('mobileOverlay');
+    // #region agent log
+    _dbg({ location: 'app.js:closeMenu', message: 'closeMenu', data: { overlayExisted: !!overlay }, hypothesisId: 'H3' });
+    // #endregion
     if (overlay) overlay.remove();
   }
 
@@ -326,6 +346,9 @@ function setupMobileMenu() {
     overlay.setAttribute('aria-hidden', 'false');
     header.parentNode.insertBefore(overlay, header.nextSibling);
     overlay.addEventListener('click', closeMenu);
+    // #region agent log
+    _dbg({ location: 'app.js:openMenu', message: 'openMenu', data: { overlayCreated: true }, hypothesisId: 'H3' });
+    // #endregion
   }
 
   hamburger.addEventListener('click', (e) => {
@@ -454,6 +477,24 @@ function renderToolCards(containerId, categorySlug, limit) {
       </div>
     </a>
   `).join('');
+
+  container.querySelectorAll('a.tool-card').forEach(function (card) {
+    var href = card.getAttribute('href');
+    if (!href || href === '#') return;
+    function go() {
+      window.location.href = href;
+    }
+    card.addEventListener('touchend', function (ev) {
+      ev.preventDefault();
+      go();
+    }, { passive: false });
+    card.addEventListener('click', function (ev) {
+      if (ev.button === 0 && !ev.ctrlKey && !ev.metaKey) {
+        ev.preventDefault();
+        go();
+      }
+    });
+  });
 }
 
 // ============================================
@@ -464,4 +505,73 @@ document.addEventListener('DOMContentLoaded', () => {
   renderFooter();
   renderCookieConsent();
   setupFAQ();
+  // #region agent log
+  _dbg({ location: 'app.js:init', message: 'init', data: { overlayInDom: !!document.getElementById('mobileOverlay') }, hypothesisId: 'H3' });
+  function _logTouch(ev) {
+    var t = ev.target;
+    var isContent = !!(t && (t.closest && (t.closest('.tool-card') || t.closest('.hero-search') || t.closest('.hero') || t.closest('.category-section') || t.closest('.btn') || t.closest('.why-card'))));
+    _dbg({ location: 'app.js:touch', message: 'event', data: { type: ev.type, tag: t ? t.tagName : '', id: t ? (t.id || '') : '', cls: t && t.className ? String(t.className).slice(0, 80) : '', isContent: isContent, overlayInDom: !!document.getElementById('mobileOverlay') }, hypothesisId: 'H1' });
+  }
+  document.addEventListener('touchstart', _logTouch, true);
+  document.addEventListener('touchend', _logTouch, true);
+  document.addEventListener('click', _logTouch, true);
+  // #endregion
+
+  // Backup touch/click: use coordinates so we hit the element under the finger (not what captured the event)
+  function _isContentLink(link) {
+    if (!link || !link.href) return false;
+    var href = link.getAttribute('href');
+    if (!href || href === '#' || link.getAttribute('target') === '_blank') return false;
+    try {
+      if (new URL(link.href, window.location.origin).origin !== window.location.origin) return false;
+    } catch (e) { return false; }
+    return link.classList.contains('tool-card') || link.classList.contains('btn') || !!link.closest('.category-section a') || !!link.closest('.why-card') || !!link.closest('.cta-section a');
+  }
+  function _handleBackupTap(ev) {
+    var x, y;
+    if (ev.type === 'touchend' && ev.changedTouches && ev.changedTouches[0]) {
+      x = ev.changedTouches[0].clientX;
+      y = ev.changedTouches[0].clientY;
+    } else if (ev.type === 'click' && ev.clientX != null && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+      x = ev.clientX;
+      y = ev.clientY;
+    } else return;
+    var header = document.getElementById('header');
+    if (header) {
+      var rect = header.getBoundingClientRect();
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return;
+      header.style.pointerEvents = 'none';
+    }
+    var el = document.elementFromPoint(x, y);
+    if (header) header.style.pointerEvents = '';
+    if (!el || !el.closest) return;
+    var inSearch = el.closest('.hero-search');
+    var input = inSearch && inSearch.querySelector('input');
+    if (input) {
+      ev.preventDefault();
+      input.focus();
+      return;
+    }
+    var link = el.closest('a[href]');
+    if (!_isContentLink(link)) return;
+    ev.preventDefault();
+    window.location.href = link.href;
+  }
+  document.addEventListener('touchend', _handleBackupTap, true);
+  document.addEventListener('click', _handleBackupTap, true);
+
+  var heroSearchWrap = document.querySelector('.hero-search');
+  var heroInput = document.getElementById('heroSearch');
+  if (heroSearchWrap && heroInput) {
+    function focusSearch(ev) {
+      ev.preventDefault();
+      heroInput.focus();
+    }
+    heroSearchWrap.addEventListener('touchend', focusSearch, { passive: false });
+    heroSearchWrap.addEventListener('click', function (ev) {
+      if (ev.target === heroInput) return;
+      ev.preventDefault();
+      heroInput.focus();
+    });
+  }
 });
