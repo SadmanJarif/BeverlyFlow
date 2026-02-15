@@ -32,9 +32,7 @@ const navigation = [
         name: "Digital",
         href: "/tools/digital",
         children: [
-            { name: "SEO Tools", href: "/tools/seo-tools" },
             { name: "Dev Tools", href: "/tools/dev-tools" },
-            { name: "Social Media", href: "/tools/social-media-tools" },
             { name: "Generators", href: "/tools/generators" },
         ],
     },

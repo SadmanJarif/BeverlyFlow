@@ -43,11 +43,11 @@ const tools = {
     { slug: 'remove-line-breaks', name: 'Remove Line Breaks', icon: '➡️', desc: 'Remove line breaks from text.', type: 'text-transform', transform: 'removeBreaks' },
     { slug: 'duplicate-line-remover', name: 'Duplicate Line Remover', icon: '🗑️', desc: 'Remove duplicate lines.', type: 'text-transform', transform: 'removeDuplicates' },
     { slug: 'random-text-generator', name: 'Random Text Generator', icon: '🎲', desc: 'Generate random text for testing.', type: 'random-text' },
-    { slug: 'lorem-ipsum-generator', name: 'Lorem Ipsum Generator', icon: '📃', desc: 'Generate Lorem Ipsum placeholder text.', type: 'lorem' },
+
     { slug: 'url-encoder-decoder', name: 'URL Encoder / Decoder', icon: '🔗', desc: 'Encode or decode URLs.', type: 'encode-decode', method: 'url' },
     { slug: 'base64-encoder-decoder', name: 'Base64 Encoder / Decoder', icon: '🔐', desc: 'Encode or decode Base64.', type: 'encode-decode', method: 'base64' },
     { slug: 'binary-converter', name: 'Binary Converter', icon: '0️⃣', desc: 'Convert text to binary and back.', type: 'encode-decode', method: 'binary' },
-    { slug: 'json-formatter', name: 'JSON Formatter', icon: '{ }', desc: 'Format and beautify JSON data.', type: 'formatter', lang: 'json' },
+
     { slug: 'html-formatter', name: 'HTML Formatter', icon: '🌐', desc: 'Format and beautify HTML code.', type: 'formatter', lang: 'html' },
     { slug: 'css-minifier', name: 'CSS Minifier', icon: '🎨', desc: 'Minify CSS code.', type: 'minifier', lang: 'css' },
     { slug: 'js-minifier', name: 'JS Minifier', icon: '⚡', desc: 'Minify JavaScript code.', type: 'minifier', lang: 'js' },
@@ -87,6 +87,8 @@ const tools = {
     { slug: 'css-gradient-generator', name: 'CSS Gradient Generator', icon: '🌈', desc: 'Create CSS gradients.', type: 'dev', dev: 'gradient' },
     { slug: 'box-shadow-generator', name: 'Box Shadow Generator', icon: '🔲', desc: 'Generate CSS box shadows.', type: 'dev', dev: 'boxShadow' },
     { slug: 'lorem-picsum-generator', name: 'Lorem Picsum Generator', icon: '🖼️', desc: 'Generate placeholder images.', type: 'dev', dev: 'picsum' },
+    { slug: 'lorem-ipsum-generator', name: 'Lorem Ipsum Generator', icon: '📃', desc: 'Generate Lorem Ipsum placeholder text.', type: 'lorem' },
+    { slug: 'json-formatter', name: 'JSON Formatter', icon: '{ }', desc: 'Format and beautify JSON data.', type: 'formatter', lang: 'json' },
   ],
 
   converters: [

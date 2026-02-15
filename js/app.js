@@ -209,8 +209,7 @@ function renderHeader() {
       <a href="${BASE}tools/calculators/index.html">Calculators</a>
       <a href="${BASE}tools/converters/index.html">Converters</a>
       <a href="${BASE}tools/dev-tools/index.html">Developer Tools</a>
-      <a href="${BASE}tools/seo-tools/index.html">SEO Tools</a>
-      <a href="${BASE}tools/social-media-tools/index.html">Social Media</a>
+
       <a href="${BASE}pages/blog.html">Blog</a>
       <a href="${BASE}pages/about.html">About</a>
       <a href="${BASE}pages/contact.html">Contact</a>
@@ -243,9 +242,8 @@ function renderFooter() {
           <a href="${BASE}tools/image-tools/index.html">Image Tools</a>
           <a href="${BASE}tools/text-tools/index.html">Text Tools</a>
           <a href="${BASE}tools/calculators/index.html">Calculators</a>
-          <a href="${BASE}tools/seo-tools/index.html">SEO Tools</a>
           <a href="${BASE}tools/dev-tools/index.html">Developer Tools</a>
-          <a href="${BASE}tools/social-media-tools/index.html">Social Media</a>
+
           <a href="${BASE}tools/converters/index.html">Converters</a>
         </div>
         <div class="footer-col">
