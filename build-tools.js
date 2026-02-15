@@ -294,7 +294,11 @@ function getToolInterface(tool, cat) {
       if (f === 'mission' || f === 'vision' || f === 'teamDesc') return `<div class="form-group"><label for="${f}">${fieldLabels[f]}</label><textarea id="${f}" class="form-control" rows="3" placeholder="Enter ${fieldLabels[f].toLowerCase()}"></textarea></div>`;
       return `<div class="form-group"><label for="${f}">${fieldLabels[f]}</label><input type="text" id="${f}" class="form-control" placeholder="Enter ${fieldLabels[f].toLowerCase()}"></div>`;
     }).join('\n        ');
-    return `${inputs}\n        <div class="form-actions"><button class="btn btn-gradient" onclick="generate_${tool.generate}()">Generate</button></div>\n        <div id="output" class="output-area hidden"><h3>Generated Output</h3><div id="outputContent" class="output-content"></div><div class="form-actions mt-4"><button class="btn btn-primary" onclick="copyToClipboard(document.getElementById('outputContent').innerText,this)">📋 Copy to Clipboard</button></div></div>`;
+    return `${inputs}\n        <div class="form-actions"><button class="btn btn-gradient" onclick="generate_${tool.generate}()">Generate</button></div>\n        <div id="output" class="output-area hidden"><h3>Generated Output</h3><div id="outputContent" class="output-content generator-output-template"></div><div class="form-actions mt-4"><button class="btn btn-primary" onclick="copyToClipboard(document.getElementById('outputContent').innerText,this)">📋 Copy to Clipboard</button></div></div>`;
+  }
+  // Image tools — JS builds the UI dynamically based on slug
+  if (cat === 'image-tools') {
+    return `<!-- Image tool UI is rendered by image-tools.js -->`;
   }
   // Generic tool interface
   return `<div class="form-group"><label for="toolInput">Input</label><textarea id="toolInput" class="form-control" rows="6" placeholder="Enter your input here..."></textarea></div>\n        <div class="form-actions"><button class="btn btn-gradient" id="processBtn">Process</button></div>\n        <div id="output" class="output-area hidden"><h3>Result</h3><div id="outputContent" class="output-content"></div><div class="form-actions mt-4"><button class="btn btn-primary" onclick="copyToClipboard(document.getElementById('outputContent').innerText,this)">📋 Copy to Clipboard</button></div></div>`;
