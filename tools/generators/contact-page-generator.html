@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
   <link rel="icon" type="image/png" href="../../Favicon.png">
   <link rel="canonical" href="https://beverlytools.xyz/tools/generators/contact-page-generator">
-  <link rel="stylesheet" href="../../css/style.css?v=1771144564511">
+  <link rel="stylesheet" href="../../css/style.css?v=1771147305963">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"Contact Us Page Generator","url":"https://beverlytools.xyz/tools/generators/contact-page-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
@@ -25,12 +25,476 @@
         <p>Create a complete contact us page.</p>
       </div>
       <div class="tool-interface" id="toolArea">
-        <div class="form-group"><label for="companyName">Company Name</label><input type="text" id="companyName" class="form-control" placeholder="Enter company name"></div>
-        <div class="form-group"><label for="email">Contact Email</label><input type="text" id="email" class="form-control" placeholder="Enter contact email"></div>
-        <div class="form-group"><label for="phone">Phone Number</label><input type="text" id="phone" class="form-control" placeholder="Enter phone number"></div>
-        <div class="form-group"><label for="address">Address</label><input type="text" id="address" class="form-control" placeholder="Enter address"></div>
-        <div class="form-actions"><button class="btn btn-gradient" onclick="generate_contactPage()">Generate</button></div>
-        <div id="output" class="output-area hidden"><h3>Generated Output</h3><div id="outputContent" class="output-content generator-output-template"></div><div class="form-actions mt-4"><button class="btn btn-primary" onclick="copyToClipboard(document.getElementById('outputContent').innerText,this)">📋 Copy to Clipboard</button></div></div>
+        <style>
+    /* Scoped Editor CSS */
+    #cpg-tool {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    #cpg-tool::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    #cpg-tool .cpg-main-layout {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+        position: relative;
+        z-index: 1;
+    }
+
+    #cpg-tool .cpg-panel {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow:
+            0 20px 60px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.5);
+        padding: 32px;
+        height: fit-content;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #cpg-tool .cpg-panel:hover {
+        box-shadow:
+            0 24px 70px rgba(0, 0, 0, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    #cpg-tool .cpg-editor-header {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 32px 20px 20px;
+        position: relative;
+    }
+
+    #cpg-tool h1 {
+        color: #1e293b;
+        font-size: 42px;
+        margin-bottom: 12px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        animation: fadeInDown 0.6s ease;
+    }
+
+    #cpg-tool .subtitle {
+        color: #475569;
+        font-size: 17px;
+        font-weight: 500;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    #cpg-tool h2 {
+        color: #1e293b;
+        margin-bottom: 24px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    #cpg-tool .form-section {
+        margin-bottom: 32px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    #cpg-tool .section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #6366f1;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    /* ... Scoped form elements ... */
+    #cpg-tool .form-group {
+        margin-bottom: 18px;
+    }
+
+    #cpg-tool label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    #cpg-tool input[type="text"],
+    #cpg-tool input[type="email"],
+    #cpg-tool input[type="tel"],
+    #cpg-tool input[type="url"],
+    #cpg-tool textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 15px;
+        background: white;
+        color: #1e293b;
+    }
+
+    #cpg-tool input:focus,
+    #cpg-tool textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        transform: translateY(-1px);
+    }
+
+    #cpg-tool .color-picker-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    #cpg-tool input[type="color"] {
+        width: 100%;
+        height: 52px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    #cpg-tool .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    #cpg-tool .logo-upload-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        cursor: pointer;
+        background: #f8fafc;
+        margin-top: 12px;
+    }
+
+    #cpg-tool .logo-preview.show {
+        display: block;
+    }
+
+    /* ... Buttons ... */
+    #cpg-tool .btn {
+        padding: 14px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+    }
+
+    #cpg-tool .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    #cpg-tool .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 2px solid #e5e7eb;
+    }
+
+    #cpg-tool .preview-container {
+        border: 2px solid #e5e7eb;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    #cpg-tool #previewFrame {
+        width: 100%;
+        height: 600px;
+        border: none;
+        background: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        #cpg-tool .cpg-main-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div id="cpg-tool">
+    <div class="cpg-editor-header">
+        <h1>📄 Contact Us Page Generator</h1>
+        <p class="subtitle">Create a beautiful contact page in seconds - edit details and copy the code!</p>
+    </div>
+
+    <div class="cpg-main-layout">
+        <!-- Editor Panel -->
+        <div class="cpg-panel">
+            <h2>⚙️ Edit Details</h2>
+            <div class="form-section">
+                <div class="section-title">Business Information</div>
+                <div class="form-group"><label>Business Name</label><input type="text" id="businessName"
+                        value="Your Company Name"></div>
+                <div class="form-group"><label>Tagline</label><input type="text" id="tagline"
+                        value="We'd love to hear from you!"></div>
+                <div class="form-group"><label>Description</label><textarea
+                        id="description">Feel free to reach out to us for any inquiries, support, or feedback.</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Company Logo (Optional)</label>
+                    <div class="logo-upload-area" id="logoUploadArea">
+                        <div class="logo-preview-container">
+                            <img id="logoPreview" class="logo-preview" alt="Logo preview"
+                                style="max-width:200px; display:none;">
+                            <div id="logoUploadPrompt">
+                                <div class="logo-upload-text">📤 Click to upload logo</div>
+                                <div class="logo-upload-hint">PNG, JPG or SVG • Max 2MB</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary remove-logo-btn" id="removeLogoBtn"
+                                style="display:none; margin-top:10px;">Remove Logo</button>
+                        </div>
+                    </div>
+                    <input type="file" id="logoInput" accept="image/*" style="display:none;">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Contact Details</div>
+                <div class="form-group"><label>Email Address</label><input type="email" id="email"
+                        value="contact@company.com"></div>
+                <div class="form-group"><label>Phone Number</label><input type="tel" id="phone"
+                        value="+1 (555) 123-4567"></div>
+                <div class="form-group"><label>Address</label><textarea
+                        id="address">123 Business Street, Suite 100&#10;New York, NY 10001</textarea></div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Social Media</div>
+                <div class="form-group"><label>Facebook URL</label><input type="url" id="facebook"
+                        placeholder="https://facebook.com/yourpage"></div>
+                <div class="form-group"><label>Twitter URL</label><input type="url" id="twitter"
+                        placeholder="https://twitter.com/yourhandle"></div>
+                <div class="form-group"><label>LinkedIn URL</label><input type="url" id="linkedin"
+                        placeholder="https://linkedin.com/company/yourcompany"></div>
+                <div class="form-group"><label>Instagram URL</label><input type="url" id="instagram"
+                        placeholder="https://instagram.com/yourhandle"></div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Business Hours</div>
+                <div class="form-group"><label>Operating Hours</label><textarea
+                        id="businessHours">Monday - Friday: 9:00 AM - 6:00 PM&#10;Saturday: 10:00 AM - 4:00 PM&#10;Sunday: Closed</textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Customization</div>
+                <div class="color-picker-group">
+                    <div class="form-group"><label>Primary Color</label><input type="color" id="primaryColor"
+                            value="#6366f1"></div>
+                    <div class="form-group"><label>Secondary Color</label><input type="color" id="secondaryColor"
+                            value="#8b5cf6"></div>
+                </div>
+                <div class="checkbox-group"><input type="checkbox" id="showMap" checked><label for="showMap">Show Map
+                        Placeholder</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="showForm" checked><label for="showForm">Show
+                        Contact Form</label></div>
+            </div>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="cpg-panel preview-panel">
+            <div class="preview-header"
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>👀 Live Preview</h2>
+                <button class="btn btn-primary" id="copyCodeBtn">📋 Copy HTML</button>
+            </div>
+            <div class="preview-container">
+                <iframe id="previewFrame"></iframe>
+            </div>
+            <button class="btn btn-secondary" id="downloadBtn" style="width: 100%; margin-top: 15px;">💾 Download HTML
+                File</button>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copyNotification"
+        style="display:none; position:fixed; top:24px; right:24px; background:#10b981; color:white; padding:16px 28px; border-radius:16px; box-shadow:0 10px 40px rgba(16,185,129,0.4); z-index:1000; align-items:center; gap:12px; font-weight:600;">
+        <span>✅</span><span>Code copied to clipboard!</span>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const ids = ['businessName', 'tagline', 'description', 'email', 'phone', 'address', 'facebook', 'twitter', 'linkedin', 'instagram', 'businessHours', 'primaryColor', 'secondaryColor', 'showMap', 'showForm'];
+    const inputs = ids.map(id => document.getElementById(id));
+    const [businessName, tagline, description, email, phone, address, facebook, twitter, linkedin, instagram, businessHours, primaryColor, secondaryColor, showMap, showForm] = inputs;
+
+    const previewFrame = document.getElementById('previewFrame');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyNotification = document.getElementById('copyNotification');
+
+    // Logo Logic
+    const logoInput = document.getElementById('logoInput');
+    const logoUploadArea = document.getElementById('logoUploadArea');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoUploadPrompt = document.getElementById('logoUploadPrompt');
+    const removeLogoBtn = document.getElementById('removeLogoBtn');
+    let logoDataUrl = null;
+
+    logoUploadArea.addEventListener('click', () => logoInput.click());
+    logoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.size > 2 * 1024 * 1024) return alert('File size must be less than 2MB');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                logoDataUrl = e.target.result;
+                logoPreview.src = logoDataUrl;
+                logoPreview.style.display = 'block';
+                logoUploadPrompt.style.display = 'none';
+                removeLogoBtn.style.display = 'inline-block';
+                updatePreview();
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    removeLogoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        logoDataUrl = null;
+        logoPreview.style.display = 'none';
+        logoUploadPrompt.style.display = 'block';
+        removeLogoBtn.style.display = 'none';
+        logoInput.value = '';
+        updatePreview();
+    });
+
+    // Generate HTML
+    function generateHTML() {
+        const socialLinks = [];
+        if (facebook.value) socialLinks.push({ icon: '📘', url: facebook.value });
+        if (twitter.value) socialLinks.push({ icon: '🐦', url: twitter.value });
+        if (linkedin.value) socialLinks.push({ icon: '💼', url: linkedin.value });
+        if (instagram.value) socialLinks.push({ icon: '📷', url: instagram.value });
+
+        const socialHTML = socialLinks.length ? `<div class="social-links">${socialLinks.map(l => `<a href="${l.url}" target="_blank" class="social-link">${l.icon}</a>`).join('')}</div>` : '';
+        const mapHTML = showMap.checked ? `<div class="map-container"><div class="map-placeholder"><p>🗺️ Map Location</p><small>Replace with map embed</small></div></div>` : '';
+        const formHTML = showForm.checked ? `<div class="contact-form-container"><h2>Send Us a Message</h2><form><div class="form-row"><div class="form-group"><label>Name</label><input type="text"></div><div class="form-group"><label>Email</label><input type="email"></div></div><div class="form-group"><label>Subject</label><input type="text"></div><div class="form-group"><label>Message</label><textarea rows="5"></textarea></div><button class="submit-btn">Send Message</button></form></div>` : '';
+
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - ${businessName.value}</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; color: #333; background: #f5f5f5; margin: 0; }
+        .hero { background: linear-gradient(135deg, ${primaryColor.value} 0%, ${secondaryColor.value} 100%); color: white; padding: 80px 20px; text-align: center; }
+        .hero-logo { max-width: 150px; margin-bottom: 20px; }
+        .hero h1 { font-size: 48px; margin: 0 0 15px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: -60px auto 0; position: relative; }
+        .info-section, .contact-form-container, .map-container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 5px 30px rgba(0,0,0,0.1); }
+        .info-item { display: flex; gap: 15px; margin-bottom: 25px; }
+        .info-icon { width: 40px; height: 40px; background: linear-gradient(135deg, ${primaryColor.value}, ${secondaryColor.value}); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
+        .social-links { display: flex; gap: 15px; margin-top: 30px; }
+        .social-link { width: 45px; height: 45px; background: linear-gradient(135deg, ${primaryColor.value}, ${secondaryColor.value}); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; font-size: 20px; }
+        .map-container { grid-column: 1 / -1; margin-top: 20px; }
+        .map-placeholder { background: #f0f0f0; height: 400px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; border: 2px dashed #ddd; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group textarea { padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .submit-btn { background: linear-gradient(135deg, ${primaryColor.value}, ${secondaryColor.value}); color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: 600; }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; margin-top: -40px; } .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        ${logoDataUrl ? `<img src="${logoDataUrl}" class="hero-logo">` : ''}
+        <h1>${businessName.value}</h1>
+        <p>${tagline.value}</p>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>Get In Touch</h2>
+                <p>${description.value}</p>
+                <div class="info-item"><div class="info-icon">📧</div><div><h3>Email</h3><p>${email.value}</p></div></div>
+                <div class="info-item"><div class="info-icon">📞</div><div><h3>Phone</h3><p>${phone.value}</p></div></div>
+                <div class="info-item"><div class="info-icon">📍</div><div><h3>Address</h3><p>${address.value}</p></div></div>
+                <div class="info-item"><div class="info-icon">🕐</div><div><h3>Business Hours</h3><p>${businessHours.value}</p></div></div>
+                ${socialHTML}
+            </div>
+            ${formHTML}
+        </div>
+        ${mapHTML}
+    </div>
+</body>
+</html>`;
+    }
+
+    function updatePreview() {
+        const html = generateHTML();
+        const blob = new Blob([html], { type: 'text/html' });
+        previewFrame.src = URL.createObjectURL(blob);
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            copyNotification.style.display = 'flex';
+            setTimeout(() => copyNotification.style.display = 'none', 3000);
+        });
+    }
+
+    copyCodeBtn.addEventListener('click', () => copyToClipboard(generateHTML()));
+
+    downloadBtn.addEventListener('click', () => {
+        const html = generateHTML();
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        link.download = 'contact-us.html';
+        link.click();
+    });
+
+    inputs.forEach(i => {
+        if (i) {
+            i.addEventListener('input', updatePreview);
+            i.addEventListener('change', updatePreview);
+        }
+    });
+
+    updatePreview();
+</script>
       </div>
       <div class="container"><div class="ad-placeholder mt-8">Advertisement Area</div></div>
       <article class="tool-blog mt-8">
@@ -76,7 +540,7 @@
       </article>
     </div>
   </section>
-  <script src="../../js/app.js?v=1771144564511"></script>
-  <script src="../../js/tools/generators.js?v=1771144564511"></script>
+  <script src="../../js/app.js?v=1771147305963"></script>
+  <script src="../../js/tools/generators.js?v=1771147305963"></script>
 </body>
 </html>

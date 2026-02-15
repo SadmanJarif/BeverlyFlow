@@ -290,6 +290,10 @@ function getCatName(cat) {
 
 function getToolInterface(tool, cat) {
   if (cat === 'generators') {
+    const customPath = path.join(BASE, 'tools', cat, `${tool.slug}.custom-ui.html`);
+    if (fs.existsSync(customPath)) {
+      return fs.readFileSync(customPath, 'utf8');
+    }
     const fieldLabels = { siteName: 'Website Name', siteUrl: 'Website URL', contactEmail: 'Contact Email', effectiveDate: 'Effective Date', companyName: 'Company Name', mission: 'Mission Statement', vision: 'Vision Statement', teamDesc: 'Team Description', email: 'Contact Email', phone: 'Phone Number', address: 'Address', formTitle: 'Form Title', includePhone: 'Include Phone Field', includeSubject: 'Include Subject Field', buttonText: 'Button Text' };
     const inputs = (tool.fields || []).map(f => {
       if (f === 'includePhone' || f === 'includeSubject') return `<div class="form-group"><label><input type="checkbox" id="${f}" checked> ${fieldLabels[f]}</label></div>`;
