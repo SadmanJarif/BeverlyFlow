@@ -1,5 +1,5 @@
 const fs = require('fs');
-const BASE = 'https://beverlyflow.com';
+const BASE = 'https://beverlytools.xyz';
 const urls = [BASE + '/'];
 const pages = ['about', 'contact', 'privacy-policy', 'terms', 'cookie-policy', 'dmca', 'disclaimer', 'affiliate-disclosure', 'blog'];
 pages.forEach(p => urls.push(BASE + '/pages/' + p + '.html'));
