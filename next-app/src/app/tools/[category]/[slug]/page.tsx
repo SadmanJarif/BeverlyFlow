@@ -26,6 +26,9 @@ import { RoofingCalculator } from "@/components/tools/calculators/RoofingCalcula
 import { BMICalculator } from "@/components/tools/calculators/BMICalculator";
 import { ContactPageGenerator } from "@/components/tools/generators/ContactPageGenerator";
 import { PrivacyPolicyGenerator } from "@/components/tools/generators/PrivacyPolicyGenerator";
+import { UuidGenerator } from "@/components/tools/dev/UuidGenerator";
+import { LoremIpsumGenerator } from "@/components/tools/dev/LoremIpsumGenerator";
+import { JsonFormatter } from "@/components/tools/dev/JsonFormatter";
 
 export default async function ToolPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
     const { category, slug } = await params;
@@ -50,6 +53,12 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                 return <ContactPageGenerator />;
             case 'privacy-policy-generator':
                 return <PrivacyPolicyGenerator />;
+            case 'uuid-generator':
+                return <UuidGenerator />;
+            case 'lorem-ipsum-generator':
+                return <LoremIpsumGenerator />;
+            case 'json-formatter':
+                return <JsonFormatter />;
             // Add other tools here
             default:
                 // Fallback for converters that might fit the pattern but aren't explicitly listed yet

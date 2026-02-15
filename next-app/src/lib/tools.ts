@@ -49,7 +49,7 @@ export const categories = [
         slug: "digital",
         icon: Globe,
         description: "Essential tools for web developers, SEO specialists, and content creators.",
-        subcategories: ['seo-tools', 'dev-tools', 'social-media-tools', 'generators']
+        subcategories: ['dev-tools', 'generators']
     },
     {
         name: "Educational",
@@ -301,6 +301,33 @@ export const allTools: Tool[] = [
         description: "Generate an FTC-compliant affiliate disclosure.",
         category: "generators",
         type: "generator",
+        icon: Type
+    },
+    {
+        slug: "uuid-generator",
+        name: "UUID Generator",
+        description: "Generate random UUIDs (v4).",
+        longDescription: "Generate random UUIDs (Universally Unique Identifiers) version 4 instantly. Essential for developers needing unique keys for databases, testing, or API development. Our tool generates cryptographically secure UUIDs directly in your browser, ensuring no data is ever sent to a server.",
+        category: "dev-tools",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "lorem-ipsum-generator",
+        name: "Lorem Ipsum Generator",
+        description: "Generate placeholder text for designs.",
+        longDescription: "Generate Lorem Ipsum placeholder text for your design mockups and prototypes. Customize the number of paragraphs, words, or sentences to fit your layout perfectly. Copy the generated text with a single click.",
+        category: "dev-tools",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "json-formatter",
+        name: "JSON Formatter",
+        description: "Format and validate JSON data.",
+        longDescription: "Format, validate, and beautify your JSON data. Paste minified or ugly JSON, and our tool will automatically indent and structure it for readability. It also checks for syntax errors, making it a must-have for debugging APIs and configuration files.",
+        category: "dev-tools",
+        type: "web",
         icon: Type
     }
 ];

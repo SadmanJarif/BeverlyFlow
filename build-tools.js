@@ -71,18 +71,7 @@ const tools = {
     { slug: 'compound-interest-calculator', name: 'Compound Interest Calculator', icon: '📈', desc: 'Calculate compound interest.', type: 'calc', calc: 'compound' },
     { slug: 'fuel-cost-calculator', name: 'Fuel Cost Calculator', icon: '⛽', desc: 'Calculate fuel costs.', type: 'calc', calc: 'fuel' },
   ],
-  'seo-tools': [
-    { slug: 'meta-tag-generator', name: 'Meta Tag Generator', icon: '🏷️', desc: 'Generate optimized meta tags.', type: 'seo', seo: 'meta' },
-    { slug: 'robots-txt-generator', name: 'Robots.txt Generator', icon: '🤖', desc: 'Generate robots.txt files.', type: 'seo', seo: 'robots' },
-    { slug: 'sitemap-xml-generator', name: 'Sitemap XML Generator', icon: '🗺️', desc: 'Generate XML sitemaps.', type: 'seo', seo: 'sitemap' },
-    { slug: 'open-graph-generator', name: 'Open Graph Generator', icon: '📢', desc: 'Generate OG meta tags.', type: 'seo', seo: 'og' },
-    { slug: 'keyword-density-checker', name: 'Keyword Density Checker', icon: '🔍', desc: 'Analyze keyword density.', type: 'seo', seo: 'keyword' },
-    { slug: 'serp-snippet-preview', name: 'SERP Snippet Preview', icon: '👁️', desc: 'Preview search results.', type: 'seo', seo: 'serp' },
-    { slug: 'word-counter-seo', name: 'Word Counter for SEO', icon: '📝', desc: 'Word counter with SEO metrics.', type: 'seo', seo: 'wordSeo' },
-    { slug: 'schema-markup-generator', name: 'Schema Markup Generator', icon: '📋', desc: 'Generate Schema.org markup.', type: 'seo', seo: 'schema' },
-    { slug: 'canonical-url-generator', name: 'Canonical URL Generator', icon: '🔗', desc: 'Generate canonical URLs.', type: 'seo', seo: 'canonical' },
-    { slug: 'title-tag-optimizer', name: 'Title Tag Optimizer', icon: '✏️', desc: 'Optimize title tags.', type: 'seo', seo: 'title' },
-  ],
+
   'dev-tools': [
     { slug: 'uuid-generator', name: 'UUID Generator', icon: '🔑', desc: 'Generate unique UUIDs.', type: 'dev', dev: 'uuid' },
     { slug: 'password-generator', name: 'Password Generator', icon: '🔒', desc: 'Generate secure passwords.', type: 'dev', dev: 'password' },
@@ -99,16 +88,7 @@ const tools = {
     { slug: 'box-shadow-generator', name: 'Box Shadow Generator', icon: '🔲', desc: 'Generate CSS box shadows.', type: 'dev', dev: 'boxShadow' },
     { slug: 'lorem-picsum-generator', name: 'Lorem Picsum Generator', icon: '🖼️', desc: 'Generate placeholder images.', type: 'dev', dev: 'picsum' },
   ],
-  'social-media-tools': [
-    { slug: 'hashtag-generator', name: 'Hashtag Generator', icon: '#️⃣', desc: 'Generate hashtags for social posts.', type: 'social', social: 'hashtag' },
-    { slug: 'instagram-caption-generator', name: 'Instagram Caption Generator', icon: '📸', desc: 'Generate Instagram captions.', type: 'social', social: 'igCaption' },
-    { slug: 'youtube-title-generator', name: 'YouTube Title Generator', icon: '▶️', desc: 'Generate YouTube titles.', type: 'social', social: 'ytTitle' },
-    { slug: 'bio-generator', name: 'Bio Generator', icon: '👤', desc: 'Generate social media bios.', type: 'social', social: 'bio' },
-    { slug: 'twitter-character-counter', name: 'Twitter Character Counter', icon: '🐦', desc: 'Count characters for Twitter.', type: 'social', social: 'twitterCount' },
-    { slug: 'social-media-image-sizer', name: 'Social Media Image Sizer', icon: '📐', desc: 'Resize images for social media.', type: 'social', social: 'imageSizer' },
-    { slug: 'emoji-picker', name: 'Emoji Picker', icon: '😀', desc: 'Browse and copy emojis.', type: 'social', social: 'emoji' },
-    { slug: 'linkedin-post-formatter', name: 'LinkedIn Post Formatter', icon: '💼', desc: 'Format LinkedIn posts.', type: 'social', social: 'linkedin' },
-  ],
+
   converters: [
     { slug: 'temperature-converter', name: 'Temperature Converter', icon: '🌡️', desc: 'Convert temperatures.', type: 'converter', conv: 'temp' },
     { slug: 'length-converter', name: 'Length Converter', icon: '📏', desc: 'Convert lengths.', type: 'converter', conv: 'length' },
