@@ -214,9 +214,12 @@ function toolHTML(tool, cat) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${tool.name} – Free Online Tool | Beverly Tools</title>
   <meta name="description" content="${tool.desc} Free, no signup required. Use online instantly on Beverly Tools.">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <link rel="icon" type="image/png" href="../../Favicon.png">
   <link rel="canonical" href="https://beverlytools.xyz/tools/${cat}/${tool.slug}">
-  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/style.css?v=${Date.now()}">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"${tool.name}","url":"https://beverlytools.xyz/tools/${cat}/${tool.slug}","applicationCategory":"UtilitiesApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
@@ -274,8 +277,8 @@ function toolHTML(tool, cat) {
       </article>
     </div>
   </section>
-  <script src="../../js/app.js"></script>
-  <script src="../../js/tools/${cat}.js"></script>
+  <script src="../../js/app.js?v=${Date.now()}"></script>
+  <script src="../../js/tools/${cat}.js?v=${Date.now()}"></script>
 </body>
 </html>`;
 }

@@ -1,4 +1,5 @@
-/* Image Tools Logic — Self-contained per-tool UI */
+/* Image Tools Logic — Self-contained per-tool UI v2.0 */
+console.log('Image Tools Logic v2.0 Loaded');
 document.addEventListener('DOMContentLoaded', () => {
     const slug = window.location.pathname.split('/').pop().replace('.html', '');
     const area = document.getElementById('toolArea');
