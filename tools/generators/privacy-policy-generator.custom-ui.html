@@ -1,0 +1,428 @@
+<style>
+    /* Scoped Editor CSS */
+    #ppg-tool {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    #ppg-tool::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    #ppg-tool .ppg-main-layout {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+        position: relative;
+        z-index: 1;
+    }
+
+    #ppg-tool .ppg-panel {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow:
+            0 20px 60px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.5);
+        padding: 32px;
+        height: fit-content;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #ppg-tool .ppg-panel:hover {
+        box-shadow:
+            0 24px 70px rgba(0, 0, 0, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    #ppg-tool .ppg-editor-header {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 32px 20px 20px;
+        position: relative;
+    }
+
+    #ppg-tool h1 {
+        color: #1e293b;
+        font-size: 42px;
+        margin-bottom: 12px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        animation: fadeInDown 0.6s ease;
+    }
+
+    #ppg-tool .subtitle {
+        color: #475569;
+        font-size: 17px;
+        font-weight: 500;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    #ppg-tool h2 {
+        color: #1e293b;
+        margin-bottom: 24px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    #ppg-tool .form-section {
+        margin-bottom: 32px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    #ppg-tool .section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #6366f1;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    /* Form Elements */
+    #ppg-tool .form-group {
+        margin-bottom: 18px;
+    }
+
+    #ppg-tool label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    #ppg-tool input[type="text"],
+    #ppg-tool input[type="email"],
+    #ppg-tool input[type="tel"],
+    #ppg-tool input[type="url"],
+    #ppg-tool input[type="date"],
+    #ppg-tool textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 15px;
+        background: white;
+        color: #1e293b;
+    }
+
+    #ppg-tool input:focus,
+    #ppg-tool textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        transform: translateY(-1px);
+    }
+
+    #ppg-tool .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    #ppg-tool .checkbox-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* Buttons */
+    #ppg-tool .btn {
+        padding: 14px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+    }
+
+    #ppg-tool .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    #ppg-tool .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: 2px solid #e5e7eb;
+    }
+
+    #ppg-tool .preview-container {
+        border: 2px solid #e5e7eb;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    #ppg-tool #previewFrame {
+        width: 100%;
+        height: 600px;
+        border: none;
+        background: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        #ppg-tool .ppg-main-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div id="ppg-tool">
+    <div class="ppg-editor-header">
+        <h1>🔒 Privacy Policy Generator</h1>
+        <p class="subtitle">Generate a professional privacy policy compliant with GDPR & CCPA.</p>
+    </div>
+
+    <div class="ppg-main-layout">
+        <div class="ppg-panel">
+            <h2>⚙️ Policy Details</h2>
+
+            <div class="form-section">
+                <div class="section-title">General Information</div>
+                <div class="form-group"><label>Website/Company Name</label><input type="text" id="siteName"
+                        placeholder="My Awesome Website"></div>
+                <div class="form-group"><label>Website URL</label><input type="url" id="siteUrl"
+                        placeholder="https://example.com"></div>
+                <div class="form-group"><label>Contact Email</label><input type="email" id="contactEmail"
+                        placeholder="support@example.com"></div>
+                <div class="form-group"><label>Effective Date</label><input type="date" id="effectiveDate"></div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Data Collection</div>
+                <p style="font-size:13px; color:#666; margin-bottom:10px;">What information do you collect from users?
+                </p>
+                <div class="checkbox-grid">
+                    <div class="checkbox-group"><input type="checkbox" id="collectEmail" checked><label
+                            for="collectEmail">Email Addresses</label></div>
+                    <div class="checkbox-group"><input type="checkbox" id="collectNames" checked><label
+                            for="collectNames">First/Last Names</label></div>
+                    <div class="checkbox-group"><input type="checkbox" id="collectPhone"><label for="collectPhone">Phone
+                            Numbers</label></div>
+                    <div class="checkbox-group"><input type="checkbox" id="collectAddress"><label
+                            for="collectAddress">Address/Location</label></div>
+                    <div class="checkbox-group"><input type="checkbox" id="collectPayment"><label
+                            for="collectPayment">Payment Info</label></div>
+                    <div class="checkbox-group"><input type="checkbox" id="collectSocial"><label
+                            for="collectSocial">Social Media Data</label></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Tracking & Third Parties</div>
+                <div class="checkbox-group"><input type="checkbox" id="useCookies" checked><label for="useCookies">Do
+                        you use Cookies?</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="useAnalytics" checked><label
+                        for="useAnalytics">Do you use Google Analytics?</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="showAds"><label for="showAds">Do you show Ads
+                        (AdSense, etc)?</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="allowThirdParties"><label
+                        for="allowThirdParties">Allow third-party behavioral tracking?</label></div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Legal Compliance</div>
+                <div class="checkbox-group"><input type="checkbox" id="compliesGDPR" checked><label
+                        for="compliesGDPR">Include GDPR Rights (Europe)</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="compliesCCPA" checked><label
+                        for="compliesCCPA">Include CCPA Rights (California)</label></div>
+                <div class="checkbox-group"><input type="checkbox" id="protectChildren" checked><label
+                        for="protectChildren">Children's Privacy Clause (<13)< /label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="ppg-panel preview-panel">
+            <div class="preview-header"
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>👀 Live Preview</h2>
+                <button class="btn btn-primary" id="copyCodeBtn">📋 Copy HTML</button>
+            </div>
+            <div class="preview-container">
+                <iframe id="previewFrame"></iframe>
+            </div>
+            <button class="btn btn-secondary" id="downloadBtn" style="width: 100%; margin-top: 15px;">💾 Download HTML
+                File</button>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copyNotification"
+        style="display:none; position:fixed; top:24px; right:24px; background:#10b981; color:white; padding:16px 28px; border-radius:16px; box-shadow:0 10px 40px rgba(16,185,129,0.4); z-index:1000; align-items:center; gap:12px; font-weight:600;">
+        <span>✅</span><span>Code copied to clipboard!</span>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const siteName = document.getElementById('siteName');
+    const siteUrl = document.getElementById('siteUrl');
+    const contactEmail = document.getElementById('contactEmail');
+    const effectiveDate = document.getElementById('effectiveDate');
+
+    // Checkboxes
+    const collectEmail = document.getElementById('collectEmail');
+    const collectNames = document.getElementById('collectNames');
+    const collectPhone = document.getElementById('collectPhone');
+    const collectAddress = document.getElementById('collectAddress');
+    const collectPayment = document.getElementById('collectPayment');
+    const collectSocial = document.getElementById('collectSocial');
+
+    const useCookies = document.getElementById('useCookies');
+    const useAnalytics = document.getElementById('useAnalytics');
+    const showAds = document.getElementById('showAds');
+    const allowThirdParties = document.getElementById('allowThirdParties');
+
+    const compliesGDPR = document.getElementById('compliesGDPR');
+    const compliesCCPA = document.getElementById('compliesCCPA');
+    const protectChildren = document.getElementById('protectChildren');
+
+    const previewFrame = document.getElementById('previewFrame');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyNotification = document.getElementById('copyNotification');
+
+    // Set default date
+    effectiveDate.valueAsDate = new Date();
+
+    function generateHTML() {
+        const d = effectiveDate.value;
+        const s = siteName.value || 'Company Name';
+        const u = siteUrl.value || 'http://example.com';
+        const e = contactEmail.value || 'email@example.com';
+
+        let collectedList = [];
+        if (collectNames.checked) collectedList.push('<li><strong>Identity Data:</strong> First name, last name, username or similar identifier.</li>');
+        if (collectEmail.checked || collectPhone.checked || collectAddress.checked) {
+            let contactDetails = [];
+            if (collectEmail.checked) contactDetails.push('email address');
+            if (collectPhone.checked) contactDetails.push('telephone number');
+            if (collectAddress.checked) contactDetails.push('delivery address');
+            collectedList.push(`<li><strong>Contact Data:</strong> Includes ${contactDetails.join(', ')}.</li>`);
+        }
+        if (collectPayment.checked) collectedList.push('<li><strong>Financial Data:</strong> Bank account and payment card details.</li>');
+        if (collectSocial.checked) collectedList.push('<li><strong>Social Media Data:</strong> Information shared from social media profiles.</li>');
+        collectedList.push('<li><strong>Technical Data:</strong> IP address, browser type, operating system, and usage data.</li>');
+
+        const gdprSection = compliesGDPR.checked ? `<h2>GDPR Data Protection Rights</h2><p>We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the following:</p><ul><li>The right to access – You have the right to request copies of your personal data.</li><li>The right to rectification – You have the right to request that we correct any information you believe is inaccurate.</li><li>The right to erasure – You have the right to request that we erase your personal data.</li><li>The right to restrict processing – You have the right to request that we restrict the processing of your personal data.</li><li>The right to object to processing – You have the right to object to our processing of your personal data.</li><li>The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you.</li></ul>` : '';
+
+        const ccpaSection = compliesCCPA.checked ? `<h2>CCPA Privacy Rights (Do Not Sell My Personal Information)</h2><p>Under the CCPA, among other rights, California consumers have the right to:</p><ul><li>Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers.</li><li>Request that a business delete any personal data about the consumer that a business has collected.</li><li>Request that a business that sells a consumer's personal data, not sell the consumer's personal data.</li></ul>` : '';
+
+        const analyticsSection = useAnalytics.checked ? `<p>We use Google Analytics to analyze the use of our website. Google Analytics gathers information about website use by means of cookies. The information gathered relating to our website is used to create reports about the use of our website.</p>` : '';
+        const adsSection = showAds.checked ? `<p>We use third-party advertising companies to serve ads when you visit the Site. These companies may use information about your visits to the Site and other websites that are contained in web cookies in order to provide advertisements about goods and services of interest to you.</p>` : '';
+
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy for ${s}</title>
+    <style>body{font-family:sans-serif;line-height:1.6;color:#333;max-width:800px;margin:0 auto;padding:20px}h1{color:#111}h2{color:#444;margin-top:30px}ul{padding-left:20px}li{margin-bottom:10px}</style>
+</head>
+<body>
+    <h1>Privacy Policy for ${s}</h1>
+    <p>Effective Date: ${d}</p>
+    <p>At ${s}, accessible from ${u}, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by ${s} and how we use it.</p>
+    
+    <h2>Information We Collect</h2>
+    <p>We collect several different types of information for various purposes to provide and improve our Service to you.</p>
+    <ul>${collectedList.join('')}</ul>
+
+    ${useCookies.checked ? `<h2>Cookies and Web Beacons</h2><p>Like any other website, ${s} uses checks. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.</p>` : ''}
+    
+    ${analyticsSection}
+    ${adsSection}
+
+    <h2>How We Use Your Information</h2>
+    <p>We use the information we collect in various ways, including to:</p>
+    <ul>
+        <li>Provide, operate, and maintain our website</li>
+        <li>Improve, personalize, and expand our website</li>
+        <li>Understand and analyze how you use our website</li>
+        <li>Develop new products, services, features, and functionality</li>
+        <li>Communicate with you to provide you with updates and other information relating to the website</li>
+        <li>Send you emails</li>
+        <li>Find and prevent fraud</li>
+    </ul>
+
+    ${gdprSection}
+    ${ccpaSection}
+    
+    ${protectChildren.checked ? `<h2>Children's Information</h2><p>Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity.</p><p>${s} does not knowingly collect any Personal Identifiable Information from children under the age of 13. If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.</p>` : ''}
+
+    <h2>Contact Us</h2>
+    <p>If you have any questions about this Privacy Policy, You can contact us:</p>
+    <ul>
+        <li>By email: ${e}</li>
+        <li>By visiting this page on our website: <a href="${u}">${u}</a></li>
+    </ul>
+</body>
+</html>`;
+    }
+
+    // Logic
+    function updatePreview() {
+        const html = generateHTML();
+        const blob = new Blob([html], { type: 'text/html' });
+        previewFrame.src = URL.createObjectURL(blob);
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            copyNotification.style.display = 'flex';
+            setTimeout(() => copyNotification.style.display = 'none', 3000);
+        });
+    }
+
+    copyCodeBtn.addEventListener('click', () => copyToClipboard(generateHTML()));
+    downloadBtn.addEventListener('click', () => {
+        const html = generateHTML();
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        link.download = 'privacy-policy.html';
+        link.click();
+    });
+
+    const allInputs = [...document.querySelectorAll('input, textarea')];
+    allInputs.forEach(i => {
+        i.addEventListener('input', updatePreview);
+        i.addEventListener('change', updatePreview);
+    });
+
+    updatePreview();
+</script>
