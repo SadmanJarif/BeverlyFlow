@@ -41,7 +41,7 @@ const TOOLS = [
   { name: 'Word Counter', slug: 'word-counter', category: 'Text Tools', categorySlug: 'text-tools', icon: '📝', desc: 'Count words, characters, sentences, and paragraphs in your text.' },
   { name: 'Character Counter', slug: 'character-counter', category: 'Text Tools', categorySlug: 'text-tools', icon: '🔤', desc: 'Count characters with and without spaces in real-time.' },
   { name: 'Case Converter', slug: 'case-converter', category: 'Text Tools', categorySlug: 'text-tools', icon: '🔠', desc: 'Convert text between uppercase, lowercase, title case, and more.' },
-  { name: 'Text to Slug', slug: 'text-to-slug', category: 'Text Tools', categorySlug: 'text-tools', icon: '🔗', desc: 'Convert text to URL-friendly slugs for SEO-friendly links.' },
+  { name: 'Text to Slug', slug: 'text-to-slug', category: 'Text Tools', categorySlug: 'text-tools', icon: '🔗', desc: 'Convert text to URL-friendly slugs for user-friendly links.' },
   { name: 'Remove Line Breaks', slug: 'remove-line-breaks', category: 'Text Tools', categorySlug: 'text-tools', icon: '➡️', desc: 'Remove line breaks and extra whitespace from your text.' },
   { name: 'Duplicate Line Remover', slug: 'duplicate-line-remover', category: 'Text Tools', categorySlug: 'text-tools', icon: '🗑️', desc: 'Remove duplicate lines from your text instantly.' },
   { name: 'Random Text Generator', slug: 'random-text-generator', category: 'Text Tools', categorySlug: 'text-tools', icon: '🎲', desc: 'Generate random text, words, or sentences for testing.' },
