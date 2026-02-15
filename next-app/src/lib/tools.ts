@@ -48,7 +48,7 @@ export const categories = [
         name: "Digital",
         slug: "digital",
         icon: Globe,
-        description: "Essential tools for web developers, SEO specialists, and content creators.",
+        description: "Essential tools for web developers and content creators.",
         subcategories: ['dev-tools', 'generators']
     },
     {
@@ -274,7 +274,7 @@ export const allTools: Tool[] = [
         name: "Contact Us Page Generator",
         description: "Create a complete contact us page.",
         image: "/images/tools/placeholder.svg",
-        longDescription: "Create a professional, responsive 'Contact Us' page for your website in seconds. Our free generator lets you customize every detail—from business information and social media links to color schemes and map integration. Whether you run a small business, a portfolio site, or a large enterprise, having a clear and accessible contact page is crucial for building trust with your audience. This tool outputs clean, semantic HTML and CSS code that you can copy and paste directly into your project. Features include real-time preview, mobile-friendly design, and ensuring your contact details are presented clearly.",
+        longDescription: "Create a professional, responsive 'Contact Us' page for your website in seconds. Our free generator lets you customize every detail—from business information to color schemes and map integration. Whether you run a small business, a portfolio site, or a large enterprise, having a clear and accessible contact page is crucial for building trust with your audience. This tool outputs clean, semantic HTML and CSS code that you can copy and paste directly into your project. Features include real-time preview, mobile-friendly design, and ensuring your contact details are presented clearly.",
         category: "generators",
         type: "generator",
         icon: Type
