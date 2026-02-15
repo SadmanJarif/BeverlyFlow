@@ -51,11 +51,20 @@ function CalculatorTemplate({ tool }: { tool: Tool }) {
 function ConverterTemplate({ tool }: { tool: Tool }) {
     return (
         <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
+            {tool.image && (
+                <div className="mb-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
+                    <img src={tool.image} alt={`${tool.name} Preview`} className="w-full h-auto object-cover max-h-[400px]" />
+                </div>
+            )}
             <h2>Convert {tool.name.replace(' Converter', '').replace(' to ', ' to ')} Instantly</h2>
-            <p>
-                Need to transform files or units? The <strong>{tool.name}</strong> makes it effortless.
-                Instead of installing heavy software or registering for complex services, you can perform your conversion right here in the browser.
-            </p>
+            {tool.longDescription ? (
+                <p className="lead">{tool.longDescription}</p>
+            ) : (
+                <p>
+                    Need to transform files or units? The <strong>{tool.name}</strong> makes it effortless.
+                    Instead of installing heavy software or registering for complex services, you can perform your conversion right here in the browser.
+                </p>
+            )}
 
             <h2>How to Use This Converter</h2>
             <ol>
@@ -80,11 +89,20 @@ function ConverterTemplate({ tool }: { tool: Tool }) {
 function GeneratorTemplate({ tool }: { tool: Tool }) {
     return (
         <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
+            {tool.image && (
+                <div className="mb-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
+                    <img src={tool.image} alt={`${tool.name} Preview`} className="w-full h-auto object-cover max-h-[400px]" />
+                </div>
+            )}
             <h2>Generate {tool.name.replace(' Generator', '')} Online</h2>
-            <p>
-                Create {tool.description.toLowerCase()} with our free <strong>{tool.name}</strong>.
-                Whether you need random data, secure passwords, or structured code, this tool delivers custom results tailored to your specifications.
-            </p>
+            {tool.longDescription ? (
+                <p className="lead">{tool.longDescription}</p>
+            ) : (
+                <p>
+                    Create {tool.description.toLowerCase()} with our free <strong>{tool.name}</strong>.
+                    Whether you need random data, secure passwords, or structured code, this tool delivers custom results tailored to your specifications.
+                </p>
+            )}
 
             <h2>Customization Options</h2>
             <p>

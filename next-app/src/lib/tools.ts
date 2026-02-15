@@ -25,6 +25,8 @@ export interface Tool {
     icon: any;
     type: 'calculator' | 'converter' | 'generator' | 'web';
     popular?: boolean;
+    image?: string;
+    longDescription?: string;
 }
 
 export const categories = [
@@ -105,6 +107,7 @@ export const allTools: Tool[] = [
         slug: "png-to-jpg",
         name: "PNG to JPG Converter",
         description: "Convert PNG images to JPG format instantly.",
+        longDescription: "Convert your PNG images to high-quality JPG format instantly. PNG files are great for transparency but can be large in file size. JPG format significantly reduces file size while maintaining excellent visual quality, making it ideal for photographs and web use. Our tool ensures fast conversion without uploading your files to any server—everything happens directly in your browser for maximum privacy and speed. Perfect for reducing page load times and meeting Google's Core Web Vitals requirements.",
         category: "image-tools",
         type: "converter",
         icon: ImageIcon,
@@ -235,6 +238,7 @@ export const allTools: Tool[] = [
         slug: "privacy-policy-generator",
         name: "Privacy Policy Generator",
         description: "Create a comprehensive privacy policy for your website.",
+        longDescription: "Generate a comprehensive, legally compliant Privacy Policy for your website or app. With privacy regulations like GDPR, CCPA, and CalOPPA becoming stricter, it's essential to inform your users about how you collect, use, and protect their data. Our free Privacy Policy Generator guides you through a simple questionnaire to customize the policy for your specific needs—covering data collection, cookies, third-party services (like Google Analytics and AdSense), and user rights. Protect your business and build trust with your users by having a transparent privacy policy today.",
         category: "generators",
         type: "generator",
         icon: Type
@@ -267,6 +271,7 @@ export const allTools: Tool[] = [
         slug: "contact-page-generator",
         name: "Contact Us Page Generator",
         description: "Create a complete contact us page.",
+        longDescription: "Create a professional, responsive 'Contact Us' page for your website in seconds. Our free generator lets you customize every detail—from business information and social media links to color schemes and map integration. Whether you run a small business, a portfolio site, or a large enterprise, having a clear and accessible contact page is crucial for building trust with your audience. This tool outputs clean, semantic HTML and CSS code that you can copy and paste directly into your project. Features include real-time preview, mobile-friendly design, and ensuring your contact details are presented clearly.",
         category: "generators",
         type: "generator",
         icon: Type
