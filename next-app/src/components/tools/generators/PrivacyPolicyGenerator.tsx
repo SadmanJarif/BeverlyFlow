@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
@@ -33,11 +33,11 @@ export const PrivacyPolicyGenerator = () => {
 
     const iframeRef = useRef<HTMLIFrameElement>(null);
 
-    const generateHTML = () => {
-        let collectedList = [];
+    const generateHTML = useCallback(() => {
+        const collectedList = [];
         if (collectNames) collectedList.push('<li><strong>Identity Data:</strong> First name, last name, username or similar identifier.</li>');
         if (collectEmail || collectPhone || collectAddress) {
-            let contactDetails = [];
+            const contactDetails = [];
             if (collectEmail) contactDetails.push('email address');
             if (collectPhone) contactDetails.push('telephone number');
             if (collectAddress) contactDetails.push('delivery address');
@@ -101,14 +101,31 @@ export const PrivacyPolicyGenerator = () => {
     </ul>
 </body>
 </html>`;
-    };
+    }, [
+        collectAddress,
+        collectEmail,
+        collectNames,
+        collectPayment,
+        collectPhone,
+        collectSocial,
+        compliesCCPA,
+        compliesGDPR,
+        contactEmail,
+        effectiveDate,
+        protectChildren,
+        showAds,
+        siteName,
+        siteUrl,
+        useAnalytics,
+        useCookies,
+    ]);
 
     useEffect(() => {
         if (iframeRef.current) {
             const html = generateHTML();
             iframeRef.current.srcdoc = html;
         }
-    }, [siteName, siteUrl, contactEmail, effectiveDate, collectNames, collectEmail, collectPhone, collectAddress, collectPayment, collectSocial, useCookies, useAnalytics, showAds, allowThirdParties, compliesGDPR, compliesCCPA, protectChildren]);
+    }, [generateHTML]);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(generateHTML());

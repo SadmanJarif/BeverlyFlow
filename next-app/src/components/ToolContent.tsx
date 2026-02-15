@@ -1,4 +1,5 @@
 import { Tool } from "@/lib/tools";
+import NextImage from "next/image";
 
 export function ToolContent({ tool }: { tool: Tool }) {
     switch (tool.type) {
@@ -30,7 +31,7 @@ function CalculatorTemplate({ tool }: { tool: Tool }) {
             <ol>
                 <li>Input the required values into the fields above.</li>
                 <li>Check your units (if applicable) to ensure accuracy.</li>
-                <li>Click the "Calculate" button path to see the results instantly.</li>
+                <li>Click the &quot;Calculate&quot; button to see the results instantly.</li>
             </ol>
             <p>
                 The tool uses standard industry formulas to process your input and provide reliable data for your needs.
@@ -53,7 +54,7 @@ function ConverterTemplate({ tool }: { tool: Tool }) {
         <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
             {tool.image && (
                 <div className="mb-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
-                    <img src={tool.image} alt={`${tool.name} Preview`} className="w-full h-auto object-cover max-h-[400px]" />
+                    <NextImage src={tool.image} alt={`${tool.name} Preview`} width={1200} height={640} className="w-full h-auto object-cover max-h-[400px]" />
                 </div>
             )}
             <h2>Convert {tool.name.replace(' Converter', '').replace(' to ', ' to ')} Instantly</h2>
@@ -70,7 +71,7 @@ function ConverterTemplate({ tool }: { tool: Tool }) {
             <ol>
                 <li>Upload your file or enter the value you wish to convert.</li>
                 <li>Select your desired output format or unit.</li>
-                <li>Click "Convert" and download or copy the result immediately.</li>
+                <li>Click &quot;Convert&quot; and download or copy the result immediately.</li>
             </ol>
 
             <h2>Why Use Our Online Converter?</h2>
@@ -91,7 +92,7 @@ function GeneratorTemplate({ tool }: { tool: Tool }) {
         <article className="prose prose-lg dark:prose-invert max-w-none mt-12">
             {tool.image && (
                 <div className="mb-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
-                    <img src={tool.image} alt={`${tool.name} Preview`} className="w-full h-auto object-cover max-h-[400px]" />
+                    <NextImage src={tool.image} alt={`${tool.name} Preview`} width={1200} height={640} className="w-full h-auto object-cover max-h-[400px]" />
                 </div>
             )}
             <h2>Generate {tool.name.replace(' Generator', '')} Online</h2>
@@ -113,7 +114,7 @@ function GeneratorTemplate({ tool }: { tool: Tool }) {
             <h2>How It Works</h2>
             <ol>
                 <li>Configure your desired settings.</li>
-                <li>Click "Generate" to create your output.</li>
+                <li>Click &quot;Generate&quot; to create your output.</li>
                 <li>Copy the result to your clipboard or download it.</li>
             </ol>
 

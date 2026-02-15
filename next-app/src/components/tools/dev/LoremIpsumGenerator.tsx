@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -15,7 +15,7 @@ export const LoremIpsumGenerator = () => {
     const [text, setText] = useState('');
     const [copied, setCopied] = useState(false);
 
-    const generate = () => {
+    const generate = useCallback(() => {
         let generated = '';
         if (type === 'paragraphs') {
             generated = Array(count).fill(LOREM_TEXT).join('\n\n');
@@ -36,7 +36,7 @@ export const LoremIpsumGenerator = () => {
         }
         setText(generated);
         setCopied(false);
-    };
+    }, [count, type]);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(text);
@@ -44,9 +44,9 @@ export const LoremIpsumGenerator = () => {
         setTimeout(() => setCopied(false), 2000);
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
         generate();
-    }, [count, type]);
+    }, [generate]);
 
     return (
         <div className="max-w-3xl mx-auto space-y-8">
@@ -63,7 +63,7 @@ export const LoremIpsumGenerator = () => {
                                 min="1"
                                 max="100"
                                 value={count}
-                                onChange={(e) => setCount(Number(e.target.value))}
+                                onChange={(e) => setCount(Math.max(1, Math.min(100, Number(e.target.value))))}
                             />
                         </div>
                         <div className="space-y-2">
@@ -71,7 +71,10 @@ export const LoremIpsumGenerator = () => {
                             <select
                                 className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                 value={type}
-                                onChange={(e) => setType(e.target.value as any)}
+                                onChange={(e) => {
+                                    const value = e.target.value as "paragraphs" | "sentences" | "words";
+                                    setType(value);
+                                }}
                             >
                                 <option value="paragraphs">Paragraphs</option>
                                 <option value="sentences">Sentences</option>

@@ -8,9 +8,9 @@ const pageContent: Record<string, { title: string; content: React.ReactNode }> =
         title: 'About Us',
         content: (
             <>
-                <p>Welcome to Beverly Tools, your number one source for all things web tools. We're dedicated to providing you the very best of online utilities, with an emphasis on speed, privacy, and ease of use.</p>
-                <p>Founded in 2024, Beverly Tools has come a long way from its beginnings. When we first started out, our passion for "tools for everyone" drove us to start our own business.</p>
-                <p>We hope you enjoy our products as much as we enjoy offering them to you. If you have any questions or comments, please don't hesitate to contact us.</p>
+                <p>Welcome to Beverly Tools, your number one source for all things web tools. We&apos;re dedicated to providing you the very best of online utilities, with an emphasis on speed, privacy, and ease of use.</p>
+                <p>Founded in 2024, Beverly Tools has come a long way from its beginnings. When we first started out, our passion for &quot;tools for everyone&quot; drove us to start our own business.</p>
+                <p>We hope you enjoy our products as much as we enjoy offering them to you. If you have any questions or comments, please don&apos;t hesitate to contact us.</p>
             </>
         )
     },
@@ -28,7 +28,7 @@ const pageContent: Record<string, { title: string; content: React.ReactNode }> =
     },
     'privacy-policy': {
         title: 'Privacy Policy',
-        content: <p>Your privacy is important to us. It is Beverly Tools' policy to respect your privacy regarding any information we may collect from you across our website, https://beverlytools.xyz, and other sites we own and operate.</p>
+        content: <p>Your privacy is important to us. It is Beverly Tools&apos; policy to respect your privacy regarding any information we may collect from you across our website, https://beverlytools.xyz, and other sites we own and operate.</p>
     },
     'terms': {
         title: 'Terms of Service',
@@ -36,7 +36,7 @@ const pageContent: Record<string, { title: string; content: React.ReactNode }> =
     },
     'cookie-policy': {
         title: 'Cookie Policy',
-        content: <p>We use cookies to help improve your experience of https://beverlytools.xyz. This cookie policy is part of Beverly Tools' privacy policy, and covers the use of cookies between your device and our site.</p>
+        content: <p>We use cookies to help improve your experience of https://beverlytools.xyz. This cookie policy is part of Beverly Tools&apos; privacy policy, and covers the use of cookies between your device and our site.</p>
     },
     'dmca': {
         title: 'DMCA Policy',
@@ -44,11 +44,11 @@ const pageContent: Record<string, { title: string; content: React.ReactNode }> =
     },
     'affiliate-disclosure': {
         title: 'Affiliate Disclosure',
-        content: <p>Some of the links on this website are affiliate links, which means that we may earn a commission if you click on the link or make a purchase using the link. When you make a purchase, the price you pay will be the same whether you use the affiliate link or go directly to the vendor's website using a non-affiliate link.</p>
+        content: <p>Some of the links on this website are affiliate links, which means that we may earn a commission if you click on the link or make a purchase using the link. When you make a purchase, the price you pay will be the same whether you use the affiliate link or go directly to the vendor&apos;s website using a non-affiliate link.</p>
     },
     'disclaimer': {
         title: 'Disclaimer',
-        content: <p>The information provided by Beverly Tools ("we," "us," or "our") on https://beverlytools.xyz (the "Site") is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.</p>
+        content: <p>The information provided by Beverly Tools (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) on https://beverlytools.xyz (the &quot;Site&quot;) is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.</p>
     },
     'blog': {
         title: 'Blog',

@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { Copy, Download, Eye, RefreshCw } from 'lucide-react';
+import { Copy, Download } from 'lucide-react';
 
 export const ContactPageGenerator = () => {
     // State
@@ -31,7 +31,7 @@ export const ContactPageGenerator = () => {
 
     const iframeRef = useRef<HTMLIFrameElement>(null);
 
-    const generateHTML = () => {
+    const generateHTML = useCallback(() => {
         const socialLinks = [];
         if (facebook) socialLinks.push({ icon: '📘', url: facebook });
         if (twitter) socialLinks.push({ icon: '🐦', url: twitter });
@@ -91,14 +91,30 @@ export const ContactPageGenerator = () => {
     </div>
 </body>
 </html>`;
-    };
+    }, [
+        address,
+        businessHours,
+        businessName,
+        description,
+        email,
+        facebook,
+        instagram,
+        linkedin,
+        phone,
+        primaryColor,
+        secondaryColor,
+        showForm,
+        showMap,
+        tagline,
+        twitter,
+    ]);
 
     useEffect(() => {
         if (iframeRef.current) {
             const html = generateHTML();
             iframeRef.current.srcdoc = html;
         }
-    }, [businessName, tagline, description, email, phone, address, facebook, twitter, linkedin, instagram, businessHours, primaryColor, secondaryColor, showMap, showForm]);
+    }, [generateHTML]);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(generateHTML());
@@ -150,6 +166,10 @@ export const ContactPageGenerator = () => {
                     <div className="space-y-2">
                         <Label>Address</Label>
                         <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" value={address} onChange={(e) => setAddress(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Business Hours</Label>
+                        <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" value={businessHours} onChange={(e) => setBusinessHours(e.target.value)} />
                     </div>
 
                     <div className="border-t pt-4">

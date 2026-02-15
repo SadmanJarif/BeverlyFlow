@@ -2,6 +2,7 @@ import { allTools, getTool } from "@/lib/tools";
 import { notFound } from "next/navigation";
 import { ToolContent } from "@/components/ToolContent";
 import { Metadata } from "next";
+import Link from "next/link";
 
 export async function generateStaticParams() {
     return allTools.map((tool) => ({
@@ -45,6 +46,14 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                 return <ImageConverter from="png" to="jpg" />;
             case 'jpg-to-png':
                 return <ImageConverter from="jpg" to="png" />;
+            case 'png-to-webp':
+                return <ImageConverter from="png" to="webp" />;
+            case 'jpg-to-webp':
+                return <ImageConverter from="jpg" to="webp" />;
+            case 'webp-to-png':
+                return <ImageConverter from="webp" to="png" />;
+            case 'webp-to-jpg':
+                return <ImageConverter from="webp" to="jpg" />;
             case 'roofing-calculator':
                 return <RoofingCalculator />;
             case 'bmi-calculator':
@@ -73,6 +82,15 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
     return (
         <div className="py-12 sm:py-24 bg-white dark:bg-zinc-950 min-h-screen">
             <div className="mx-auto max-w-4xl px-6 lg:px-8">
+                <div className="breadcrumb">
+                    <Link href="/">Home</Link>
+                    <span>/</span>
+                    <Link href="/#all-tools">Tools</Link>
+                    <span>/</span>
+                    <Link href={`/tools/${tool.category}`}>{tool.category.replace("-", " ")}</Link>
+                    <span>/</span>
+                    <span>{tool.name}</span>
+                </div>
                 <div className="text-center mb-12">
                     <div className="flex justify-center mb-6">
                         <div className="p-4 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">

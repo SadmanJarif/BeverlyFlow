@@ -32,11 +32,7 @@ export function Header() {
 
                     <nav className="header-nav">
                         <Link href="/">Home</Link>
-                        <Link href="/#all-tools">All Tools</Link>
-                        <Link href="/#image-tools">Image Tools</Link>
-                        <Link href="/#generators">Generators</Link>
-                        <Link href="/#converters">Converters</Link>
-                        <Link href="/#dev-tools">Developers</Link>
+                        <Link href="/#all-tools">Tools</Link>
                         <Link href="/pages/about">About</Link>
                         <Link href="/pages/contact">Contact</Link>
                     </nav>
@@ -49,11 +45,7 @@ export function Header() {
 
                 <div className="mobile-nav">
                     <Link href="/" onClick={toggleMenu}>Home</Link>
-                    <Link href="/#all-tools" onClick={toggleMenu}>All Tools</Link>
-                    <Link href="/#image-tools" onClick={toggleMenu}>Image Tools</Link>
-                    <Link href="/#generators" onClick={toggleMenu}>Generators</Link>
-                    <Link href="/#converters" onClick={toggleMenu}>Converters</Link>
-                    <Link href="/#dev-tools" onClick={toggleMenu}>Developers</Link>
+                    <Link href="/#all-tools" onClick={toggleMenu}>Tools</Link>
                     <Link href="/pages/about" onClick={toggleMenu}>About</Link>
                     <Link href="/pages/contact" onClick={toggleMenu}>Contact</Link>
                 </div>

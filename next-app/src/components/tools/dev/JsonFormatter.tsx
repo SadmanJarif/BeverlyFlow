@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
-import { Copy, FileJson, Minus, Check } from 'lucide-react';
+import { Copy, FileJson, Minus } from 'lucide-react';
 
 export const JsonFormatter = () => {
     const [input, setInput] = useState('');
@@ -18,8 +17,9 @@ export const JsonFormatter = () => {
             const parsed = JSON.parse(input);
             setOutput(JSON.stringify(parsed, null, 2));
             setError(null);
-        } catch (e: any) {
-            setError(e.message);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Invalid JSON";
+            setError(message);
             setOutput('');
         }
     };
@@ -29,8 +29,9 @@ export const JsonFormatter = () => {
             const parsed = JSON.parse(input);
             setOutput(JSON.stringify(parsed));
             setError(null);
-        } catch (e: any) {
-            setError(e.message);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Invalid JSON";
+            setError(message);
             setOutput('');
         }
     };

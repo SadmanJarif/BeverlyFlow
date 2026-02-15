@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, DragEvent } from "react";
+import { useState, useRef, useEffect, DragEvent, useCallback } from "react";
 import styles from "./ImageConverter.module.css";
 import { cn } from "@/lib/utils";
+import NextImage from "next/image";
 
 export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "webp"; to: "png" | "jpg" | "jpeg" | "webp" }) {
     const [file, setFile] = useState<File | null>(null);
@@ -15,13 +16,13 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Format file size
-    const formatFileSize = (bytes: number) => {
+    const formatFileSize = useCallback((bytes: number) => {
         if (bytes === 0) return '0 Bytes';
         const k = 1024;
         const sizes = ['Bytes', 'KB', 'MB', 'GB'];
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
-    };
+    }, []);
 
     const processFile = (selectedFile: File) => {
         // Validate file type
@@ -53,15 +54,15 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
                 newSize: 'Calculating...'
             });
 
-            convertImage(result, quality, selectedFile);
+            convertImage(result, quality);
         };
         reader.readAsDataURL(selectedFile);
     };
 
-    const convertImage = (imgSrc: string, qualityValue: number, currentFile: File) => {
+    const convertImage = useCallback((imgSrc: string, qualityValue: number) => {
         // Use a timeout to ensure the image source is set after all event listeners are configured
         setTimeout(() => {
-            const img = new Image();
+            const img = new window.Image();
             // Don't set crossOrigin for data URLs - it can cause issues
             
             img.onload = () => {
@@ -115,17 +116,17 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
 
             img.src = imgSrc;
         }, 0);
-    };
+    }, [formatFileSize, to]);
 
     // Re-convert when quality changes
     useEffect(() => {
         if (originalPreview && file) {
             const timer = setTimeout(() => {
-                convertImage(originalPreview, quality, file);
+                convertImage(originalPreview, quality);
             }, 50);
             return () => clearTimeout(timer);
         }
-    }, [quality, originalPreview, file]);
+    }, [quality, originalPreview, file, convertImage]);
 
     const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
@@ -148,7 +149,6 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
         if (convertedPreview && file) {
             const link = document.createElement('a');
             // Extract the original extension and replace it
-            const originalExt = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
             const fileName = file.name.substring(0, file.name.lastIndexOf('.')) + `.${to}`;
             link.download = fileName;
             link.href = convertedPreview;
@@ -201,22 +201,26 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
                         <div className={styles.previewContainer}>
                             <div className={styles.previewBox}>
                                 <div className={styles.previewLabel}>Original {from.toUpperCase()}</div>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
+                                <NextImage
                                     id="originalPreview"
                                     className={styles.previewImage}
                                     alt="Original"
                                     src={originalPreview || ''}
+                                    width={800}
+                                    height={600}
+                                    unoptimized
                                 />
                             </div>
                             <div className={styles.previewBox}>
                                 <div className={styles.previewLabel}>Converted {to.toUpperCase()}</div>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
+                                <NextImage
                                     id="convertedPreview"
                                     className={styles.previewImage}
                                     alt="Converted"
                                     src={convertedPreview || ''}
+                                    width={800}
+                                    height={600}
+                                    unoptimized
                                 />
                             </div>
                         </div>

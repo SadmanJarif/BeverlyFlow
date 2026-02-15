@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import {
     Calculator,
     Image as ImageIcon,
@@ -12,7 +13,7 @@ export interface Tool {
     name: string;
     description: string;
     category: string;
-    icon: any;
+    icon: ComponentType<{ className?: string; size?: number }> | string;
     type: 'calculator' | 'converter' | 'generator' | 'web';
     popular?: boolean;
     image?: string;
@@ -59,7 +60,6 @@ export const categories = [
 ];
 
 export const allTools: Tool[] = [
-    // --- Calculators ---
     {
         slug: "roofing-calculator",
         name: "Roofing Calculator",
@@ -96,7 +96,6 @@ export const allTools: Tool[] = [
         popular: true
     },
 
-    // --- Image Tools ---
     {
         slug: "png-to-jpg",
         name: "PNG to JPG Converter",
@@ -230,7 +229,6 @@ export const allTools: Tool[] = [
         icon: ImageIcon
     },
 
-    // --- Generators ---
     {
         slug: "privacy-policy-generator",
         name: "Privacy Policy Generator",
@@ -297,12 +295,11 @@ export const allTools: Tool[] = [
         icon: Zap
     },
 
-    // --- Developer Tools ---
     {
         slug: "uuid-generator",
         name: "UUID Generator",
-        description: "Generate random UUIDs (v4).",
-        longDescription: "Generate random UUIDs version 4 instantly.",
+        description: "Generate UUIDs with version selection.",
+        longDescription: "Generate secure UUIDs with support for version 1 and version 4.",
         category: "dev-tools",
         type: "generator",
         icon: Code
@@ -312,11 +309,7 @@ export const allTools: Tool[] = [
         name: "Lorem Ipsum Generator",
         description: "Generate placeholder text.",
         longDescription: "Generate Lorem Ipsum placeholder text.",
-        category: "text-tools", // Fits better in text tools usually, but static site placed in dev/generators? 
-        // Static site had it in "Generators" or "Dev Tools". Let's put in Text Tools or Dev Tools. 
-        // Based on static site categories in app.js: 
-        // generators, image-tools, text-tools, calculators, dev-tools, converters.
-        // I will put it in text-tools for now as it generates text.
+        category: "text-tools",
         type: "generator",
         icon: Type
     },
@@ -330,7 +323,6 @@ export const allTools: Tool[] = [
         icon: Code
     },
 
-    // --- Text Tools (Adding some placehodlers if needed, or moving logic) ---
     {
         slug: "word-counter",
         name: "Word Counter",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { allTools, categories, getToolsByCategory } from "@/lib/tools";
+import { categories, getToolsByCategory } from "@/lib/tools";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 
@@ -20,7 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+export default async function CategoryPage({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ category: string }>;
+    searchParams?: Promise<{ sort?: string; type?: string }>;
+}) {
     const { category: categoryParam } = await params;
     const category = categories.find(c => c.slug === categoryParam);
 
@@ -29,12 +35,34 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     }
 
     const tools = getToolsByCategory(categoryParam);
+    const resolvedSearchParams = await searchParams;
+    const sort = resolvedSearchParams?.sort ?? "name";
+    const typeFilter = resolvedSearchParams?.type ?? "all";
+
+    const filteredTools = tools.filter((tool) => {
+        if (typeFilter === "all") return true;
+        return tool.type === typeFilter;
+    });
+
+    const sortedTools = [...filteredTools].sort((a, b) => {
+        if (sort === "popular") {
+            const popularDiff = Number(Boolean(b.popular)) - Number(Boolean(a.popular));
+            if (popularDiff !== 0) return popularDiff;
+        }
+        return a.name.localeCompare(b.name);
+    });
 
     return (
         <div className="py-24 sm:py-32 bg-white dark:bg-zinc-950 min-h-screen">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
+                <div className="breadcrumb">
+                    <Link href="/">Home</Link>
+                    <span>/</span>
+                    <Link href="/#all-tools">Tools</Link>
+                    <span>/</span>
+                    <span>{category.name}</span>
+                </div>
                 <div className="mx-auto max-w-2xl text-center">
-                    {/* Added defensive check for icon */}
                     <div className="flex justify-center mb-6">
                         <div className="p-3 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">
                             {category.icon && <category.icon className="h-12 w-12" />}
@@ -46,11 +74,36 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
                     </p>
                 </div>
 
-                <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-12 sm:mt-20 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-                    {tools.map((tool) => (
+                <div className="category-controls">
+                    <div className="category-count">
+                        Showing {sortedTools.length} tool{sortedTools.length === 1 ? "" : "s"}
+                    </div>
+                    <form className="category-filters" method="get">
+                        <div className="filter-group">
+                            <label htmlFor="type">Type</label>
+                            <select id="type" name="type" defaultValue={typeFilter} className="filter-select">
+                                <option value="all">All types</option>
+                                <option value="calculator">Calculators</option>
+                                <option value="converter">Converters</option>
+                                <option value="generator">Generators</option>
+                                <option value="web">Web Tools</option>
+                            </select>
+                        </div>
+                        <div className="filter-group">
+                            <label htmlFor="sort">Sort by</label>
+                            <select id="sort" name="sort" defaultValue={sort} className="filter-select">
+                                <option value="name">Name</option>
+                                <option value="popular">Popular</option>
+                            </select>
+                        </div>
+                        <button type="submit" className="btn btn-outline btn-sm">Apply</button>
+                    </form>
+                </div>
+
+                <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-12 sm:mt-12 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+                    {sortedTools.map((tool) => (
                         <Link key={tool.slug} href={`/tools/${category.slug}/${tool.slug}`} className="flex flex-col items-start p-6 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-100 dark:bg-zinc-900 dark:border-zinc-800 dark:hover:bg-zinc-800">
                             <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-indigo-600 text-white mb-4">
-                                {/* Added defensive check for icon */}
                                 {tool.icon && <tool.icon className="h-5 w-5" />}
                             </div>
                             <h3 className="text-lg font-semibold leading-8 text-gray-900 dark:text-white">{tool.name}</h3>
@@ -59,7 +112,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
                     ))}
                 </div>
 
-                {tools.length === 0 && (
+                {sortedTools.length === 0 && (
                     <div className="text-center mt-12 text-gray-500">
                         <p>No tools available in this category yet. Check back soon!</p>
                     </div>
