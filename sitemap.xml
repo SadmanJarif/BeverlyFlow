@@ -1,514 +1,617 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://beverlytools.xyz/</loc>
+    <loc>https://beverlyflow.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/about.html</loc>
+    <loc>https://beverlyflow.com/pages/about.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/contact.html</loc>
+    <loc>https://beverlyflow.com/pages/contact.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/privacy-policy.html</loc>
+    <loc>https://beverlyflow.com/pages/privacy-policy.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/terms.html</loc>
+    <loc>https://beverlyflow.com/pages/terms.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/cookie-policy.html</loc>
+    <loc>https://beverlyflow.com/pages/cookie-policy.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/dmca.html</loc>
+    <loc>https://beverlyflow.com/pages/dmca.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/disclaimer.html</loc>
+    <loc>https://beverlyflow.com/pages/disclaimer.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/affiliate-disclosure.html</loc>
+    <loc>https://beverlyflow.com/pages/affiliate-disclosure.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/pages/blog.html</loc>
+    <loc>https://beverlyflow.com/pages/blog.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/</loc>
+    <loc>https://beverlyflow.com/tools/generators/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/about-us-page-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/about-us-page-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/affiliate-disclosure-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/affiliate-disclosure-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/contact-form-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/contact-form-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/contact-page-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/contact-page-generator.custom-ui.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/cookie-policy-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/contact-page-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/disclaimer-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/cookie-policy-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/dmca-policy-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/disclaimer-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/privacy-policy-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/dmca-policy-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/generators/terms-and-conditions-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/privacy-policy-generator.custom-ui.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/</loc>
+    <loc>https://beverlyflow.com/tools/generators/privacy-policy-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/favicon-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/generators/terms-and-conditions-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-color-extractor.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-compressor.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/favicon-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-cropper.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-color-extractor.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-flipper.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-compressor.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-resizer.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-cropper.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-rotator.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-flipper.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-to-base64.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-resizer.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/image-watermark.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-rotator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/jpg-to-png.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-to-base64.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/jpg-to-webp.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/image-watermark.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/png-to-jpg.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/jpg-to-png.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/png-to-webp.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/jpg-to-webp.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/qr-code-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/png-to-jpg.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/svg-to-png.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/png-to-webp.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/webp-to-jpg.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/qr-code-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/image-tools/webp-to-png.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/svg-to-png.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/webp-to-jpg.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/base64-encoder-decoder.html</loc>
+    <loc>https://beverlyflow.com/tools/image-tools/webp-to-png.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/binary-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/case-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/base64-encoder-decoder.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/character-counter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/binary-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/css-minifier.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/case-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/duplicate-line-remover.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/character-counter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/html-formatter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/css-minifier.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/html-to-text.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/duplicate-line-remover.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/js-minifier.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/html-formatter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/json-formatter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/html-to-text.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/lorem-ipsum-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/js-minifier.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/random-text-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/json-formatter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/remove-line-breaks.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/lorem-ipsum-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/string-length-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/random-text-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/text-repeater.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/remove-line-breaks.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/text-reverser.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/string-length-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/text-to-html.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/text-repeater.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/text-to-slug.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/text-reverser.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/url-encoder-decoder.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/text-to-html.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/text-tools/word-counter.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/text-to-slug.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/url-encoder-decoder.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/age-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/text-tools/word-counter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/bmi-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/compound-interest-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/age-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/discount-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/bmi-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/emi-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/compound-interest-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/fuel-cost-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/discount-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/gst-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/emi-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/loan-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/fuel-cost-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/percentage-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/gst-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/time-zone-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/loan-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/tip-calculator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/percentage-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/calculators/unit-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/time-zone-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/</loc>
+    <loc>https://beverlyflow.com/tools/calculators/tip-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/box-shadow-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/calculators/unit-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/color-picker.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/css-gradient-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/box-shadow-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/hash-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/color-picker.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/hex-to-rgb.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/css-gradient-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/html-to-markdown.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/hash-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/jwt-decoder.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/hex-to-rgb.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/lorem-picsum-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/html-to-markdown.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/markdown-to-html.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/json-formatter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/password-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/jwt-decoder.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/regex-tester.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/lorem-ipsum-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/rgb-to-hex.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/lorem-picsum-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/unix-timestamp-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/markdown-to-html.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/dev-tools/uuid-generator.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/password-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/regex-tester.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/angle-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/rgb-to-hex.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/area-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/unix-timestamp-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/color-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/dev-tools/uuid-generator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/data-size-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/energy-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/angle-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/length-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/area-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/number-base-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/color-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/pressure-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/data-size-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/roman-numeral-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/energy-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/speed-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/length-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/temperature-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/number-base-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/time-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/pressure-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/volume-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/roman-numeral-converter.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://beverlytools.xyz/tools/converters/weight-converter.html</loc>
+    <loc>https://beverlyflow.com/tools/converters/speed-converter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/converters/temperature-converter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/converters/time-converter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/converters/volume-converter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/converters/weight-converter.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/ac-energy-cost-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/carbon-footprint-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/electricity-cost-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/energy-consumption-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/ev-charging-cost-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/hydro-power-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/led-savings-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/power-generator-size-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/solar-battery-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/solar-panel-angle-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/solar-panel-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/solar-roi-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/solar-savings-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/wind-energy-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/wind-speed-power-calculator.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://beverlyflow.com/tools/energy-calculators/wind-turbine-size-calculator.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
