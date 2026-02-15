@@ -230,6 +230,70 @@ export const allTools: Tool[] = [
         category: "digital",
         type: "generator",
         icon: ImageIcon
+    },
+    {
+        slug: "privacy-policy-generator",
+        name: "Privacy Policy Generator",
+        description: "Create a comprehensive privacy policy for your website.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "terms-and-conditions-generator",
+        name: "Terms and Conditions Generator",
+        description: "Create comprehensive terms and conditions.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "disclaimer-generator",
+        name: "Disclaimer Generator",
+        description: "Generate a legal disclaimer for your website.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "cookie-policy-generator",
+        name: "Cookie Policy Generator",
+        description: "Generate a GDPR-compliant cookie policy.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "contact-page-generator",
+        name: "Contact Us Page Generator",
+        description: "Create a complete contact us page.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "about-us-page-generator",
+        name: "About Us Page Generator",
+        description: "Build a professional about us page.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "dmca-policy-generator",
+        name: "DMCA Policy Generator",
+        description: "Create a DMCA policy page.",
+        category: "generators",
+        type: "generator",
+        icon: Type
+    },
+    {
+        slug: "affiliate-disclosure-generator",
+        name: "Affiliate Disclosure Generator",
+        description: "Generate an FTC-compliant affiliate disclosure.",
+        category: "generators",
+        type: "generator",
+        icon: Type
     }
 ];
 

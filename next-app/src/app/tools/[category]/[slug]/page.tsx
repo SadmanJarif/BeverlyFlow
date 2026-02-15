@@ -22,6 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 }
 
 import { ImageConverter } from "@/components/tools/ImageConverter";
+import { RoofingCalculator } from "@/components/tools/calculators/RoofingCalculator";
+import { BMICalculator } from "@/components/tools/calculators/BMICalculator";
+import { ContactPageGenerator } from "@/components/tools/generators/ContactPageGenerator";
+import { PrivacyPolicyGenerator } from "@/components/tools/generators/PrivacyPolicyGenerator";
 
 export default async function ToolPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
     const { category, slug } = await params;
@@ -30,6 +34,32 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
     if (!tool || tool.category !== category) {
         notFound();
     }
+
+    // Helper to render the correct tool component
+    const renderTool = () => {
+        switch (tool.slug) {
+            case 'png-to-jpg':
+                return <ImageConverter from="png" to="jpg" />;
+            case 'jpg-to-png':
+                return <ImageConverter from="jpg" to="png" />;
+            case 'roofing-calculator':
+                return <RoofingCalculator />;
+            case 'bmi-calculator':
+                return <BMICalculator />;
+            case 'contact-page-generator':
+                return <ContactPageGenerator />;
+            case 'privacy-policy-generator':
+                return <PrivacyPolicyGenerator />;
+            // Add other tools here
+            default:
+                // Fallback for converters that might fit the pattern but aren't explicitly listed yet
+                if (tool.type === 'converter' && tool.slug.includes('-to-')) {
+                    // Temporary fallback or expanded logic could go here
+                    return null;
+                }
+                return null;
+        }
+    };
 
     return (
         <div className="py-12 sm:py-24 bg-white dark:bg-zinc-950 min-h-screen">
@@ -47,33 +77,16 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                 </div>
 
                 <div className="mb-12">
-                    {tool.slug === 'png-to-jpg' && (
-                        <ImageConverter from="png" to="jpg" />
-                    )}
-                    {tool.slug === 'jpg-to-png' && (
-                        <ImageConverter from="jpg" to="png" />
-                    )}
-                    {tool.slug === 'png-to-webp' && (
-                        <ImageConverter from="png" to="webp" />
-                    )}
-                    {tool.slug === 'jpg-to-webp' && (
-                        <ImageConverter from="jpg" to="webp" />
-                    )}
-                    {tool.slug === 'webp-to-png' && (
-                        <ImageConverter from="webp" to="png" />
-                    )}
-                    {tool.slug === 'webp-to-jpg' && (
-                        <ImageConverter from="webp" to="jpg" />
-                    )}
-                    {/* Fallback for other tools (Phase 2 placeholder) */}
-                    {!['png-to-jpg', 'jpg-to-png', 'png-to-webp', 'jpg-to-webp', 'webp-to-png', 'webp-to-jpg'].includes(tool.slug) && (
-                        <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 text-center">
-                            <p className="text-gray-500">Tool interface coming soon...</p>
-                            <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
-                                This {tool.type} is under development.
+                    <div className="mb-12">
+                        {renderTool() || (
+                            <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 text-center">
+                                <p className="text-gray-500">Tool interface coming soon...</p>
+                                <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
+                                    This {tool.type} is under development.
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
 
                 <ToolContent tool={tool} />
