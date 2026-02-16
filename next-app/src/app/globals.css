@@ -354,17 +354,22 @@ select {
 
 /* Mobile overlay */
 .mobile-nav-overlay {
-  display: none;
+  display: block;
+  /* Ensure it's in DOM for transition */
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.3);
   z-index: 999;
   opacity: 0;
-  transition: opacity var(--transition-base);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
 }
 
 .mobile-nav-overlay.active {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 /* ============================================

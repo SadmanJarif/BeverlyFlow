@@ -7,8 +7,8 @@
 function _dbg(payload) {
   var entry = { ...payload, timestamp: Date.now() };
   try {
-    fetch('http://127.0.0.1:7243/ingest/164090dc-eb94-440b-a5ed-6682a0180b33', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(function() {});
-  } catch (e) {}
+    fetch('http://127.0.0.1:7243/ingest/164090dc-eb94-440b-a5ed-6682a0180b33', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(function () { });
+  } catch (e) { }
   try {
     var key = 'beverlyDebugLog';
     var cur = localStorage.getItem(key);
@@ -16,7 +16,7 @@ function _dbg(payload) {
     arr.push(entry);
     if (arr.length > 100) arr = arr.slice(-80);
     localStorage.setItem(key, JSON.stringify(arr));
-  } catch (e2) {}
+  } catch (e2) { }
 }
 // #endregion
 
@@ -489,15 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCookieConsent();
   setupFAQ();
   // #region agent log
-  _dbg({ location: 'app.js:init', message: 'init', data: { overlayInDom: !!document.getElementById('mobileOverlay') }, hypothesisId: 'H3' });
-  function _logTouch(ev) {
-    var t = ev.target;
-    var isContent = !!(t && (t.closest && (t.closest('.tool-card') || t.closest('.hero-search') || t.closest('.hero') || t.closest('.category-section') || t.closest('.btn') || t.closest('.why-card'))));
-    _dbg({ location: 'app.js:touch', message: 'event', data: { type: ev.type, tag: t ? t.tagName : '', id: t ? (t.id || '') : '', cls: t && t.className ? String(t.className).slice(0, 80) : '', isContent: isContent, overlayInDom: !!document.getElementById('mobileOverlay') }, hypothesisId: 'H1' });
-  }
-  document.addEventListener('touchstart', _logTouch, true);
-  document.addEventListener('touchend', _logTouch, true);
-  document.addEventListener('click', _logTouch, true);
+  // Debug logging removed for production stability
   // #endregion
 
   var heroSearchWrap = document.querySelector('.hero-search');
