@@ -2,6 +2,7 @@ import Link from "next/link";
 import { categories, getToolsByCategory } from "@/lib/tools";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { ToolCard } from "@/components/ToolCard";
 
 export async function generateStaticParams() {
     return categories.map((c) => ({
@@ -102,13 +103,7 @@ export default async function CategoryPage({
 
                 <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-12 sm:mt-12 lg:mx-0 lg:max-w-none lg:grid-cols-3">
                     {sortedTools.map((tool) => (
-                        <Link key={tool.slug} href={`/tools/${category.slug}/${tool.slug}`} className="flex flex-col items-start p-6 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-100 dark:bg-zinc-900 dark:border-zinc-800 dark:hover:bg-zinc-800">
-                            <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-indigo-600 text-white mb-4">
-                                {tool.icon && <tool.icon className="h-5 w-5" />}
-                            </div>
-                            <h3 className="text-lg font-semibold leading-8 text-gray-900 dark:text-white">{tool.name}</h3>
-                            <p className="mt-2 text-base leading-7 text-gray-600 dark:text-gray-400 line-clamp-2">{tool.description}</p>
-                        </Link>
+                        <ToolCard key={tool.slug} tool={tool} />
                     ))}
                 </div>
 

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { allTools, categories, Tool } from '@/lib/tools';
+import { ToolCard } from '@/components/ToolCard';
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -24,20 +25,10 @@ export default function Home() {
     }).slice(0, 8);
   }, [query]);
 
+
+
   const renderToolCard = (tool: Tool) => (
-    <Link href={`/tools/${tool.category}/${tool.slug}`} key={tool.slug} className="tool-card">
-      <div className="tool-card-icon">
-        {typeof tool.icon === 'string' ? tool.icon : <tool.icon size={24} />}
-      </div>
-      <h3>{tool.name}</h3>
-      <p>{tool.description}</p>
-      <div className="card-footer">
-        <span className={`category-badge badge-${tool.category}`}>
-          {categories.find(c => c.slug === tool.category)?.name || tool.category}
-        </span>
-        <span className="use-tool">Use Tool →</span>
-      </div>
-    </Link>
+    <ToolCard key={tool.slug} tool={tool} />
   );
 
   return (
