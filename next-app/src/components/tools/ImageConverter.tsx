@@ -64,7 +64,7 @@ export function ImageConverter({ from, to }: { from: "png" | "jpg" | "jpeg" | "w
         setTimeout(() => {
             const img = new window.Image();
             // Don't set crossOrigin for data URLs - it can cause issues
-            
+
             img.onload = () => {
                 try {
                     const canvas = document.createElement('canvas');

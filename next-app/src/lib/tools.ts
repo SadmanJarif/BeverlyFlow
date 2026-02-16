@@ -338,6 +338,22 @@ export const allTools: Tool[] = [
         category: "text-tools",
         type: "web",
         icon: Type
+    },
+    {
+        slug: "unit-converter",
+        name: "Unit Converter",
+        description: "Convert between different units of measurement.",
+        category: "converters",
+        type: "converter",
+        icon: RefreshCw
+    },
+    {
+        slug: "color-converter",
+        name: "Color Converter",
+        description: "Convert HEX, RGB, HSL color formats.",
+        category: "converters",
+        type: "converter",
+        icon: RefreshCw
     }
 
 ];

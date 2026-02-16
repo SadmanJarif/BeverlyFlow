@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true, // Prevent build failures from linting
-  }
+  /* config options here */
+  reactCompiler: true,
 };
 
 export default nextConfig;

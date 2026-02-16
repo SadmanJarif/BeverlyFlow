@@ -4,6 +4,30 @@ import { ToolContent } from "@/components/ToolContent";
 import { Metadata } from "next";
 import Link from "next/link";
 
+// Tool Imports
+import { ImageConverter } from "@/components/tools/ImageConverter";
+import { RoofingCalculator } from "@/components/tools/calculators/RoofingCalculator";
+import { BMICalculator } from "@/components/tools/calculators/BMICalculator";
+import { ConcreteCalculator } from "@/components/tools/calculators/ConcreteCalculator";
+import { LoanCalculator } from "@/components/tools/calculators/LoanCalculator";
+import { ContactPageGenerator } from "@/components/tools/generators/ContactPageGenerator";
+import { PrivacyPolicyGenerator } from "@/components/tools/generators/PrivacyPolicyGenerator";
+import { TermsAndConditionsGenerator } from "@/components/tools/generators/TermsAndConditionsGenerator";
+import { DisclaimerGenerator } from "@/components/tools/generators/DisclaimerGenerator";
+import { CookiePolicyGenerator } from "@/components/tools/generators/CookiePolicyGenerator";
+import { DmcaPolicyGenerator } from "@/components/tools/generators/DmcaPolicyGenerator";
+import { AffiliateDisclosureGenerator } from "@/components/tools/generators/AffiliateDisclosureGenerator";
+import { AboutUsPageGenerator } from "@/components/tools/generators/AboutUsPageGenerator";
+import { QrCodeGenerator } from "@/components/tools/generators/QrCodeGenerator";
+import { UuidGenerator } from "@/components/tools/dev/UuidGenerator";
+import { LoremIpsumGenerator } from "@/components/tools/dev/LoremIpsumGenerator";
+import { JsonFormatter } from "@/components/tools/dev/JsonFormatter";
+import { WordCounter } from "@/components/tools/text/WordCounter";
+import { CaseConverter } from "@/components/tools/text/CaseConverter";
+
+import { UnitConverter } from "@/components/tools/converters/UnitConverter";
+import { ColorConverter } from "@/components/tools/converters/ColorConverter";
+
 export async function generateStaticParams() {
     return allTools.map((tool) => ({
         category: tool.category,
@@ -14,22 +38,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ category: string; slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
     const tool = getTool(slug);
-    if (!tool) return {};
+
+    if (!tool) {
+        return {
+            title: "Tool Not Found",
+        };
+    }
 
     return {
-        title: `${tool.name} - Free Online Tool`,
+        title: `${tool.name} - BeverlyFlow Tools`,
         description: tool.description,
     };
 }
-
-import { ImageConverter } from "@/components/tools/ImageConverter";
-import { RoofingCalculator } from "@/components/tools/calculators/RoofingCalculator";
-import { BMICalculator } from "@/components/tools/calculators/BMICalculator";
-import { ContactPageGenerator } from "@/components/tools/generators/ContactPageGenerator";
-import { PrivacyPolicyGenerator } from "@/components/tools/generators/PrivacyPolicyGenerator";
-import { UuidGenerator } from "@/components/tools/dev/UuidGenerator";
-import { LoremIpsumGenerator } from "@/components/tools/dev/LoremIpsumGenerator";
-import { JsonFormatter } from "@/components/tools/dev/JsonFormatter";
 
 export default async function ToolPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
     const { category, slug } = await params;
@@ -42,6 +62,7 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
     // Helper to render the correct tool component
     const renderTool = () => {
         switch (tool.slug) {
+            // Image Tools
             case 'png-to-jpg':
                 return <ImageConverter from="png" to="jpg" />;
             case 'jpg-to-png':
@@ -54,69 +75,103 @@ export default async function ToolPage({ params }: { params: Promise<{ category:
                 return <ImageConverter from="webp" to="png" />;
             case 'webp-to-jpg':
                 return <ImageConverter from="webp" to="jpg" />;
+
+            // Calculators
             case 'roofing-calculator':
                 return <RoofingCalculator />;
             case 'bmi-calculator':
                 return <BMICalculator />;
+            case 'concrete-calculator':
+                return <ConcreteCalculator />;
+            case 'loan-calculator':
+                return <LoanCalculator />;
+
+            // Generators
             case 'contact-page-generator':
                 return <ContactPageGenerator />;
             case 'privacy-policy-generator':
                 return <PrivacyPolicyGenerator />;
+            case 'terms-and-conditions-generator':
+                return <TermsAndConditionsGenerator />;
+            case 'disclaimer-generator':
+                return <DisclaimerGenerator />;
+            case 'cookie-policy-generator':
+                return <CookiePolicyGenerator />;
+            case 'dmca-policy-generator':
+                return <DmcaPolicyGenerator />;
+            case 'affiliate-disclosure-generator':
+                return <AffiliateDisclosureGenerator />;
+            case 'about-us-page-generator':
+                return <AboutUsPageGenerator />;
+            case 'qr-code-generator':
+                return <QrCodeGenerator />;
+
+            // Dev Tools
             case 'uuid-generator':
                 return <UuidGenerator />;
             case 'lorem-ipsum-generator':
                 return <LoremIpsumGenerator />;
             case 'json-formatter':
                 return <JsonFormatter />;
-            // Add other tools here
+
+            // Text Tools
+            case 'word-counter':
+                return <WordCounter />;
+            case 'case-converter':
+                return <CaseConverter />;
+
+            // Converters
+            case 'unit-converter':
+                return <UnitConverter />;
+            case 'color-converter':
+                return <ColorConverter />;
+
+            // Fallbacks for tools not yet implemented or using generic components
+            case 'image-compressor':
+            case 'image-resizer':
+            case 'image-rotator':
+            case 'image-flipper':
+            case 'image-watermark':
+            case 'image-cropper':
+            case 'image-to-base64':
+            case 'image-color-extractor':
+            case 'favicon-generator':
+                //For now, resort to default tool content
+                return <ToolContent tool={tool} />;
+
             default:
-                // Fallback for converters that might fit the pattern but aren't explicitly listed yet
-                if (tool.type === 'converter' && tool.slug.includes('-to-')) {
-                    // Temporary fallback or expanded logic could go here
-                    return null;
-                }
-                return null;
+                return <ToolContent tool={tool} />;
         }
     };
 
     return (
-        <div className="py-12 sm:py-24 bg-white dark:bg-zinc-950 min-h-screen">
-            <div className="mx-auto max-w-4xl px-6 lg:px-8">
-                <div className="breadcrumb">
-                    <Link href="/">Home</Link>
-                    <span>/</span>
-                    <Link href="/#all-tools">Tools</Link>
-                    <span>/</span>
-                    <Link href={`/tools/${tool.category}`}>{tool.category.replace("-", " ")}</Link>
-                    <span>/</span>
-                    <span>{tool.name}</span>
-                </div>
-                <div className="text-center mb-12">
-                    <div className="flex justify-center mb-6">
-                        <div className="p-4 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">
-                            {tool.icon && <tool.icon className="h-10 w-10" />}
+        <div className="container mx-auto px-4 py-8">
+            <div className="max-w-4xl mx-auto">
+                <div className="mb-8">
+                    <Link
+                        href={`/tools/${category}`}
+                        className="text-sm text-gray-500 hover:text-indigo-600 mb-4 inline-block"
+                    >
+                        ← Back to {tool.category}
+                    </Link>
+                    <div className="flex items-center gap-4 mb-4">
+                        <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl">
+                            <tool.icon className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+                        </div>
+                        <div>
+                            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">
+                                {tool.name}
+                            </h1>
+                            <p className="text-gray-600 dark:text-gray-400 mt-1">
+                                {tool.description}
+                            </p>
                         </div>
                     </div>
-                    <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-white">{tool.name}</h1>
-                    <p className="mt-4 text-lg leading-8 text-gray-600 dark:text-gray-300">
-                        {tool.description}
-                    </p>
                 </div>
 
-                <div className="mb-12">
-                    <div className="mb-12">
-                        {renderTool() || (
-                            <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-lg ring-1 ring-gray-900/5 p-8 text-center">
-                                <p className="text-gray-500">Tool interface coming soon...</p>
-                                <div className="mt-4 p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border border-dashed border-gray-300 dark:border-zinc-700">
-                                    This {tool.type} is under development.
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                <div className="bg-white dark:bg-zinc-900 rounded-3xl p-1 md:p-8 shadow-sm border border-gray-100 dark:border-zinc-800">
+                    {renderTool()}
                 </div>
-
-                <ToolContent tool={tool} />
             </div>
         </div>
     );

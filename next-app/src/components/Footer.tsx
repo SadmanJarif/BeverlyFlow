@@ -10,7 +10,7 @@ export function Footer() {
                 <div className="footer-grid">
                     <div className="footer-brand">
                         <div className="footer-logo">
-                            <Image src="/logo-light.png" alt="Beverly Tools" width={150} height={44} />
+                            <Image src="/Logo.png" alt="Beverly Tools" width={150} height={44} />
                         </div>
                         <p>
                             Beverly Tools offers 100% free online tools for everyday tasks. No signup required, no usage limits. From text tools to calculators, image converters and more – everything you need in one place.
