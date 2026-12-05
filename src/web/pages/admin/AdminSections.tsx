@@ -520,7 +520,7 @@ export function UsersSection({
                   type="number"
                   value={creditDelta}
                   onChange={(e) => setCreditDelta(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-sm text-white"
+                  className="mt-1 h-9 w-full rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-white"
                 />
               </div>
               <div>
@@ -528,7 +528,7 @@ export function UsersSection({
                 <input
                   value={creditReason}
                   onChange={(e) => setCreditReason(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-sm text-white"
+                  className="mt-1 h-9 w-full rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-white"
                 />
               </div>
             </div>
@@ -965,12 +965,12 @@ export function CouponsSection({
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="CODE (e.g. LAUNCH20)"
-          className="h-9 rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-xs text-white uppercase"
+          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white uppercase"
         />
         <select
           value={type}
           onChange={(e) => setType(e.target.value as "percent" | "fixed" | "credits")}
-          className="h-9 rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-xs text-zinc-200"
+          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-zinc-200"
         >
           <option value="percent">% Discount</option>
           <option value="fixed">Fixed USD Cents</option>
@@ -983,7 +983,7 @@ export function CouponsSection({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Value"
-          className="h-9 rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-xs text-white"
+          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
         />
         <input
           type="number"
@@ -991,7 +991,7 @@ export function CouponsSection({
           value={maxUses}
           onChange={(e) => setMaxUses(e.target.value)}
           placeholder="Max uses"
-          className="h-9 rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-xs text-white"
+          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
         />
         <button
           type="submit"
@@ -1618,7 +1618,7 @@ export function SettingsSection({ notify }: { notify: NotifyFn }) {
             min={0}
             value={settings.free_credits ?? "3"}
             onChange={(e) => setSettings((s) => ({ ...s, free_credits: e.target.value }))}
-            className="mt-1.5 h-9 w-full rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-sm text-white"
+            className="mt-1.5 h-9 w-full rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-white"
           />
         </div>
 
@@ -1628,12 +1628,12 @@ export function SettingsSection({ notify }: { notify: NotifyFn }) {
             value={settings.maintenance_banner ?? ""}
             onChange={(e) => setSettings((s) => ({ ...s, maintenance_banner: e.target.value }))}
             placeholder="Optional notice shown to users..."
-            className="mt-1.5 h-9 w-full rounded-xl border border-white/10 bg-[#0b0b0f] px-3 text-sm text-white"
+            className="mt-1.5 h-9 w-full rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-white"
           />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-3 pt-1">
-          <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0b0b0f] px-3.5 py-2.5 text-xs text-zinc-200 cursor-pointer">
+          <label className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-xs text-zinc-200 cursor-pointer">
             <span>AI Text Rewriter enabled</span>
             <input
               type="checkbox"
@@ -1644,7 +1644,7 @@ export function SettingsSection({ notify }: { notify: NotifyFn }) {
               className="accent-[#6c47ff]"
             />
           </label>
-          <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0b0b0f] px-3.5 py-2.5 text-xs text-zinc-200 cursor-pointer">
+          <label className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-xs text-zinc-200 cursor-pointer">
             <span>REST API &amp; MCP enabled</span>
             <input
               type="checkbox"
@@ -1663,7 +1663,7 @@ export function SettingsSection({ notify }: { notify: NotifyFn }) {
             rows={3}
             value={settings.plan_overrides ?? "{}"}
             onChange={(e) => setSettings((s) => ({ ...s, plan_overrides: e.target.value }))}
-            className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0b0b0f] p-3 font-mono text-xs text-zinc-200"
+            className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.05] p-3 font-mono text-xs text-zinc-200"
           />
         </div>
 

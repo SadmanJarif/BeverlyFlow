@@ -176,20 +176,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      {/* Non-sticky centred top bar (HeyDots .aph-topbar) */}
-      <header
-        className="relative z-20 mx-auto flex w-full max-w-[1200px] items-center justify-center px-4"
-        style={{ paddingTop: "clamp(1rem, 2.4vh, 1.85rem)", paddingBottom: "0.75rem" }}
-      >
-        <Link
-          to="/"
-          aria-label="BeverlyFlow home"
-          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
-        >
-          <BrandLogo size="sm" />
-        </Link>
-      </header>
-
       {/* Main Content */}
       <main id="main-content" className="relative z-10 flex-1">
         {children}

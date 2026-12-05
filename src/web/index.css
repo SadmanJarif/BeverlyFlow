@@ -51,10 +51,16 @@
   }
 
   body {
-    background-color: #000000;
+    background-color: transparent;
     color: #edf0f5;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  #root {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
   }
 
   ::selection {

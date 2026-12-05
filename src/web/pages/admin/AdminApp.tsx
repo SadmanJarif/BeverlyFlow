@@ -193,7 +193,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
       }
     >
       {/* Mobile / Tablet Top Bar (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.1] bg-[#0e0c1c]/65 backdrop-blur-xl px-4">
+      <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.1] bg-white/5 backdrop-blur-xl px-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -217,10 +217,10 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#0e0c1c]/88 backdrop-blur-xl p-4">
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/10 bg-white/[0.07] backdrop-blur-2xl p-4">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <img src="/logo-128.png" width={28} height={28} alt="BeverlyFlow" className="size-7 rounded-xl object-contain" />
@@ -272,7 +272,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
       )}
 
       {/* Desktop Collapsible Sidebar (sidebar.tsx variant="collapsible") */}
-      <div className="hidden lg:flex shrink-0 border-r border-white/[0.1] bg-[#0e0c1c]/45 backdrop-blur-xl">
+      <div className="hidden lg:flex shrink-0 border-r border-white/[0.1] bg-white/[0.03] backdrop-blur-xl">
         <Sidebar variant="collapsible" className="h-screen sticky top-0 bg-transparent">
           <SidebarHeader>
             <BeverlyBrandMark />

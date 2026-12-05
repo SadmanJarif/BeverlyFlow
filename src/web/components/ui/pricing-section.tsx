@@ -268,15 +268,19 @@ export default function PricingSection({
     <section
       id={id}
       className={`relative overflow-hidden px-4 sm:px-6 ${
-        compact ? "py-20 sm:py-24" : "pt-12 pb-16 sm:pt-16 sm:pb-20"
-      } bg-transparent border-y border-white/10 text-[#edf0f5]`}
+        compact
+          ? "py-20 sm:py-24 border-y border-white/10"
+          : "pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-white/10"
+      } bg-transparent text-[#edf0f5]`}
       ref={pricingRef}
     >
-      {/* 1px top highlight hairline */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#a78bfa]/50 to-transparent"
-      />
+      {/* 1px top highlight hairline when embedded in landing page */}
+      {compact && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#a78bfa]/50 to-transparent"
+        />
+      )}
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Heading */}

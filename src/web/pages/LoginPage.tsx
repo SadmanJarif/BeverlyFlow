@@ -295,7 +295,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
           )}
 
           {isForgot ? (
-            <div className="space-y-4 rounded-2xl border border-white/12 bg-[#0a1024] p-5">
+            <div className="space-y-4 rounded-2xl border border-white/12 bg-white/[0.06] backdrop-blur-md p-5">
               {!resendEnabled ? (
                 <>
                   <p className="text-sm leading-relaxed text-slate-200">
@@ -334,7 +334,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       aria-invalid={Boolean(fieldErrors.email)}
-                      className="h-12 w-full rounded-xl border border-white/15 bg-[#050814] px-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                      className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md px-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                     />
                     {fieldErrors.email && (
                       <p className="mt-1 text-xs text-red-300">{fieldErrors.email}</p>
@@ -372,7 +372,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                           otpRefs.current[i - 1]?.focus();
                         }
                       }}
-                      className="h-12 w-full rounded-xl border border-white/15 bg-[#0a1024] text-center font-mono text-lg font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                      className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md text-center font-mono text-lg font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                     />
                   ))}
                 </div>
@@ -416,7 +416,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Rivera"
                       aria-invalid={Boolean(fieldErrors.name)}
-                      className="h-12 w-full rounded-xl border border-white/15 bg-[#0a1024] pl-10 pr-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                      className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md pl-10 pr-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                     />
                   </div>
                   {fieldErrors.name && (
@@ -439,7 +439,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     aria-invalid={Boolean(fieldErrors.email)}
-                    className="h-12 w-full rounded-xl border border-white/15 bg-[#0a1024] pl-10 pr-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                    className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md pl-10 pr-3.5 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                   />
                 </div>
                 {fieldErrors.email && (
@@ -471,7 +471,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
                     aria-invalid={Boolean(fieldErrors.password)}
-                    className="h-12 w-full rounded-xl border border-white/15 bg-[#0a1024] pl-10 pr-12 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                    className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-md pl-10 pr-12 text-base text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                   />
                   <button
                     type="button"
@@ -516,7 +516,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
                       checked={acceptedTerms}
                       onChange={(e) => setAcceptedTerms(e.target.checked)}
                       aria-invalid={Boolean(fieldErrors.terms)}
-                      className="mt-0.5 h-4 w-4 rounded border-white/25 bg-[#0a1024] accent-[#3b82f6]"
+                      className="mt-0.5 h-4 w-4 rounded border-white/25 bg-white/[0.06] backdrop-blur-md accent-[#3b82f6]"
                     />
                     <span>
                       I agree to the{" "}

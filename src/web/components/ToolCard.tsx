@@ -46,13 +46,15 @@ import { BeforeAfterSlider } from "./BeforeAfterSlider";
 
 export type MediaTab = "image" | "video" | "audio";
 
+export type ToolPhase = "idle" | "scanning" | "scanned" | "removing" | "done" | "locked";
+
 interface ToolCardProps {
   mediaTabs?: MediaTab[];
   c2paFirst?: boolean;
   bareDropzone?: boolean;
+  compactHero?: boolean;
+  onPhaseChange?: (phase: ToolPhase) => void;
 }
-
-type ToolPhase = "idle" | "scanning" | "scanned" | "removing" | "done" | "locked";
 
 interface BrushStroke {
   points: { x: number; y: number }[];
@@ -174,6 +176,8 @@ export function ToolCard({
   mediaTabs = ["image", "video", "audio"],
   c2paFirst = false,
   bareDropzone = false,
+  compactHero = false,
+  onPhaseChange,
 }: ToolCardProps) {
   const { me, refresh } = useAuth();
   const navigate = useNavigate();
@@ -206,6 +210,10 @@ export function ToolCard({
   const [showTour, setShowTour] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
 
   const flashToast = (msg: string) => {
     setToast(msg);
@@ -732,7 +740,9 @@ export function ToolCard({
       className={
         bareDropzone
           ? "mx-auto w-full max-w-[560px]"
-          : "bf-card mx-auto w-full max-w-[780px] p-4 sm:p-5 text-[#edf0f5]"
+          : compactHero && phase === "idle"
+            ? "w-full rounded-[20px] border border-white/15 bg-[#0b0918]/72 p-3.5 sm:p-4 text-[#edf0f5] shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+            : "bf-card mx-auto w-full max-w-[780px] p-4 sm:p-5 text-[#edf0f5]"
       }
     >
       {/* Floating toast notification */}
@@ -748,7 +758,7 @@ export function ToolCard({
       )}
 
       {/* First-run 3-step onboarding tooltip banner */}
-      {showTour && phase === "idle" && !bareDropzone && (
+      {showTour && phase === "idle" && !bareDropzone && !compactHero && (
         <div className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#a78bfa]/35 bg-[#6c47ff]/15 px-3.5 py-2.5 text-xs text-slate-200">
           <div className="flex items-start gap-2.5">
             <Sparkles className="h-4 w-4 text-[#c4b5fd] shrink-0 mt-0.5" />
@@ -827,10 +837,14 @@ export function ToolCard({
               if (e.dataTransfer.files) void handleFiles(e.dataTransfer.files);
             }}
             onClick={() => fileInputRef.current?.click()}
-            className={`group flex w-full min-h-[240px] sm:min-h-[260px] flex-col items-center justify-center rounded-[16px] border-2 border-dashed px-6 py-8 text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] ${
+            className={`group flex w-full flex-col items-center justify-center rounded-[14px] border border-dashed text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] ${
+              compactHero
+                ? "min-h-[136px] sm:min-h-[148px] px-4 py-5"
+                : "min-h-[240px] sm:min-h-[260px] rounded-[16px] border-2 px-6 py-8"
+            } ${
               dragActive
-                ? "border-[#a78bfa] bg-[#6c47ff]/20"
-                : "border-white/20 bg-black/40 hover:border-[#a78bfa]/75 hover:bg-black/55"
+                ? "border-[#a78bfa] bg-[#6c47ff]/25"
+                : "border-white/22 bg-white/[0.04] hover:border-[#a78bfa]/80 hover:bg-white/[0.07]"
             }`}
           >
             <input
@@ -843,33 +857,47 @@ export function ToolCard({
                 if (e.target.files) void handleFiles(e.target.files);
               }}
             />
-            <span className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#6c47ff] to-[#3b82f6] text-white shadow-lg shadow-[#6c47ff]/35 transition-transform group-hover:scale-105">
-              <Upload className="h-5 w-5" />
+            <span
+              className={`inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#6c47ff] to-[#3b82f6] text-white shadow-lg shadow-[#6c47ff]/35 transition-transform group-hover:scale-105 ${
+                compactHero ? "mb-2.5 h-9 w-9" : "mb-3.5 h-11 w-11"
+              }`}
+            >
+              <Upload className={compactHero ? "h-4 w-4" : "h-5 w-5"} />
             </span>
-            <span className="text-[18px] font-semibold text-white">{dropzoneCopy.title}</span>
-            <span className="mt-1.5 max-w-md text-[13px] text-slate-300">{dropzoneCopy.desc}</span>
-            <span className="mt-2 text-[11.5px] text-slate-400">{dropzoneCopy.hint}</span>
+            <span className={compactHero ? "text-[15px] font-semibold text-white" : "text-[18px] font-semibold text-white"}>
+              {compactHero ? "Drop or click to upload" : dropzoneCopy.title}
+            </span>
+            {!compactHero && (
+              <span className="mt-1.5 max-w-md text-[13px] text-slate-300">{dropzoneCopy.desc}</span>
+            )}
+            <span className={compactHero ? "mt-1 text-[11.5px] text-slate-300/90" : "mt-2 text-[11.5px] text-slate-400"}>
+              {compactHero ? "PNG, JPG, WebP · up to 20 files · Ctrl+V" : dropzoneCopy.hint}
+            </span>
           </button>
 
           {/* URL import + 1-click Sample Image */}
           {mediaTab === "image" && (
-            <div className="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <form onSubmit={handleImportUrl} className="flex flex-1 items-center gap-1.5">
-                <div className="relative flex-1">
-                  <Link2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <div className="mt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <form onSubmit={handleImportUrl} className="flex flex-1 min-w-0 items-center gap-1.5">
+                <div className="relative flex-1 min-w-0">
+                  <Link2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                   <input
                     type="url"
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="Or paste an HTTPS image URL…"
+                    placeholder={compactHero ? "Paste image URL…" : "Or paste an HTTPS image URL…"}
                     aria-label="Paste an HTTPS image URL"
-                    className="h-10 w-full rounded-xl border border-white/15 bg-black/50 pl-8 pr-3 text-xs sm:text-[13px] text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none"
+                    className={`w-full rounded-xl border border-white/15 bg-white/[0.06] pl-8 pr-2.5 text-xs text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none ${
+                      compactHero ? "h-9" : "h-10 sm:text-[13px]"
+                    }`}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={fetchingUrl || !imageUrl.trim()}
-                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/15 disabled:opacity-50 cursor-pointer"
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/15 disabled:opacity-50 cursor-pointer ${
+                    compactHero ? "h-9" : "h-10 px-3.5"
+                  }`}
                 >
                   {fetchingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Import"}
                 </button>
@@ -878,25 +906,27 @@ export function ToolCard({
                 type="button"
                 disabled={loadingSample}
                 onClick={() => void handleLoadSample()}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#a78bfa]/40 bg-[#6c47ff]/20 px-3.5 text-xs font-semibold text-[#e9d5ff] hover:bg-[#6c47ff]/30 cursor-pointer"
+                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#a78bfa]/40 bg-[#6c47ff]/25 px-3 text-xs font-semibold text-[#e9d5ff] hover:bg-[#6c47ff]/35 cursor-pointer ${
+                  compactHero ? "h-9" : "h-10 px-3.5"
+                }`}
               >
                 {loadingSample ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Sparkles className="h-3.5 w-3.5" />
                 )}
-                Try sample image
+                {compactHero ? "Sample" : "Try sample image"}
               </button>
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11.5px] text-slate-400">
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-slate-300/85">
             <span className="inline-flex items-center gap-1">
-              <Lock className="h-3.5 w-3.5 text-emerald-400" />
-              Scanned locally in browser
+              <Lock className="h-3 w-3 text-emerald-400" />
+              Local scan
             </span>
             <span>·</span>
-            <span>Auto-deleted after 24h</span>
+            <span>Auto-deleted 24h</span>
             <span>·</span>
             <span>PNG preserved</span>
           </div>
