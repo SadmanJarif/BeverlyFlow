@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { ArrowUpRight, CheckCircle2, Eye, ShieldCheck } from "lucide-react";
 
 const STAT_CHIPS = [
-  { icon: Eye, label: "SynthID detected", color: "text-[#38bdf8]" },
   { icon: ShieldCheck, label: "C2PA stripped", color: "text-[#c4b5fd]" },
-  { icon: CheckCircle2, label: "0 quality loss", color: "text-emerald-300" },
+  { icon: Eye, label: "EXIF removed", color: "text-[#38bdf8]" },
+  { icon: CheckCircle2, label: "Lossless PNG out", color: "text-emerald-300" },
 ] as const;
 
 export function WeSeeHiddenSection() {
@@ -28,7 +28,7 @@ export function WeSeeHiddenSection() {
       aria-label="Invisible watermark detection showcase"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="relative isolate w-full overflow-hidden bg-transparent min-h-[580px] sm:min-h-[660px] md:min-h-[88vh] md:max-h-[960px] flex flex-col justify-end md:justify-center"
+      className="relative isolate w-full overflow-hidden bg-transparent min-h-[500px] sm:min-h-[540px] md:min-h-[560px] md:max-h-[680px] flex flex-col justify-end md:justify-center"
     >
       {/* Full-bleed 4:3 statues + moon + torn-sky eye artwork (no zoom/scale crop, fades smoothly into page background) */}
       <div

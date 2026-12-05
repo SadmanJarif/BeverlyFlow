@@ -884,10 +884,10 @@
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(14, 12, 28, 0.56);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition:
     border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -898,21 +898,35 @@
 .bf-card:focus-within {
   border-color: rgba(167, 139, 250, 0.48);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 18px 44px rgba(102, 51, 238, 0.28),
-    0 10px 28px rgba(0, 0, 0, 0.48);
+    0 10px 28px rgba(0, 0, 0, 0.42);
   transform: translateY(-2px);
 }
 
 .bf-card--highlight {
   border-color: rgba(167, 139, 250, 0.55);
-  background: rgba(66, 36, 150, 0.42);
-  box-shadow: 0 24px 65px rgba(102, 51, 238, 0.35);
+  background: rgba(108, 71, 255, 0.16);
+  box-shadow: 0 24px 65px rgba(102, 51, 238, 0.32);
 }
 
 .bf-card--highlight:hover,
 .bf-card--highlight:focus-within {
-  box-shadow: 0 28px 75px rgba(124, 58, 237, 0.48);
+  box-shadow: 0 28px 75px rgba(124, 58, 237, 0.44);
+}
+
+@keyframes hero-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-hero-shimmer {
+  animation: hero-shimmer 8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -921,6 +935,9 @@
   .bf-card:focus-within {
     transition: none;
     transform: none;
+  }
+  .animate-hero-shimmer {
+    animation: none;
   }
 }
 

@@ -755,6 +755,29 @@ v1Routes.get("/me", async (c) => {
   );
 });
 
+/** GET /api/v1/credits — current credit balance */
+v1Routes.get("/credits", async (c) => {
+  const apiUser = c.get("apiUser");
+  const db = getDb(c.env.DB);
+  const credits = await getCreditBalance(db, apiUser.userId);
+  return c.json(ok({ credits }));
+});
+
+/** GET /api/v1/jobs/:id — alias for removal job lookup */
+v1Routes.get("/jobs/:id", async (c) => {
+  const apiUser = c.get("apiUser");
+  const id = c.req.param("id");
+  const db = getDb(c.env.DB);
+  const row = await db
+    .select()
+    .from(v1Removals)
+    .where(and(eq(v1Removals.id, id), eq(v1Removals.userId, apiUser.userId)))
+    .get();
+  if (!row) return c.json(fail("Job not found", "NOT_FOUND"), 404);
+  const baseUrl = (c.env.APP_URL || new URL(c.req.url).origin).replace(/\/$/, "");
+  return c.json(ok({ job: serializeRemoval(row, baseUrl) }));
+});
+
 /** POST /api/v1/:tool — per-tool async job endpoint with Idempotency-Key support */
 v1Routes.post("/:tool", async (c) => {
   const toolSlug = c.req.param("tool");

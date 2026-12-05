@@ -127,6 +127,9 @@ export interface AdminStatsPayload {
     totalRevenueUsd: number;
     periodRevenueUsd: number;
     todaySalesUsd: number;
+    revenue7dUsd?: number;
+    revenue30dUsd?: number;
+    failedPaymentsCount?: number;
     last24hRevenueUsd: number;
     last24hOrders: number;
     totalUsers: number;
@@ -387,7 +390,7 @@ export function AdminBento({
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="w-full max-w-[420px] mx-auto rounded-[28px] border border-white/10 bg-[#121216]/80 animate-pulse"
+                className="w-full max-w-[420px] mx-auto rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-xl animate-pulse"
                 style={{ aspectRatio: "540 / 696" }}
               />
             ))}
@@ -415,85 +418,137 @@ export function AdminBento({
       {/* Loading skeleton */}
       {loading && !data ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
+          {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className={`h-36 animate-pulse rounded-2xl border border-white/[0.07] bg-[#111115] ${
-                i < 4 ? "xl:col-span-3" : "xl:col-span-6 h-60"
-              }`}
+              className="h-36 xl:col-span-3 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl"
             />
           ))}
         </div>
       ) : data ? (
         /* Responsive Bento Grid: 1 col mobile (375px), 2 cols tablet (768px), 12 cols desktop (1440px) */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
-          {/* KPI 1: MRR */}
-          <div className="xl:col-span-3 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Monthly Recurring Revenue</span>
-              <DollarSign className="h-4 w-4 text-[#9e7aff]" />
-            </div>
-            <p className="mt-2.5 text-2xl sm:text-3xl font-semibold tabular-nums text-white">
-              {usd(data.kpis.mrrUsd)}
-            </p>
-            <p className="mt-1.5 text-[11px] text-zinc-500">
-              Total revenue: <span className="text-zinc-300">{usd(data.kpis.totalRevenueUsd)}</span>
-            </p>
-          </div>
+          {[
+            {
+              label: "Revenue Today",
+              value: usd(data.kpis.todaySalesUsd),
+              sub: `24h: ${usd(data.kpis.last24hRevenueUsd)} · ${data.kpis.last24hOrders} orders`,
+              icon: CreditCard,
+              accent: "border-emerald-400/30 hover:border-emerald-400/65 text-emerald-300",
+              stroke: "#34d399",
+              points: data.series.map((s) => s.revenue),
+            },
+            {
+              label: "Revenue (7d / 30d)",
+              value: usd(data.kpis.revenue7dUsd ?? data.kpis.periodRevenueUsd),
+              sub: `30d: ${usd(data.kpis.revenue30dUsd ?? data.kpis.totalRevenueUsd)}`,
+              icon: DollarSign,
+              accent: "border-cyan-400/30 hover:border-cyan-400/65 text-cyan-300",
+              stroke: "#22d3ee",
+              points: data.series.map((s) => s.revenue),
+            },
+            {
+              label: "Monthly Recurring (MRR)",
+              value: usd(data.kpis.mrrUsd),
+              sub: `Lifetime: ${usd(data.kpis.totalRevenueUsd)}`,
+              icon: TrendingUp,
+              accent: "border-violet-400/30 hover:border-violet-400/65 text-violet-300",
+              stroke: "#a78bfa",
+              points: data.series.map((s) => s.revenue),
+            },
+            {
+              label: "Active Subscribers",
+              value: data.kpis.activeSubscribers.toLocaleString(),
+              sub: `Conv ${data.kpis.conversionRate}% · Churn ${data.kpis.churnRate}%`,
+              icon: Users,
+              accent: "border-fuchsia-400/30 hover:border-fuchsia-400/65 text-fuchsia-300",
+              stroke: "#e879f9",
+              points: data.series.map((s) => s.signups),
+            },
+            {
+              label: "New Signups",
+              value: data.kpis.totalUsers.toLocaleString(),
+              sub: `Today ${data.kpis.signupsToday} · 7d ${data.kpis.signups7d} · 30d ${data.kpis.signups30d}`,
+              icon: UserPlus,
+              accent: "border-sky-400/30 hover:border-sky-400/65 text-sky-300",
+              stroke: "#38bdf8",
+              points: data.series.map((s) => s.signups),
+            },
+            {
+              label: "Jobs Run",
+              value: data.kpis.totalGenerations.toLocaleString(),
+              sub: `${data.kpis.creditsUsed.toLocaleString()} credits consumed`,
+              icon: Layers,
+              accent: "border-amber-400/30 hover:border-amber-400/65 text-amber-300",
+              stroke: "#fbbf24",
+              points: data.series.map((s) => s.generations),
+            },
+            {
+              label: "Failed / Expired Payments",
+              value: String(data.kpis.failedPaymentsCount ?? 0),
+              sub: "Monitor in Payments & Billing",
+              icon: Activity,
+              accent: "border-rose-400/30 hover:border-rose-400/65 text-rose-300",
+              stroke: "#fb7185",
+              points: data.series.map((s) => Math.max(0, s.revenue > 0 ? 1 : 0)),
+            },
+            {
+              label: "Unread Messages",
+              value: String(data.kpis.unreadMessages),
+              sub: "Support & refund inquiries",
+              icon: RefreshCw,
+              accent: "border-indigo-400/30 hover:border-indigo-400/65 text-indigo-300",
+              stroke: "#818cf8",
+              points: data.series.map((s) => s.signups),
+            },
+          ].map((k) => {
+            const Icon = k.icon;
+            const vals = k.points.length >= 2 ? k.points : [0, 0, 0];
+            const max = Math.max(1, ...vals);
+            const pathD = vals
+              .map((v, idx) => {
+                const x = (idx / Math.max(1, vals.length - 1)) * 88;
+                const y = 26 - (v / max) * 22;
+                return `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+              })
+              .join(" ");
 
-          {/* KPI 2: Today / 24h Sales */}
-          <div className="xl:col-span-3 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Last 24h Revenue</span>
-              <CreditCard className="h-4 w-4 text-emerald-400" />
-            </div>
-            <p className="mt-2.5 text-2xl sm:text-3xl font-semibold tabular-nums text-white">
-              {usd(data.kpis.last24hRevenueUsd)}
-            </p>
-            <p className="mt-1.5 text-[11px] text-zinc-500">
-              Today: <span className="text-zinc-300">{usd(data.kpis.todaySalesUsd)}</span> ·{" "}
-              <span className="text-emerald-400">{data.kpis.last24hOrders} orders</span>
-            </p>
-          </div>
-
-          {/* KPI 3: Signups */}
-          <div className="xl:col-span-3 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Total Users</span>
-              <UserPlus className="h-4 w-4 text-sky-400" />
-            </div>
-            <p className="mt-2.5 text-2xl sm:text-3xl font-semibold tabular-nums text-white">
-              {data.kpis.totalUsers.toLocaleString()}
-            </p>
-            <p className="mt-1.5 text-[11px] text-zinc-500">
-              Today <span className="text-zinc-200">{data.kpis.signupsToday}</span> · 7d{" "}
-              <span className="text-zinc-200">{data.kpis.signups7d}</span> · 30d{" "}
-              <span className="text-zinc-200">{data.kpis.signups30d}</span>
-            </p>
-          </div>
-
-          {/* KPI 4: Subscribers & Conversion */}
-          <div className="xl:col-span-3 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Active Subscribers</span>
-              <TrendingUp className="h-4 w-4 text-amber-400" />
-            </div>
-            <p className="mt-2.5 text-2xl sm:text-3xl font-semibold tabular-nums text-white">
-              {data.kpis.activeSubscribers}
-            </p>
-            <p className="mt-1.5 text-[11px] text-zinc-500">
-              Conv <span className="text-emerald-400">{data.kpis.conversionRate}%</span> · Churn{" "}
-              <span className="text-zinc-300">{data.kpis.churnRate}%</span>
-            </p>
-          </div>
+            return (
+              <div
+                key={k.label}
+                className={`group xl:col-span-3 rounded-2xl border bg-white/[0.04] backdrop-blur-xl p-5 transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] motion-reduce:transform-none ${k.accent.split(" text-")[0]}`}
+              >
+                <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span>{k.label}</span>
+                  <Icon className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${k.accent.split(" ").slice(-1)[0]}`} />
+                </div>
+                <div className="mt-2.5 flex items-end justify-between gap-2">
+                  <p className="text-2xl sm:text-3xl font-semibold tabular-nums text-white">
+                    {k.value}
+                  </p>
+                  <svg viewBox="0 0 88 28" className="h-7 w-20 shrink-0 overflow-visible" aria-hidden="true">
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={k.stroke}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-400">{k.sub}</p>
+              </div>
+            );
+          })}
 
           {/* Chart 1: Revenue Stream (8 cols on desktop) */}
-          <div className="md:col-span-2 xl:col-span-8 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
+          <div className="md:col-span-2 xl:col-span-8 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 className="text-sm font-semibold text-white">Revenue Stream ({period.toUpperCase()})</h2>
-                <p className="text-xs text-zinc-500">
-                  Period total: <span className="text-zinc-200 font-medium">{usd(data.kpis.periodRevenueUsd)}</span>
+                <p className="text-xs text-slate-400">
+                  Period total: <span className="text-slate-200 font-medium">{usd(data.kpis.periodRevenueUsd)}</span>
                 </p>
               </div>
               <span className="rounded-full border border-[#6c47ff]/40 bg-[#6c47ff]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#c4b5fd]">
@@ -504,7 +559,7 @@ export function AdminBento({
           </div>
 
           {/* Plan Mix Gauge (4 cols on desktop) */}
-          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111115] p-5 flex flex-col justify-between">
+          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-white">Plan Mix</h2>
@@ -546,7 +601,7 @@ export function AdminBento({
           </div>
 
           {/* Signups Chart (4 cols) */}
-          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
+          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl p-5">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h2 className="text-sm font-semibold text-white">New Signups</h2>
@@ -558,7 +613,7 @@ export function AdminBento({
           </div>
 
           {/* Generations by Tool (4 cols) */}
-          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
+          <div className="xl:col-span-4 rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="text-sm font-semibold text-white">Generations by Tool</h2>
@@ -594,7 +649,7 @@ export function AdminBento({
           </div>
 
           {/* Recent Payments (4 cols) */}
-          <div className="md:col-span-2 xl:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111115] p-5">
+          <div className="md:col-span-2 xl:col-span-4 rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl p-5">
             <h2 className="text-sm font-semibold text-white">Recent Payments</h2>
             <p className="text-xs text-zinc-500 mb-3">Latest NOWPayments invoices</p>
 

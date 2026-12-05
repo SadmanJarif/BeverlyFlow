@@ -105,6 +105,9 @@ export interface AuthMeResponse {
     billingInterval: BillingInterval;
     status: string;
     trialEndsAt: string | null;
+    currentPeriodEnd?: string | null;
+    cancelAtPeriodEnd?: boolean;
+    scheduledPlanId?: PlanId | null;
   };
   credits: number;
   dailyRefillGrantedToday: boolean;
@@ -116,6 +119,52 @@ export interface AuthMeResponse {
   turnstileSiteKey: string;
   googleAuthEnabled: boolean;
   resendEnabled: boolean;
+}
+
+export interface InvoiceRecord {
+  id: string;
+  paymentId: string;
+  invoiceNumber: string;
+  planId: string | null;
+  billingInterval: string | null;
+  description: string;
+  amountCents: number;
+  credits: number;
+  currency: string;
+  status: string;
+  periodStart: string | null;
+  periodEnd: string | null;
+  createdAt: string;
+  receiptUrl: string;
+}
+
+export interface BillingOverviewResponse {
+  plan: {
+    id: PlanId | "free";
+    name: string;
+    billingInterval: BillingInterval;
+    status: "active" | "trialing" | "canceled_at_period_end" | "expired" | "free";
+    currentPeriodStart: string | null;
+    currentPeriodEnd: string | null;
+    daysRemaining: number;
+    cancelAtPeriodEnd: boolean;
+    cancelReason: string | null;
+    scheduledPlanId: PlanId | null;
+    scheduledInterval: BillingInterval | null;
+    renewalReminderDue: boolean;
+  };
+  credits: number;
+  creditsUsedThisMonth: number;
+  jobsThisMonth: number;
+  refundPolicyDays: number;
+  refundEligible: boolean;
+  payments: (PaymentRecord & {
+    description?: string;
+    invoiceUrl?: string | null;
+    invoiceId?: string | null;
+    invoiceNumber?: string | null;
+  })[];
+  invoices: InvoiceRecord[];
 }
 
 export interface PaymentRecord {

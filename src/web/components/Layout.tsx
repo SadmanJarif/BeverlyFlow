@@ -157,6 +157,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
     location.pathname === "/forgot-password" ||
+    location.pathname === "/dashboard" ||
+    location.pathname.startsWith("/dashboard/") ||
     location.pathname === "/admin" ||
     location.pathname.startsWith("/admin/");
 
@@ -219,10 +221,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 >
                   <BrandLogo size="md" />
                 </Link>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#e2e8f0]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]" />
-                  All systems operational
-                </span>
               </div>
 
               <p className="mt-3.5 max-w-[380px] text-[14.5px] leading-[1.65] text-[#a1aab8]">
@@ -276,26 +274,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     {c.h}
                   </h3>
                   <ul className="flex flex-col gap-1">
-                    {c.links.map((item) => (
-                      <li key={item.to}>
-                        {"external" in item && item.external ? (
-                          <a href={item.to} className={footerLinkCls}>
-                            <span className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
-                              {item.label}
-                            </span>
-                            <span aria-hidden="true" className="text-[#38bdf8] text-xs">
-                              ↗
-                            </span>
-                          </a>
-                        ) : (
-                          <Link to={item.to} className={footerLinkCls}>
-                            <span className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
-                              {item.label}
-                            </span>
-                          </Link>
-                        )}
-                      </li>
-                    ))}
+                    {c.links
+                      .filter((item) => !(me?.authenticated && item.to === "/login"))
+                      .map((item) => (
+                        <li key={item.to}>
+                          {"external" in item && item.external ? (
+                            <a href={item.to} className={footerLinkCls}>
+                              <span className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
+                                {item.label}
+                              </span>
+                              <span aria-hidden="true" className="text-[#38bdf8] text-xs">
+                                ↗
+                              </span>
+                            </a>
+                          ) : (
+                            <Link to={item.to} className={footerLinkCls}>
+                              <span className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0">
+                                {item.label}
+                              </span>
+                            </Link>
+                          )}
+                        </li>
+                      ))}
                     {c.h === "Legal" && me?.isAdmin && (
                       <li>
                         <Link to="/admin" className={footerLinkCls}>

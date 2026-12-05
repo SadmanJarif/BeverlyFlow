@@ -484,6 +484,19 @@ adminRoutes.get("/stats", async (c) => {
     };
   });
 
+  const nowMs = Date.now();
+  const revenue7dUsd =
+    completedPayments
+      .filter((p) => nowMs - p.createdAt.getTime() <= 7 * 24 * 60 * 60 * 1000)
+      .reduce((s, p) => s + p.amount, 0) / 100;
+  const revenue30dUsd =
+    completedPayments
+      .filter((p) => nowMs - p.createdAt.getTime() <= 30 * 24 * 60 * 60 * 1000)
+      .reduce((s, p) => s + p.amount, 0) / 100;
+  const failedPaymentsCount = allPayments.filter((p) =>
+    ["failed", "expired", "partially_paid"].includes(p.status.toLowerCase())
+  ).length;
+
   return c.json({
     period,
     kpis: {
@@ -491,6 +504,9 @@ adminRoutes.get("/stats", async (c) => {
       totalRevenueUsd: Number(totalRevenueUsd.toFixed(2)),
       periodRevenueUsd: Number(periodRevenueUsd.toFixed(2)),
       todaySalesUsd: Number(todaySalesUsd.toFixed(2)),
+      revenue7dUsd: Number(revenue7dUsd.toFixed(2)),
+      revenue30dUsd: Number(revenue30dUsd.toFixed(2)),
+      failedPaymentsCount,
       last24hRevenueUsd: Number(last24hRevenueUsd.toFixed(2)),
       last24hOrders,
       totalUsers: allUsers.length,
@@ -891,6 +907,48 @@ adminRoutes.post("/users/:id/plan", async (c) => {
   return c.json({ ok: true });
 });
 
+/** POST /api/admin/users/:id/cancel-subscription — admin immediate cancellation */
+adminRoutes.post("/users/:id/cancel-subscription", async (c) => {
+  const denied = requirePerm(c, "users:write");
+  if (denied) return denied;
+
+  const actor = c.get("user")!;
+  const targetId = c.req.param("id");
+  const raw = (await c.req.json().catch(() => ({}))) as { reason?: string };
+  const reason = typeof raw?.reason === "string" && raw.reason.trim() ? raw.reason.trim() : "Canceled immediately by admin";
+
+  const db = getDb(c.env.DB);
+  const target = await db.select().from(users).where(eq(users.id, targetId)).get();
+  if (!target) return c.json({ error: "User not found" }, 404);
+
+  const now = new Date();
+  await db
+    .update(userPlans)
+    .set({
+      status: "canceled",
+      cancelAtPeriodEnd: false,
+      cancelReason: reason,
+      currentPeriodEnd: now,
+      scheduledPlanId: null,
+      scheduledInterval: null,
+      updatedAt: now,
+    })
+    .where(eq(userPlans.userId, target.id));
+
+  await recordAuditLog(db, {
+    actorId: actor.id,
+    actorEmail: actor.email,
+    actorRole: actor.role,
+    action: "user.subscription_canceled",
+    targetType: "user",
+    targetId: target.id,
+    details: { targetEmail: target.email, reason, immediate: true },
+    ipAddress: getClientIp(c.req.raw),
+  });
+
+  return c.json({ ok: true });
+});
+
 /** POST /api/admin/users/:id/revoke-sessions */
 adminRoutes.post("/users/:id/revoke-sessions", async (c) => {
   const denied = requirePerm(c, "users:write");
@@ -1103,11 +1161,30 @@ adminRoutes.get("/payments", async (c) => {
     };
   });
 
-  if (statusFilter !== "all") {
+  const summary = {
+    ipnConfigured: Boolean(c.env.NOWPAYMENTS_IPN_SECRET?.trim()),
+    apiConfigured: Boolean(c.env.NOWPAYMENTS_API_KEY?.trim()),
+    completedCount: list.filter((p) => p.status.toLowerCase() === "completed").length,
+    failedPendingCount: list.filter((p) =>
+      ["pending", "failed", "expired", "partially_paid", "waiting", "confirming"].includes(
+        p.status.toLowerCase()
+      )
+    ).length,
+    refundedCount: list.filter((p) => p.status.toLowerCase() === "refunded").length,
+    refundPolicyDays: 7,
+  };
+
+  if (statusFilter === "failed_pending") {
+    list = list.filter((p) =>
+      ["pending", "failed", "expired", "partially_paid", "waiting", "confirming"].includes(
+        p.status.toLowerCase()
+      )
+    );
+  } else if (statusFilter !== "all") {
     list = list.filter((p) => p.status.toLowerCase() === statusFilter);
   }
 
-  return c.json({ payments: list });
+  return c.json({ payments: list, summary });
 });
 
 /** POST /api/admin/payments/:id/mark-paid — manual override for edge cases */

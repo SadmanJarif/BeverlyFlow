@@ -215,6 +215,11 @@ app.route("/api/auth", authRoutes);
 app.route("/api/keys", apiKeysRoutes);
 app.route("/api/v1", v1Routes);
 app.route("/api/mcp", mcpRoutes);
+app.post("/mcp", async (c) => {
+  const url = new URL(c.req.url);
+  url.pathname = "/api/mcp";
+  return app.fetch(new Request(url.toString(), c.req.raw), c.env, c.executionCtx);
+});
 app.route("/api/scan", scanRoutes);
 app.route("/api/jobs", jobsRoutes);
 app.route("/api/files", filesRoutes);
@@ -465,6 +470,8 @@ const KNOWN_SPA_PATHS = new Set([
   "/dashboard",
   "/tools",
   "/developers",
+  "/docs/api",
+  "/docs/mcp",
   "/mcp",
   "/ai-text-rewriter",
   "/blog",

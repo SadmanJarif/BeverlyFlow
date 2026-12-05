@@ -1,18 +1,33 @@
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { getCreditPackById, getPlanById } from "../../shared/config";
 import { getDb } from "../db";
-import { payments, userPlans } from "../db/schema";
+import { invoices, payments, userPlans } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
 import { appendLedgerEntry } from "../lib/credits";
 import { verifyNowPaymentsSignature } from "../lib/signing";
 
 export const webhooksRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function getPeriodDurationMs(interval: string | undefined, isTrial: boolean | undefined): number {
+  if (isTrial) return 1 * DAY_MS;
+  return interval === "yearly" ? 365 * DAY_MS : 30 * DAY_MS;
+}
+
+function buildInvoiceNumber(paymentId: string, now: Date): string {
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const suffix = paymentId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
+  return `BF-${y}${m}-${suffix}`;
+}
+
 /**
  * POST /api/webhooks/nowpayments
  * Verifies `x-nowpayments-sig` = HMAC-SHA512 of JSON body with keys sorted alphabetically,
  * using NOWPAYMENTS_IPN_SECRET.
- * On `payment_status === "finished"` OR `"confirmed"`, activates plan/trial and adds credits once (idempotent).
+ * Idempotent on payment_id / order_id; handles finished, confirmed, partially_paid, failed, expired, refunded.
  */
 webhooksRoutes.post("/nowpayments", async (c) => {
   const ipnSecret = c.env.NOWPAYMENTS_IPN_SECRET?.trim();
@@ -55,52 +70,115 @@ webhooksRoutes.post("/nowpayments", async (c) => {
     return c.json({ error: "Payment record not found for order_id" }, 404);
   }
 
+  // Extract initial checkout metadata before persisting IPN payload
+  let meta: {
+    planId?: string;
+    topupPackId?: string;
+    interval?: string;
+    isTrial?: boolean;
+    isUpgrade?: boolean;
+    orderDescription?: string;
+  } = {};
+  try {
+    const parsed = JSON.parse(paymentRow.raw || "{}") as Record<string, unknown>;
+    meta = {
+      planId: typeof parsed.planId === "string" ? parsed.planId : undefined,
+      topupPackId: typeof parsed.topupPackId === "string" ? parsed.topupPackId : undefined,
+      interval: typeof parsed.interval === "string" ? parsed.interval : undefined,
+      isTrial: Boolean(parsed.isTrial),
+      isUpgrade: Boolean(parsed.isUpgrade),
+      orderDescription:
+        typeof parsed.orderDescription === "string" ? parsed.orderDescription : undefined,
+    };
+  } catch {
+    meta = {};
+  }
+
   const isPaidStatus = status === "finished" || status === "confirmed";
 
   if (!isPaidStatus) {
-    await db
-      .update(payments)
-      .set({
-        status: status === "failed" || status === "expired" ? "failed" : status || "pending",
-        raw: rawBody,
-      })
-      .where(eq(payments.id, paymentRow.id));
-    return c.json({ received: true, status, creditsGranted: 0 });
+    const normalizedStatus =
+      status === "partially_paid"
+        ? "partially_paid"
+        : status === "expired"
+          ? "expired"
+          : status === "failed"
+            ? "failed"
+            : status === "refunded"
+              ? "refunded"
+              : status || "pending";
+
+    // Never downgrade an already completed payment unless explicitly refunded
+    if (paymentRow.status !== "completed" || normalizedStatus === "refunded") {
+      await db
+        .update(payments)
+        .set({
+          status: normalizedStatus,
+          raw: JSON.stringify({ ...meta, ipn: payload, lastIpnAt: new Date().toISOString() }),
+        })
+        .where(eq(payments.id, paymentRow.id));
+
+      if (normalizedStatus === "refunded") {
+        await db
+          .update(invoices)
+          .set({ status: "refunded" })
+          .where(eq(invoices.paymentId, paymentRow.id));
+      }
+    }
+
+    return c.json({ received: true, status: normalizedStatus, creditsGranted: 0 });
   }
 
   if (paymentRow.status === "completed") {
     return c.json({ received: true, duplicate: true, creditsGranted: 0 });
   }
 
-  // Extract plan metadata from initial checkout record before overwriting raw
-  let meta: { planId?: string; interval?: string; isTrial?: boolean } = {};
-  try {
-    meta = JSON.parse(paymentRow.raw || "{}") as typeof meta;
-  } catch {
-    meta = {};
-  }
-
+  const now = new Date();
   await db
     .update(payments)
     .set({
       providerRef,
       status: "completed",
-      raw: rawBody,
+      raw: JSON.stringify({ ...meta, ipn: payload, completedAt: now.toISOString() }),
     })
     .where(eq(payments.id, paymentRow.id));
 
   const granted = await appendLedgerEntry(db, {
     userId: paymentRow.userId,
     delta: paymentRow.credits,
-    reason: meta.isTrial ? "trial_nowpayments" : "purchase_nowpayments",
+    reason: meta.topupPackId
+      ? "topup_nowpayments"
+      : meta.isTrial
+        ? "trial_nowpayments"
+        : meta.isUpgrade
+          ? "upgrade_nowpayments"
+          : "purchase_nowpayments",
     ref: `nowpayments:${paymentRow.id}`,
   });
 
+  let periodStart: Date | null = null;
+  let periodEnd: Date | null = null;
+
   if (meta.planId) {
-    const now = new Date();
-    const trialEndsAt = meta.isTrial
-      ? new Date(now.getTime() + 24 * 60 * 60 * 1000)
-      : null;
+    const existing = await db
+      .select()
+      .from(userPlans)
+      .where(eq(userPlans.userId, paymentRow.userId))
+      .get();
+
+    const durationMs = getPeriodDurationMs(meta.interval, meta.isTrial);
+    const baseStartMs =
+      !meta.isUpgrade &&
+      existing?.currentPeriodEnd &&
+      existing.currentPeriodEnd.getTime() > now.getTime() &&
+      existing.planId === meta.planId
+        ? existing.currentPeriodEnd.getTime()
+        : now.getTime();
+
+    periodStart = now;
+    periodEnd = new Date(baseStartMs + durationMs);
+    const trialEndsAt = meta.isTrial ? periodEnd : null;
+
     await db
       .insert(userPlans)
       .values({
@@ -109,6 +187,13 @@ webhooksRoutes.post("/nowpayments", async (c) => {
         billingInterval: meta.interval === "yearly" ? "yearly" : "monthly",
         status: meta.isTrial ? "trialing" : "active",
         trialEndsAt,
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: false,
+        cancelReason: null,
+        scheduledPlanId: null,
+        scheduledInterval: null,
+        renewalRemindedAt: null,
         updatedAt: now,
       })
       .onConflictDoUpdate({
@@ -118,10 +203,48 @@ webhooksRoutes.post("/nowpayments", async (c) => {
           billingInterval: meta.interval === "yearly" ? "yearly" : "monthly",
           status: meta.isTrial ? "trialing" : "active",
           trialEndsAt,
+          currentPeriodStart: periodStart,
+          currentPeriodEnd: periodEnd,
+          cancelAtPeriodEnd: false,
+          cancelReason: null,
+          scheduledPlanId: null,
+          scheduledInterval: null,
+          renewalRemindedAt: null,
           updatedAt: now,
         },
       });
   }
+
+  // Create idempotent downloadable invoice record
+  const planObj = meta.planId ? getPlanById(meta.planId) : undefined;
+  const packObj = meta.topupPackId ? getCreditPackById(meta.topupPackId) : undefined;
+  const description =
+    meta.orderDescription ||
+    (packObj
+      ? `BeverlyFlow Credit Top-Up — ${packObj.name}`
+      : planObj
+        ? `BeverlyFlow ${planObj.name} (${meta.isTrial ? "1-day trial" : meta.interval === "yearly" ? "Yearly" : "Monthly"})`
+        : "BeverlyFlow Credits Purchase");
+
+  await db
+    .insert(invoices)
+    .values({
+      id: `inv_${paymentRow.id.replace(/-/g, "").slice(0, 14)}`,
+      paymentId: paymentRow.id,
+      userId: paymentRow.userId,
+      invoiceNumber: buildInvoiceNumber(paymentRow.id, now),
+      planId: meta.planId ?? meta.topupPackId ?? null,
+      billingInterval: meta.isTrial ? "trial" : meta.interval ?? "one_time",
+      description,
+      amountCents: paymentRow.amount,
+      credits: paymentRow.credits,
+      currency: "USD",
+      status: "paid",
+      periodStart,
+      periodEnd,
+      createdAt: now,
+    })
+    .onConflictDoNothing({ target: invoices.paymentId });
 
   return c.json({
     received: true,

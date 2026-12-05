@@ -253,27 +253,28 @@ export default function PricingSection({
       id={id}
       className={`relative overflow-x-clip px-4 sm:px-6 ${
         compact
-          ? "py-20 sm:py-24 border-y border-white/10"
+          ? "py-14 sm:py-20"
           : "pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-white/10"
       } bg-transparent text-[#edf0f5]`}
     >
-      {/* 1px top highlight hairline when embedded in landing page */}
-      {compact && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#a78bfa]/50 to-transparent"
-        />
-      )}
-
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Heading — always immediately visible */}
         <div className="text-center mb-8 max-w-3xl mx-auto">
-          <HeadingTag className="md:text-5xl lg:text-6xl sm:text-4xl text-3xl font-semibold tracking-tight text-white mb-4 text-balance leading-[1.12]">
-            Plans that work best for your{" "}
-            <span className="border border-dashed border-[#a78bfa] px-2.5 py-0.5 rounded-xl bg-[#6c47ff]/20 text-[#e9d5ff] inline-block">
-              content
-            </span>
-          </HeadingTag>
+          {compact ? (
+            <HeadingTag className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-4 text-balance leading-[1.12]">
+              Simple pricing.{" "}
+              <span className="text-slate-300 font-medium">
+                Start free, upgrade when you need more.
+              </span>
+            </HeadingTag>
+          ) : (
+            <HeadingTag className="md:text-5xl lg:text-6xl sm:text-4xl text-3xl font-semibold tracking-tight text-white mb-4 text-balance leading-[1.12]">
+              Plans that work best for your{" "}
+              <span className="border border-dashed border-[#a78bfa] px-2.5 py-0.5 rounded-xl bg-[#6c47ff]/20 text-[#e9d5ff] inline-block">
+                content
+              </span>
+            </HeadingTag>
+          )}
 
           <p className="sm:text-base text-sm text-slate-200 sm:w-[78%] w-[92%] mx-auto leading-relaxed">
             Every new account starts with 3 free credits and free browser-side C2PA stripping.

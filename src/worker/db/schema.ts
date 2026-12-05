@@ -191,17 +191,51 @@ export const apiKeys = sqliteTable(
   (table) => [index("api_keys_user_idx").on(table.userId)]
 );
 
-/** Active subscription/trial plan metadata per user */
+/** Active subscription/trial prepaid plan metadata per user */
 export const userPlans = sqliteTable("user_plans", {
   userId: text("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   planId: text("plan_id").notNull(),
   billingInterval: text("billing_interval").notNull().default("monthly"),
-  status: text("status").notNull().default("active"),
+  status: text("status").notNull().default("active"), // active | trialing | canceled | expired
   trialEndsAt: integer("trial_ends_at", { mode: "timestamp" }),
+  currentPeriodStart: integer("current_period_start", { mode: "timestamp" }),
+  currentPeriodEnd: integer("current_period_end", { mode: "timestamp" }),
+  cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull().default(false),
+  cancelReason: text("cancel_reason"),
+  scheduledPlanId: text("scheduled_plan_id"),
+  scheduledInterval: text("scheduled_interval"),
+  renewalRemindedAt: integer("renewal_reminded_at", { mode: "timestamp" }),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
+
+/** Downloadable receipts / invoices linked 1:1 with completed payments */
+export const invoices = sqliteTable(
+  "invoices",
+  {
+    id: text("id").primaryKey(),
+    paymentId: text("payment_id")
+      .notNull()
+      .unique()
+      .references(() => payments.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    invoiceNumber: text("invoice_number").notNull().unique(),
+    planId: text("plan_id"),
+    billingInterval: text("billing_interval"),
+    description: text("description").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    credits: integer("credits").notNull().default(0),
+    currency: text("currency").notNull().default("USD"),
+    status: text("status").notNull().default("paid"), // paid | refunded | partially_paid | failed | expired
+    periodStart: integer("period_start", { mode: "timestamp" }),
+    periodEnd: integer("period_end", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("invoices_user_created_idx").on(table.userId, table.createdAt)]
+);
 
 /** REST API v1 / MCP reserved uploads */
 export const v1Uploads = sqliteTable(

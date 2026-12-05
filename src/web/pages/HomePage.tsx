@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -11,7 +11,6 @@ import {
   Layers,
   ShieldCheck,
   Upload,
-  X,
 } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
@@ -24,6 +23,8 @@ import { ToolCard, type ToolPhase } from "../components/ToolCard";
 import { WeSeeHiddenSection } from "../components/WeSeeHiddenSection";
 import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
 import PricingSection from "../components/ui/pricing-section";
+
+const LIVE_TOOLS = TOOLS_REGISTRY.filter((t) => t.status !== "coming_soon");
 
 const CODE_SNIPPETS: Record<"curl" | "js" | "python", string> = {
   curl: `# 1. Check account & credits
@@ -59,121 +60,14 @@ job = requests.post(
 ).json()`,
 };
 
-const USE_CASES = [
-  {
-    title: "Creators & Designers",
-    description: "Ship crisp exports without bottom-right corner sparkles or bloated prompt headers.",
-    checklist: [
-      "Local browser C2PA & EXIF stripping",
-      "Mask-safe Gemini sparkle cleanup",
-      "Lossless PNG preserved for PNGs",
-    ],
-    hue: 255,
-    to: "/tools/metadata-remover",
-  },
-  {
-    title: "Studios & Agencies",
-    description: "Run repeatable batch cleanups and verify output fidelity with real PSNR/SSIM metrics.",
-    checklist: [
-      "Batch up to 10 images + ZIP archive",
-      "Real pixel-level PSNR & SSIM reports",
-      "24h automatic private file purge",
-    ],
-    hue: 189,
-    to: "/tools/batch",
-  },
-  {
-    title: "Developers & Agents",
-    description: "Automate media cleaning inside Claude Code, Cursor, Codex, or CI pipelines.",
-    checklist: [
-      "Scoped bf_ API keys with usage stats",
-      "Idempotent /api/v1/<tool> endpoints",
-      "Remote Streamable-HTTP MCP server",
-    ],
-    hue: 155,
-    to: "/mcp",
-  },
-  {
-    title: "Privacy-First Teams",
-    description: "Inspect every header locally before uploading a single byte to any server.",
-    checklist: [
-      "Read-only C2PA/XMP binary parser",
-      "Signed URLs with zero public listing",
-      "Delete account & files anytime",
-    ],
-    hue: 220,
-    to: "/tools/metadata-inspector",
-  },
-];
-
-const COMPARISON_ROWS = [
-  {
-    capability: "Strict C2PA / JUMBF / XMP header parsing",
-    bf: true,
-    manual: false,
-    metaOnly: true,
-    other: true,
-  },
-  {
-    capability: "Browser-local metadata strip (zero upload)",
-    bf: true,
-    manual: true,
-    metaOnly: true,
-    other: false,
-  },
-  {
-    capability: "Mask-composited Gemini corner sparkle fix",
-    bf: true,
-    manual: false,
-    metaOnly: false,
-    other: true,
-  },
-  {
-    capability: "Controlled diffusion pass (Low → X-High)",
-    bf: true,
-    manual: false,
-    metaOnly: false,
-    other: true,
-  },
-  {
-    capability: "Real pixel-computed PSNR & SSIM report",
-    bf: true,
-    manual: false,
-    metaOnly: false,
-    other: false,
-  },
-  {
-    capability: "Remote MCP server + scoped REST API v1",
-    bf: true,
-    manual: false,
-    metaOnly: false,
-    other: false,
-  },
-];
-
 export function HomePage() {
   const seo = SEO_PAGES["/"];
   const [devTab, setDevTab] = useState<"curl" | "js" | "python">("curl");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [publicStats, setPublicStats] = useState<{ imagesProcessed: number; accounts: number } | null>(null);
   const [heroToolActive, setHeroToolActive] = useState(false);
 
   const handleHeroPhaseChange = useCallback((phase: ToolPhase) => {
     setHeroToolActive(phase !== "idle");
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/stats/public")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { imagesProcessed?: number; accounts?: number } | null) => {
-        if (d && typeof d.imagesProcessed === "number") {
-          setPublicStats({
-            imagesProcessed: Number(d.imagesProcessed),
-            accounts: Number(d.accounts ?? 0),
-          });
-        }
-      })
-      .catch(() => {});
   }, []);
 
   return (
@@ -244,15 +138,17 @@ export function HomePage() {
             >
               {!heroToolActive && (
                 <div className="space-y-2.5">
-                  <h1 className="text-[32px] sm:text-4xl lg:text-[46px] font-bold tracking-[-0.035em] leading-[1.06] text-white text-balance drop-shadow-[0_4px_20px_rgba(0,0,0,0.55)]">
-                    Remove AI watermarks.
+                  <h1 className="text-[32px] sm:text-4xl lg:text-[46px] font-bold tracking-[-0.035em] leading-[1.06] text-balance drop-shadow-[0_0_28px_rgba(217,70,239,0.35)]">
+                    <span className="bg-gradient-to-r from-white via-fuchsia-200 to-cyan-200 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer">
+                      Remove AI watermarks.
+                    </span>
                     <br />
-                    <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-[#c4b5fd] bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-cyan-200 via-fuchsia-300 to-violet-300 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer">
                       Keep every pixel.
                     </span>
                   </h1>
 
-                  <p className="text-[14.5px] sm:text-[15.5px] text-slate-100/95 leading-snug max-w-[390px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                  <p className="text-[14.5px] sm:text-[15.5px] text-white/80 leading-snug max-w-[390px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                     Strip C2PA, EXIF, and invisible SynthID traces in seconds.
                   </p>
                 </div>
@@ -319,26 +215,11 @@ export function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                {publicStats && publicStats.imagesProcessed >= 100 ? (
-                  <>
-                    <span className="font-mono text-xs font-semibold text-white tabular-nums">
-                      {publicStats.imagesProcessed.toLocaleString()}
-                    </span>
-                    <span className="text-xs text-slate-300">images cleaned</span>
-                  </>
-                ) : (
-                  <span className="font-mono text-[11px] font-medium text-slate-200">
-                    Edge pipeline online
-                  </span>
-                )}
-              </div>
               <Link
                 to="/tools"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/[0.1] backdrop-blur-md"
               >
-                Explore all 7 tools
+                Explore all tools ({LIVE_TOOLS.length})
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -523,37 +404,37 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Privacy & Security Trust Bar */}
-      <section className="border-y border-white/10 bg-white/[0.03] backdrop-blur-md py-6">
+      {/* Privacy & Security Trust Strip */}
+      <section className="bg-white/[0.04] backdrop-blur-md border-y border-white/10 py-5">
         <div className="mx-auto max-w-6xl px-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-[13px] text-slate-200">
           <span className="inline-flex items-center gap-2 font-medium">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Files auto-deleted after 24h (hourly purge)
+            Files auto-deleted after 24h
           </span>
           <span className="inline-flex items-center gap-2 font-medium">
             <Check className="h-4 w-4 text-[#a78bfa]" />
-            In-browser C2PA scan · PNG preserved
+            Free in-browser C2PA strip
           </span>
           <span className="inline-flex items-center gap-2 font-medium">
             <KeyRound className="h-4 w-4 text-[#38bdf8]" />
-            SHA-256 scoped API keys &amp; HMAC-verified crypto checkout
+            Pay with crypto, no card needed
           </span>
         </div>
       </section>
 
       {/* 2. HOW IT WORKS — 4 Steps */}
-      <section className="border-t border-white/10 bg-transparent py-20">
+      <section className="bg-transparent py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#38bdf8]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
               How It Works
             </span>
-            <h2 className="mt-2.5 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
               Four transparent steps from upload to clean export
             </h2>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
                 step: "01",
@@ -571,7 +452,7 @@ export function HomePage() {
                 step: "03",
                 icon: ShieldCheck,
                 title: "Clean",
-                desc: "Strip headers locally for free, or run mask-safe sparkle cleanup and Workers AI diffusion regeneration.",
+                desc: "Strip headers locally for free, or run mask-safe sparkle cleanup and edge diffusion regeneration.",
               },
               {
                 step: "04",
@@ -580,30 +461,27 @@ export function HomePage() {
                 desc: "Compare before/after, verify real PSNR/SSIM if desired, and export PNG, JPG, or a batch ZIP.",
               },
             ].map((s) => (
-              <div
-                key={s.step}
-                className="bf-card p-6 space-y-3"
-              >
+              <div key={s.step} className="bf-card p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6c47ff]/20 text-[#c4b5fd]">
                     <s.icon className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-xs text-slate-500">{s.step}</span>
+                  <span className="font-mono text-xs text-slate-400">{s.step}</span>
                 </div>
                 <h3 className="text-base font-semibold text-white">{s.title}</h3>
-                <p className="text-xs leading-relaxed text-slate-400">{s.desc}</p>
+                <p className="text-xs leading-relaxed text-slate-300">{s.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. TOOLS GRID — GlowCards */}
-      <section className="border-t border-white/10 bg-transparent py-20">
+      {/* 3. TOOL SUITE — Live tools only */}
+      <section className="bg-transparent py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
                 Tool Suite
               </span>
               <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -612,14 +490,14 @@ export function HomePage() {
             </div>
             <Link
               to="/tools"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#a5b4fc] hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c4b5fd] hover:text-white"
             >
-              View all 10 tools <ArrowRight className="h-4 w-4" />
+              Explore all tools ({LIVE_TOOLS.length}) <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {TOOLS_REGISTRY.map((t, idx) => (
+            {LIVE_TOOLS.map((t, idx) => (
               <GlowCard
                 key={t.slug}
                 to={t.path}
@@ -628,45 +506,23 @@ export function HomePage() {
                 checklist={t.checklist}
                 hue={GLOW_HUES[idx % GLOW_HUES.length]}
                 creditLabel={t.creditLabel}
-                comingSoon={t.status === "coming_soon"}
               />
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. USE CASES — GlowCards */}
-      <section className="border-t border-white/10 bg-transparent py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
-              Use Cases
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Built for creators, studios, and engineering teams
-            </h2>
-          </div>
+      {/* 4. STANDOUT FULL-BLEED "WE SEE WHAT'S HIDDEN" SECTION */}
+      <WeSeeHiddenSection />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {USE_CASES.map((u) => (
-              <GlowCard
-                key={u.title}
-                to={u.to}
-                title={u.title}
-                description={u.description}
-                checklist={u.checklist}
-                hue={u.hue}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 5. PRICING — Unified PricingSection with live NOWPayments checkout */}
+      <PricingSection compact id="pricing" redirectAfterLogin="/" />
 
-      {/* 5. DEVELOPERS — API + MCP Tabbed Snippet */}
-      <section className="border-t border-white/10 bg-transparent py-20">
+      {/* 6. DEVELOPERS — API + MCP Tabbed Snippet (below Pricing) */}
+      <section className="bg-transparent py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
               Developers · API &amp; MCP
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -680,7 +536,7 @@ export function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                to="/dashboard#api-keys"
+                to="/dashboard/api"
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-sm font-semibold text-white hover:bg-[#5a36e6]"
               >
                 <KeyRound className="h-4 w-4" /> Get your API key
@@ -723,99 +579,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. FACTUAL COMPARISON TABLE */}
-      <section className="border-t border-white/10 bg-transparent py-20">
-        <div className="mx-auto max-w-5xl px-5">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#38bdf8]">
-              Factual Comparison
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              How BeverlyFlow compares to common workflows
-            </h2>
-          </div>
-
-          <div className="bf-card overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
-              <thead className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-300">
-                <tr>
-                  <th className="py-3.5 px-5">Capability</th>
-                  <th className="py-3.5 px-4 text-[#c4b5fd]">BeverlyFlow</th>
-                  <th className="py-3.5 px-4">Manual / Screenshot</th>
-                  <th className="py-3.5 px-4">Metadata-only tools</th>
-                  <th className="py-3.5 px-4">Generic web tools</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.08]">
-                {COMPARISON_ROWS.map((r) => (
-                  <tr key={r.capability}>
-                    <td className="py-3.5 px-5 font-medium text-slate-100">{r.capability}</td>
-                    {[r.bf, r.manual, r.metaOnly, r.other].map((val, idx) => (
-                      <td key={idx} className="py-3.5 px-4">
-                        {val ? (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#6c47ff]/30 text-[#e9d5ff]">
-                            <Check className="h-3.5 w-3.5" />
-                          </span>
-                        ) : (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-slate-400">
-                            <X className="h-3.5 w-3.5" />
-                          </span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* 6B. GLASS PIPELINE CTA BANNER (no shader canvas — global purple radial glows behind glass) */}
-      <section className="py-12 bg-transparent">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="bf-card !rounded-[24px] px-7 py-12 sm:px-12 sm:py-16">
-            <div className="relative z-10 max-w-xl space-y-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200">
-                Instant Browser &amp; API Pipeline
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                Strip metadata locally or regenerate via edge diffusion
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-slate-200">
-                Inspect C2PA manifests and scrub EXIF/XMP headers free in your browser—or run
-                full diffusion regeneration and 20-image batch ZIP exports with 3 free starter credits.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/signup"
-                  className="btn-gradient !rounded-full inline-flex min-h-[44px] items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white"
-                >
-                  Start cleaning free <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/developers"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors"
-                >
-                  Explore API &amp; MCP
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6C. STANDOUT FULL-BLEED "WE SEE WHAT'S HIDDEN" SECTION (Statues + Torn-Sky Eye) */}
-      <WeSeeHiddenSection />
-
-      {/* 7. PRICING — Unified PricingSection with live NOWPayments checkout */}
-      <PricingSection compact id="pricing" redirectAfterLogin="/" />
-
-      {/* 8. FAQ ACCORDION */}
-      <section className="border-t border-white/10 bg-transparent py-20">
+      {/* 7. FAQ ACCORDION (8 items, first open) */}
+      <section className="bg-transparent py-14 sm:py-20">
         <div className="mx-auto max-w-3xl px-5">
           <div className="text-center mb-10">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#38bdf8]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
               FAQ
             </span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -824,7 +592,7 @@ export function HomePage() {
           </div>
 
           <div className="bf-card divide-y divide-white/10">
-            {HOME_FAQS.slice(0, 10).map((faq, i) => {
+            {HOME_FAQS.slice(0, 8).map((faq, i) => {
               const open = openFaq === i;
               return (
                 <div key={faq.question}>
@@ -852,29 +620,29 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 9. FINAL CTA — Transparent over Global Purple Radial */}
-      <section className="relative overflow-hidden border-t border-white/10 bg-transparent py-20 sm:py-24">
+      {/* 8. FINAL CTA */}
+      <section className="relative overflow-hidden bg-transparent py-14 sm:py-20">
         <div className="mx-auto max-w-4xl px-5">
-          <div className="bf-card !rounded-[28px] px-6 py-14 sm:px-12 text-center">
+          <div className="bf-card !rounded-[28px] px-6 py-12 sm:px-12 text-center">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
               Ready to clean your next export?
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-200 max-w-xl mx-auto">
-              Inspect C2PA headers free in your browser or create an account for 3 free credits—no
-              credit card required.
+              Inspect C2PA headers free in your browser or start with 3 free credits—no credit card
+              required.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/signup"
+              <a
+                href="#tool"
                 className="btn-gradient !rounded-full inline-flex min-h-[48px] items-center gap-2 px-7 text-sm font-semibold text-white"
               >
-                Get started free <ArrowRight className="h-4 w-4" />
-              </Link>
+                Remove a watermark free <ArrowRight className="h-4 w-4" />
+              </a>
               <Link
-                to="/tools"
+                to="/pricing"
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/15 transition-colors"
               >
-                Browse all tools
+                See pricing
               </Link>
             </div>
           </div>

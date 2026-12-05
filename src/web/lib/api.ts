@@ -224,6 +224,51 @@ export const api = {
     return parseResponse<CheckoutResponse>(res);
   },
 
+  async getBillingOverview(): Promise<import("../../shared/types").BillingOverviewResponse> {
+    const res = await fetch("/api/billing/overview", { credentials: "include" });
+    return parseResponse(res);
+  },
+
+  async cancelBillingPlan(reason?: string): Promise<{
+    ok: boolean;
+    cancelAtPeriodEnd: boolean;
+    currentPeriodEnd: string | null;
+  }> {
+    const res = await fetch("/api/billing/cancel", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
+    });
+    return parseResponse(res);
+  },
+
+  async resumeBillingPlan(): Promise<{ ok: boolean; cancelAtPeriodEnd: boolean }> {
+    const res = await fetch("/api/billing/resume", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    return parseResponse(res);
+  },
+
+  async changeBillingPlan(
+    targetPlanId: PlanId,
+    interval: BillingInterval = "monthly"
+  ): Promise<
+    | { action: "downgrade_scheduled"; scheduledPlanId: PlanId; scheduledInterval: BillingInterval; effectiveAt: string | null }
+    | { action: "checkout"; checkoutUrl: string; chargeUsd: number; creditDelta: number; paymentId: string }
+  > {
+    const res = await fetch("/api/billing/change-plan", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetPlanId, interval }),
+    });
+    return parseResponse(res);
+  },
+
   async getMyReferral(): Promise<{
     code: string;
     shareUrl: string;

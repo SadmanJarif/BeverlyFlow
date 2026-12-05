@@ -69,21 +69,38 @@ authRoutes.get("/me", async (c) => {
   const isAdmin = isAdminPanelRole(user.role);
 
   const planMeta = planRow ? getPlanById(planRow.planId) : undefined;
-  const plan: AuthMeResponse["plan"] = planMeta && planRow
-    ? {
-        id: planMeta.id,
-        name: planMeta.name,
-        billingInterval: planRow.billingInterval === "yearly" ? "yearly" : "monthly",
-        status: planRow.status,
-        trialEndsAt: planRow.trialEndsAt ? planRow.trialEndsAt.toISOString() : null,
-      }
-    : {
-        id: "free",
-        name: "Free",
-        billingInterval: "monthly",
-        status: "active",
-        trialEndsAt: null,
-      };
+  const effectiveEnd = planRow?.currentPeriodEnd ?? planRow?.trialEndsAt ?? null;
+  const isExpired = Boolean(effectiveEnd && effectiveEnd.getTime() < Date.now());
+  const effectiveStatus = !planMeta || !planRow
+    ? "active"
+    : planRow.status === "canceled" || isExpired
+      ? "expired"
+      : planRow.cancelAtPeriodEnd
+        ? "canceled_at_period_end"
+        : planRow.status;
+
+  const plan: AuthMeResponse["plan"] =
+    planMeta && planRow
+      ? {
+          id: planMeta.id,
+          name: planMeta.name,
+          billingInterval: planRow.billingInterval === "yearly" ? "yearly" : "monthly",
+          status: effectiveStatus,
+          trialEndsAt: planRow.trialEndsAt ? planRow.trialEndsAt.toISOString() : null,
+          currentPeriodEnd: effectiveEnd ? effectiveEnd.toISOString() : null,
+          cancelAtPeriodEnd: Boolean(planRow.cancelAtPeriodEnd),
+          scheduledPlanId: (planRow.scheduledPlanId as AuthMeResponse["plan"]["scheduledPlanId"]) ?? null,
+        }
+      : {
+          id: "free",
+          name: "Free",
+          billingInterval: "monthly",
+          status: "active",
+          trialEndsAt: null,
+          currentPeriodEnd: null,
+          cancelAtPeriodEnd: false,
+          scheduledPlanId: null,
+        };
 
   const body: AuthMeResponse = {
     authenticated: true,
