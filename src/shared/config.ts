@@ -27,10 +27,10 @@ export const BRAND = {
  * Swap the model IDs below at any time without changing application code.
  */
 export const AI_MODELS = {
-  /** Image-to-image regeneration pass for Deep Clean */
-  img2img: "@cf/black-forest-labs/flux-2-klein-4b",
-  /** Visible logo removal / masked region reconstruction */
-  inpaint: "@cf/black-forest-labs/flux-2-klein-4b",
+  /** Image-to-image regeneration pass for Deep Clean (swappable, e.g. @cf/black-forest-labs/flux-2-klein-4b) */
+  img2img: "@cf/runwayml/stable-diffusion-v1-5-img2img",
+  /** Visible logo removal / masked region inpainting (swappable, e.g. @cf/black-forest-labs/flux-2-klein-4b) */
+  inpaint: "@cf/runwayml/stable-diffusion-v1-5-inpainting",
   /** Primary OpenRouter free model for AI Text Rewriter (falls back on 429 or missing key) */
   openRouterText: "nvidia/nemotron-3.5-lightning:free",
   /** Fallback Cloudflare Workers AI Llama instruct model (free daily neuron allowance) */
