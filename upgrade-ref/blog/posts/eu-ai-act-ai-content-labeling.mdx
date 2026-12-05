@@ -1,0 +1,166 @@
+---
+title: "The EU AI Act and AI Image Labeling: What Article 50 Requires (Plain-English Guide)"
+seoTitle: "EU AI Act Article 50: AI Image Labeling Explained"
+slug: eu-ai-act-ai-content-labeling
+description: "Plain-English guide to EU AI Act Article 50: marking and labeling duties, deepfake disclosure, 2026 dates and fines. Not legal advice."
+category: Policy
+tags: [EU AI Act, Article 50, labeling, deepfakes, regulation]
+author: BeverlyFlow Team
+date: 2026-11-27
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/eu-ai-act-ai-content-labeling-1600.webp
+coverSmall: /blog/covers/eu-ai-act-ai-content-labeling-800.webp
+coverAlt: "A circle of twelve golden stars above a stack of documents and a labeled photo card beside a classical column"
+ogImage: /blog/covers/eu-ai-act-ai-content-labeling-og.jpg
+tldr: "Article 50 of the EU AI Act has applied since 2 August 2026. Providers of generative AI must mark outputs in a machine-readable, detectable way (systems already on the market had until 2 December 2026). Professional deployers must visibly disclose deepfakes and certain AI-written public-interest text. Personal, non-professional use is outside the Act. Fines can reach €15 million or 3% of worldwide turnover. This article is general information, not legal advice."
+relatedTools: [ai-image-scan, metadata-inspector]
+faq:
+  - q: "What does Article 50 of the EU AI Act require?"
+    a: "It sets transparency duties: providers must tell people when they interact with an AI system and must mark generative AI outputs in a machine-readable, detectable way; deployers must inform people exposed to emotion recognition or biometric categorisation and must disclose deepfakes and certain AI-generated public-interest text."
+  - q: "When did the EU AI Act labeling rules start?"
+    a: "Article 50 has applied since 2 August 2026. Providers of generative systems placed on the market before that date had a grace period for the machine-readable marking duty until 2 December 2026, according to the European Commission."
+  - q: "Do I have to label AI images I post on social media?"
+    a: "If you post in a purely personal, non-professional capacity, the European Commission says that use is outside the AI Act. If you post as part of a business, trade or freelance activity, you are a deployer and must visibly disclose deepfakes. Platform rules may require labels either way."
+  - q: "Can a deployer rely on the provider's watermark instead of a visible label?"
+    a: "No. The Commission's guidance says deepfake disclosure must be perceivable by people without special tools, so deployers cannot simply rely on the machine-readable marking embedded by the provider."
+  - q: "What are the fines for breaking Article 50?"
+    a: "Up to €15 million or 3% of total worldwide annual turnover for the preceding financial year, whichever is higher, with proportionality for SMEs and small mid-caps."
+  - q: "Is this legal advice?"
+    a: "No. This is a general, plain-language summary of public sources. For decisions about your own situation, consult a qualified lawyer in the relevant jurisdiction."
+---
+
+**Article 50 of the EU AI Act is the EU's AI transparency rule, and it has applied since 2 August 2026.** In short: companies that *provide* generative AI systems must mark their outputs in a machine-readable, detectable way, and businesses that *use* AI to publish deepfakes or certain public-interest text must disclose it to people visibly. Personal, non-professional use falls outside the Act.
+
+This guide explains who is a "provider" or "deployer," what each must do, which exceptions exist, the key dates and fines, and how other regions compare. It's written for creators, agencies and product teams, using the European Commission's own explanations wherever possible.
+
+<Callout type="warning" title="Not legal advice">
+This is a general summary of public sources as of December 2026. Laws, guidelines and codes change. For decisions about your own situation, consult a qualified lawyer.
+</Callout>
+
+At a glance:
+
+- **Providers (AI companies):** mark generative outputs in a machine-readable, detectable format.
+- **Deployers (professional users):** visibly disclose deepfakes; label AI-written public-interest text unless there's human editorial control.
+- **Personal use:** outside the Act, per the Commission.
+- **Dates:** applies from 2 Aug 2026; marking grace for existing systems until 2 Dec 2026.
+- **Fines:** up to €15M or 3% of worldwide turnover.
+
+<StatGrid>
+  <Stat value="2 Aug 2026" label="Article 50 transparency rules apply" source="European Commission" href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" />
+  <Stat value="2 Dec 2026" label="End of marking grace period for systems already on the market" source="European Commission" href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" />
+  <Stat value="€15M / 3%" label="Maximum fine for Article 50 breaches" source="European Commission; AI Act Art. 99" href="https://artificialintelligenceact.eu/article/99/" />
+  <Stat value="2024/1689" label="Regulation number of the EU AI Act" source="EUR-Lex" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" />
+  <Stat value="3 criteria" label="Resemblance, existing subject, false appearance: what makes a deepfake" source="European Commission" href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" />
+  <Stat value="1 Sept 2025" label="China's AI content labeling measures take effect" source="CAC" href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm" />
+</StatGrid>
+
+## What is Article 50?
+
+<Definition term="Article 50 (EU AI Act)">
+The provision of Regulation (EU) 2024/1689 that sets transparency obligations for providers and deployers of certain AI systems: disclosure of AI interaction, machine-readable marking of synthetic content, notice of emotion recognition and biometric categorisation, and disclosure of deepfakes and some AI-generated text.
+</Definition>
+
+The AI Act is a regulation, so it applies directly across EU member states ([EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)). Most of its best-known rules concern "high-risk" systems, but Article 50 applies to a much wider range of everyday AI, including image generators. It also reaches providers outside the EU: the Commission notes that non-EU providers "are also subject to the provisions of the AI Act if the output of their AI system is used in the EU" ([European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)).
+
+## Providers vs deployers: who are you?
+
+| Role | Definition (Commission summary) | Examples | Main Article 50 duties |
+|---|---|---|---|
+| Provider | Develops an AI system (or has it developed) and places it on the EU market or puts it into service under its own name | Google (Gemini), OpenAI (ChatGPT), any company shipping its own generator | Tell users they're talking to AI; mark generated outputs in a machine-readable, detectable way |
+| Deployer | Uses an AI system under its authority, **excluding personal, non-professional activity** | An ad agency, a publisher, a freelancer using AI for paid work | Disclose deepfakes; label AI-generated public-interest text without editorial control; notify about emotion recognition / biometric categorisation |
+| Personal user | Uses AI in a purely personal capacity | Someone making images for fun | Outside the AI Act (platform rules still apply) |
+
+The Commission is specific about individuals: using AI "in their personal capacity... to generate deepfakes and disseminate them on social media" is a personal activity outside the Act. But if it's an activity "through which they gain an economic benefit on a regular basis (or are otherwise involved in a business, trade, occupational or freelance activity)," the person is a deployer. Employees of a company aren't separate deployers; the company is ([European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)).
+
+## What providers must do: machine-readable marking
+
+Under Article 50(2), providers of systems generating synthetic audio, image, video or text "must ensure that AI-generated or manipulated content are marked in a machine-readable format and detectable as artificially generated or manipulated." The Commission adds that the marks should be "effective, reliable, robust and interoperable."
+
+In practice, that's what [SynthID](/blog/what-is-synthid) and [C2PA Content Credentials](/blog/c2pa-content-credentials-explained) are for, and it's why OpenAI cited the AI Act when it expanded watermarking to text in the EU ([OpenAI](https://openai.com/index/advancing-content-provenance/)).
+
+**Exceptions noted by the Commission** include: outputs where the AI performs "an assistive function for standard editing"; short strings of numbers or letters; source code; purely machine-to-machine outputs; closed-loop industrial or production uses (unless final output); and a narrow business-to-business/industrial exemption under conditions set out in the guidelines.
+
+The Commission also published a **Code of Practice on Transparency of AI-generated content**, which it and the AI Board assessed as adequate. Signing it is voluntary, but it gives signatories a recognised way to demonstrate compliance with Article 50(2), (4) and (5).
+
+## What deployers must do: visible disclosure
+
+### Deepfakes
+
+The AI Act defines a deepfake (Article 3(60)) as AI-generated or manipulated image, audio or video content that "resembles existing persons, objects, places, entities or events and would falsely appear to a person to be authentic or truthful." The Commission's guidance breaks this into **three cumulative criteria**: resemblance, an existing (or plausible) subject, and a false appearance of authenticity, judged in context, including the audience's expectations.
+
+Disclosure must happen "upon first exposure at the latest," in "a clear and distinguishable manner," and be "perceivable by natural persons (e.g. with visible or audible labels), without need for any specific technical tools."
+
+<Callout type="note" title="Watermarks don't replace a visible label">
+The Commission states that deployers "cannot simply rely on the machine-readable marking embedded in the content by the provider under Article 50(2) of the AI Act to fulfil their disclosure obligation." In other words, a hidden watermark is the provider's job; a visible label is the deployer's.
+</Callout>
+
+For **evidently artistic, creative, satirical or fictional** works, the duty is lighter: disclose "in an appropriate manner that does not hamper the display or enjoyment of the work."
+
+### AI-generated text on matters of public interest
+
+Deployers must label AI-generated or manipulated text "published with the purpose of informing the public on matters of public interest" (politics, public health, security, the economy and similar). **Text that has undergone genuine human review or editorial control is exempt**; spell-checks and purely formal checks don't count.
+
+## Key dates
+
+| Date | What happens |
+|---|---|
+| 1 Aug 2024 | AI Act enters into force |
+| 2 Aug 2026 | Article 50 transparency obligations apply |
+| 2 Dec 2026 | Marking grace period ends for generative systems placed on the market before 2 Aug 2026 |
+| Content made before 2 Aug 2026 | No retroactive labeling required (Commission encourages it where possible) |
+
+Sources: [European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act); [AI Act Article 50](https://artificialintelligenceact.eu/article/50/). Legal commentators note that the 2026 "Digital Omnibus" amendments postponed several high-risk deadlines but left Article 50's 2 August 2026 date in place ([NYU Compliance & Enforcement](https://wp.nyu.edu/compliance_enforcement/2026/08/28/the-third-wave-of-eu-ai-act-requirements-are-in-force-transparency-requirements-supervisory-powers/)).
+
+## Enforcement and fines
+
+Enforcement is mainly by **national market surveillance authorities**, with the EU AI Office competent in specific cases (for example, systems built on a general-purpose model by the same provider, or integrated into very large online platforms). Fines for Article 50 breaches "can reach up to 15 million euros or 3% of total worldwide turnover for the preceding financial year," with proportionality for SMEs and small mid-caps ([European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act); [Article 99](https://artificialintelligenceact.eu/article/99/)).
+
+## How other regions compare
+
+| Region | Rule | Highlights |
+|---|---|---|
+| EU | AI Act Article 50 (from 2 Aug 2026) | Provider marking; deployer disclosure of deepfakes |
+| China | Measures for Labeling AI-Generated Synthetic Content (from 1 Sept 2025) | Explicit (visible) and implicit (metadata/watermark) labels; platforms must check metadata; prohibits malicious deletion, tampering, forging or concealment of labels, and providing tools or services for others to do so |
+| Platforms (global) | Meta, YouTube and others | Self-disclosure requirements plus automatic labels from C2PA/IPTC signals |
+
+China's measures were issued by the Cyberspace Administration of China and three other agencies ([CAC, in Chinese](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)). YouTube requires creators to disclose realistic altered or synthetic content ([YouTube Help](https://support.google.com/youtube/answer/14328491)); Meta describes its labeling approach in its [newsroom](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/).
+
+## What this means if you edit or clean AI images
+
+BeverlyFlow builds tools that inspect and remove watermarks and metadata, so we want to be direct about how they relate to these rules:
+
+- **Your disclosure duty doesn't depend on the file.** If you're a deployer publishing a deepfake, you must label it visibly whether or not the file still carries SynthID or C2PA. Cleaning a file doesn't change that duty.
+- **Some jurisdictions restrict removal itself.** China's measures prohibit malicious removal of AI labels and providing tools for it. Check the rules where you operate and publish.
+- **Legitimate uses remain common:** privacy (removing workflow data from your own files), client delivery with disclosure in the contract or caption, creative work presented as fiction, internal testing and research.
+- **When in doubt, disclose.** A clear caption ("Image created with AI") satisfies most platform rules and builds trust.
+
+## A practical checklist for businesses
+
+If you use AI images professionally in or for the EU, a few steps cover most situations. This is general guidance, not legal advice:
+
+1. **Map your role.** For each AI tool, note whether you're the provider (you ship it under your name) or a deployer (you use it professionally).
+2. **Identify deepfake risk.** Flag content that resembles real people, places or events and could appear authentic to your audience.
+3. **Choose label wording and placement** that's visible on first exposure, for example a caption, overlay or audio note.
+4. **Keep provenance where you can.** Preserving C2PA and IPTC data helps platforms apply labels and supports your own records.
+5. **Document editorial review** for AI-assisted public-interest text if you rely on the human-review exemption.
+6. **Check platform rules** for each channel; they can be stricter than the law.
+7. **Review periodically.** Guidelines and codes evolve; schedule a check when the Commission publishes updates.
+
+<InlineCTA title="Know what's in your file before you publish" body="BeverlyFlow's free AI Image Scan lists the C2PA, IPTC and XMP AI markers a file carries, so you can decide how to label it." href="/tools/ai-image-scan" button="Scan an image" />
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- European Commission, "Transparency obligations under Article 50 of the AI Act" (FAQ): https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+- Regulation (EU) 2024/1689 (AI Act), EUR-Lex: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+- AI Act Article 50 (unofficial explorer): https://artificialintelligenceact.eu/article/50/
+- AI Act Article 99 (penalties): https://artificialintelligenceact.eu/article/99/
+- NYU Compliance & Enforcement, "The Third Wave of EU AI Act Requirements Are in Force" (Aug 28, 2026): https://wp.nyu.edu/compliance_enforcement/2026/08/28/the-third-wave-of-eu-ai-act-requirements-are-in-force-transparency-requirements-supervisory-powers/
+- Cyberspace Administration of China, Measures for Labeling AI-Generated Synthetic Content (in Chinese): https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm
+- OpenAI, "Advancing content provenance": https://openai.com/index/advancing-content-provenance/
+- YouTube Help, disclosing altered or synthetic content: https://support.google.com/youtube/answer/14328491
+- Meta, AI labeling approach: https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/

@@ -1,0 +1,337 @@
+---
+title: "BeverlyFlow API Developer Guide: Clean AI Image Watermarks and Metadata from Your Code"
+seoTitle: "BeverlyFlow API Guide for Developers"
+slug: beverlyflow-api-developer-guide
+description: "Use the BeverlyFlow REST API: create a key, upload, start a removal, poll, download, and handle errors, idempotency and rate limits."
+category: Developers
+tags: [API, REST, developers, automation, OpenAPI]
+author: BeverlyFlow Team
+date: 2026-12-01
+updated: 2026-12-05
+readTime: 10
+cover: /blog/covers/beverlyflow-api-developer-guide-1600.webp
+coverSmall: /blog/covers/beverlyflow-api-developer-guide-800.webp
+coverAlt: "A dark code editor window of colored bars connected by glowing lines to a stack of image cards and a server cube, with a glass key"
+ogImage: /blog/covers/beverlyflow-api-developer-guide-og.jpg
+tldr: "Create a bf_ API key in your dashboard, then: POST /api/v1/uploads to reserve a slot, PUT the file to the returned uploadUrl, POST /api/v1/removals with the receipt and an Idempotency-Key, poll GET /api/v1/removals/{id}, and download from /result. Credits are shown before you run, failed jobs are refunded automatically, and the full OpenAPI 3.1 spec lives at /api/v1/openapi.json."
+relatedTools: [synthid-remover, metadata-remover, batch]
+faq:
+  - q: "How do I get a BeverlyFlow API key?"
+    a: "Sign in, open Dashboard > API keys and click Create API key. The key starts with bf_ and is shown in full only once, so copy it into a secret manager straight away. You can revoke keys from the same page."
+  - q: "How do I authenticate API requests?"
+    a: "Send the key in the Authorization header as a Bearer token: Authorization: Bearer bf_your_key. The same key works for the REST API and the MCP server."
+  - q: "Is the BeverlyFlow API synchronous?"
+    a: "No. Starting a removal returns quickly with a job id. Poll GET /api/v1/removals/{id} until the status is succeeded or failed, then download the result from the resultUrl."
+  - q: "What happens if a job fails?"
+    a: "Credits are reserved when a job starts and refunded automatically if processing fails. The removal's fundingState changes to refunded and the error object explains what went wrong."
+  - q: "Is there an OpenAPI spec?"
+    a: "Yes. The OpenAPI 3.1 document is served at https://beverlyflow.xyz/api/v1/openapi.json and rendered as interactive docs at https://beverlyflow.xyz/docs."
+  - q: "How long are results stored?"
+    a: "Processed results are available for download for 7 days, after which the removal shows as expired. Download and store anything you need to keep."
+---
+
+**The BeverlyFlow API lets you run the same image cleaning tools as the website from your own code.** The flow is five calls: reserve an upload, PUT the file, start a removal, poll its status, and download the result. Authentication is a single `bf_` API key sent as a Bearer token, and the full OpenAPI 3.1 spec is published so you can generate a client in any language.
+
+This guide walks through each step with copy-paste examples in cURL, JavaScript and Python, then covers errors, idempotency, rate limits and production tips.
+
+The flow in one list:
+
+1. **Create an API key** in Dashboard > API keys.
+2. **`POST /api/v1/uploads`** with the file's content type and size.
+3. **`PUT`** the file bytes to the returned `uploadUrl`.
+4. **`POST /api/v1/removals`** with the upload receipt and an `Idempotency-Key`.
+5. **`GET /api/v1/removals/{id}`** until it succeeds, then download from `resultUrl`.
+
+<Callout type="note" title="Check the live reference">
+Endpoints, limits and credit costs in this guide reflect the API at the time of writing. The live, authoritative reference is always [beverlyflow.xyz/docs](/docs) and the OpenAPI file at `/api/v1/openapi.json`. New tool endpoints are added there first.
+</Callout>
+
+<StatGrid>
+  <Stat value="5 calls" label="Upload, PUT, start, poll, download" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="OpenAPI 3.1" label="Machine-readable spec for client generation" source="BeverlyFlow" href="/api/v1/openapi.json" />
+  <Stat value="15 min" label="Validity of a reserved upload slot" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="7 days" label="How long processed results stay downloadable" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="60 / 10 min" label="Upload reservations per account (rate limit)" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="Auto-refund" label="Credits returned automatically when a job fails" source="BeverlyFlow API docs" href="/docs" />
+</StatGrid>
+
+## Step 1: Create an API key
+
+1. Sign in at [beverlyflow.xyz](/) and open **Dashboard > API keys**.
+2. Click **Create API key** and give it a name (for example, "production-worker").
+3. Copy the key. It starts with `bf_` and is **shown in full only once**.
+4. Store it in a secret manager or environment variable, such as `BEVERLYFLOW_API_KEY`. Never commit it to a repository or ship it in front-end code.
+
+Test it:
+
+```bash
+curl -s https://beverlyflow.xyz/api/v1/account \
+  -H "Authorization: Bearer $BEVERLYFLOW_API_KEY"
+```
+
+A successful response returns your account email, plan and remaining credits inside the standard envelope:
+
+```json
+{ "success": true, "data": { "email": "you@example.com", "plan": "Pro", "credits": { "remaining": 120, "isUnlimited": false } } }
+```
+
+Errors use the same envelope with `success: false`, a human-readable `message` and a stable `code`.
+
+## Step 2: Reserve an upload
+
+Tell the API what you're about to upload. It checks the format and size, confirms you have enough credits, and returns a one-time upload URL.
+
+```bash
+curl -s https://beverlyflow.xyz/api/v1/uploads \
+  -H "Authorization: Bearer $BEVERLYFLOW_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contentType":"image/png","size":1843221,"name":"hero.png"}'
+```
+
+The response includes:
+
+| Field | Meaning |
+|---|---|
+| `id` | Upload UUID. You'll reuse it as the `Idempotency-Key` |
+| `uploadUrl` | One-time URL to PUT the file to |
+| `method` | Always `PUT` |
+| `headers` | Headers to send with the PUT (the `Content-Type`) |
+| `receipt` | Signed receipt you pass when starting the removal |
+| `expiresAt` | When the slot expires (15 minutes) |
+
+Supported image types are PNG, JPEG and WebP. `size` must be the exact byte size of the file.
+
+## Step 3: Upload the file
+
+```bash
+curl -sf -X PUT -H "Content-Type: image/png" \
+  --data-binary @hero.png "$UPLOAD_URL"
+```
+
+## Step 4: Start the removal
+
+```bash
+curl -s https://beverlyflow.xyz/api/v1/removals \
+  -H "Authorization: Bearer $BEVERLYFLOW_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $UPLOAD_ID" \
+  -d "{\"upload\":\"$RECEIPT\"}"
+```
+
+- **`202 Accepted`**: the removal started. Credits are reserved.
+- **`200 OK`**: you retried with the same `Idempotency-Key`, and the existing removal is returned instead of charging twice.
+
+The response is a **Removal** object:
+
+| Field | Values |
+|---|---|
+| `status` | `queued`, `running`, `succeeded`, `failed`, `expired` |
+| `fundingState` | `reserved`, `charged`, `refunded` |
+| `credits` | Credits for this job |
+| `resultUrl` | Download URL once `succeeded` |
+| `resultExpiresAt` | When the result stops being downloadable |
+| `error` | `{ code, message }` if it failed |
+
+## Step 5: Poll and download
+
+```bash
+curl -s https://beverlyflow.xyz/api/v1/removals/$UPLOAD_ID \
+  -H "Authorization: Bearer $BEVERLYFLOW_API_KEY"
+```
+
+Poll every 2–3 seconds with a sensible timeout. When `status` is `succeeded`, download:
+
+```bash
+curl -s -o hero.clean.png \
+  https://beverlyflow.xyz/api/v1/removals/$UPLOAD_ID/result \
+  -H "Authorization: Bearer $BEVERLYFLOW_API_KEY"
+```
+
+PNG inputs come back as PNG. A `409` means the result isn't ready yet; a `410` means it expired (older than 7 days).
+
+## Full example in JavaScript (Node 18+)
+
+```js
+import { readFile, writeFile } from "node:fs/promises";
+
+const API = "https://beverlyflow.xyz/api/v1";
+const KEY = process.env.BEVERLYFLOW_API_KEY;
+const auth = { Authorization: `Bearer ${KEY}` };
+
+async function clean(path, contentType = "image/png") {
+  const bytes = await readFile(path);
+  const up = await fetch(`${API}/uploads`, {
+    method: "POST",
+    headers: { ...auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ contentType, size: bytes.length, name: path }),
+  }).then((r) => r.json());
+  if (!up.success) throw new Error(`${up.code}: ${up.message}`);
+  const { id, uploadUrl, headers, receipt } = up.data;
+
+  await fetch(uploadUrl, { method: "PUT", headers, body: bytes });
+
+  await fetch(`${API}/removals`, {
+    method: "POST",
+    headers: { ...auth, "Content-Type": "application/json", "Idempotency-Key": id },
+    body: JSON.stringify({ upload: receipt }),
+  });
+
+  for (let i = 0; i < 100; i++) {
+    const job = await fetch(`${API}/removals/${id}`, { headers: auth }).then((r) => r.json());
+    if (job.data.status === "succeeded") {
+      const out = await fetch(`${API}/removals/${id}/result`, { headers: auth });
+      await writeFile(path.replace(/(\.\w+)$/, ".clean$1"), Buffer.from(await out.arrayBuffer()));
+      return job.data;
+    }
+    if (job.data.status === "failed") throw new Error(job.data.error?.message);
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  throw new Error("Timed out");
+}
+```
+
+## Full example in Python
+
+```python
+import os, time, requests
+
+API = "https://beverlyflow.xyz/api/v1"
+AUTH = {"Authorization": f"Bearer {os.environ['BEVERLYFLOW_API_KEY']}"}
+
+def clean(path, content_type="image/png"):
+    data = open(path, "rb").read()
+    up = requests.post(f"{API}/uploads", headers=AUTH,
+                       json={"contentType": content_type, "size": len(data), "name": path}).json()
+    if not up["success"]:
+        raise RuntimeError(f"{up['code']}: {up['message']}")
+    d = up["data"]
+    requests.put(d["uploadUrl"], headers=d["headers"], data=data).raise_for_status()
+    requests.post(f"{API}/removals", headers={**AUTH, "Idempotency-Key": d["id"]},
+                  json={"upload": d["receipt"]})
+    for _ in range(100):
+        job = requests.get(f"{API}/removals/{d['id']}", headers=AUTH).json()["data"]
+        if job["status"] == "succeeded":
+            out = requests.get(f"{API}/removals/{d['id']}/result", headers=AUTH)
+            root, ext = os.path.splitext(path)
+            open(f"{root}.clean{ext}", "wb").write(out.content)
+            return job
+        if job["status"] == "failed":
+            raise RuntimeError(job["error"]["message"])
+        time.sleep(2.5)
+    raise TimeoutError()
+```
+
+## Errors and how to handle them
+
+| HTTP | Code (examples) | What to do |
+|---|---|---|
+| 400 | `INVALID_REQUEST`, `UPLOAD_INVALID` | Fix the request body or receipt. Don't retry unchanged |
+| 401 | Unauthorized | Check the `Authorization: Bearer bf_...` header and that the key isn't revoked |
+| 402 | `INSUFFICIENT_CREDITS` | Top up credits; the message states what's needed |
+| 403 | `UPLOAD_FORBIDDEN` | Receipt and `Idempotency-Key` don't match. Use the upload's own `id` |
+| 409 | `UPLOAD_MISSING` / result not ready | PUT the file first, or keep polling |
+| 410 | Upload or result expired | Reserve a new upload / re-run |
+| 413 | File too large | Resize or compress first (see our [resizer](/tools/image-resizer-converter)) |
+| 429 | Rate limited | Respect the `Retry-After` header, then retry |
+
+## Idempotency: retry safely
+
+Network calls fail. The `Idempotency-Key` header, set to the upload `id`, makes `POST /removals` safe to retry: if a removal with that key already exists for your account, you get it back with `200` instead of a second charge. **Always retry with the same key** after timeouts or 5xx errors.
+
+## Production tips
+
+- **Keep keys server-side.** Use one key per environment and rotate if one leaks.
+- **Use exponential backoff** for 429 and 5xx responses; honor `Retry-After`.
+- **Store results promptly.** They expire after 7 days.
+- **Check the credit cost first.** `GET /account` shows your balance; the docs list per-operation costs.
+- **Log the removal `id`** with your own asset ID so you can trace any file.
+- **Measure quality** on a sample with our [Quality Report](/tools/quality-report) before running a large batch.
+- **Prefer MCP for agents.** If you work inside Claude, Cursor or Codex, our [MCP guide](/blog/beverlyflow-mcp-claude-cursor) wraps these same calls as tools.
+
+## Processing many files
+
+For more than a handful of images, wrap the single-file flow in a small worker pool:
+
+1. **List your inputs** and skip files you've already processed (keep a local record of `asset_id → removal id`).
+2. **Run 3–5 jobs concurrently.** More concurrency rarely helps and makes rate limits more likely.
+3. **Retry safely.** On timeouts or 5xx errors, retry `POST /removals` with the *same* `Idempotency-Key`. On 429, wait for `Retry-After`.
+4. **Re-reserve expired uploads.** If more than 15 minutes pass between reserving and starting, reserve a new upload.
+5. **Download as soon as each job succeeds**, rather than at the end, so a crash doesn't lose finished work.
+6. **Write a manifest** with input file, output file, removal id, credits and status, which is useful for audits and support requests.
+
+`GET /api/v1/removals` lists your recent removals newest first, 30 per page, with a `cursor` query parameter for the next page. It's handy for reconciling a batch after the fact.
+
+## Security checklist
+
+- **Server-side only.** Never put a `bf_` key in browser JavaScript, a mobile app bundle, or a public repository.
+- **One key per environment or service**, named clearly, so you can revoke one without downtime elsewhere.
+- **Rotate** keys periodically and immediately if one appears in logs or a commit.
+- **Validate inputs** before uploading: check the MIME type and size locally to avoid wasted reservations.
+- **Don't log full keys.** Log the key's prefix only, the way the dashboard displays it.
+- **Treat result URLs as private.** Download them with your key and store results in your own storage.
+
+## Testing your integration
+
+1. **Start with `GET /account`.** It costs nothing and confirms authentication.
+2. **Reserve and upload a small test image**, then intentionally start the removal twice with the same `Idempotency-Key` to confirm you get the same removal back.
+3. **Force an error path:** send a wrong `Content-Type` or a mismatched size and make sure your code surfaces the `code` and `message` clearly.
+4. **Check the output:** open the result, confirm dimensions and format, and compare it with the original in the [Quality Report](/tools/quality-report).
+5. **Generate a typed client** from `/api/v1/openapi.json` with your preferred OpenAPI generator if you'd rather not hand-write requests.
+
+## Frequently used patterns
+
+| Goal | Pattern |
+|---|---|
+| CMS upload hook | On image upload, call the API in a background job; swap in the cleaned file when it succeeds |
+| Nightly batch | Cron job processes a folder, writes a manifest, posts a summary |
+| Agent workflow | Use the [MCP server](/blog/beverlyflow-mcp-claude-cursor) so an AI coding agent runs the same calls |
+| Audit trail | Store the removal `id`, credits and timestamps with each asset record |
+
+## How credits work with the API
+
+The API uses the same credit balance as the website, and the accounting is designed to be predictable:
+
+- **Before you upload**, `POST /uploads` checks that your balance covers the estimated cost, and returns `402 INSUFFICIENT_CREDITS` with the required amount if it doesn't. Nothing is charged at this stage.
+- **When you start a removal**, credits are *reserved* (`fundingState: "reserved"`).
+- **When it succeeds**, the reservation becomes a charge (`"charged"`).
+- **If it fails**, the credits are returned automatically (`"refunded"`) and the `error` object explains why.
+- **Idempotent retries** never charge twice.
+
+Per-operation costs are listed in the live docs and shown on each tool page before you run anything. If you're estimating a large job, multiply the per-image cost by your file count and add a small buffer for re-runs.
+
+## Glossary
+
+- **Upload slot:** a short-lived reservation (15 minutes) that gives you a one-time URL to PUT a file to.
+- **Receipt:** a signed string proving the upload belongs to your account; you pass it to start the removal.
+- **Idempotency-Key:** a header that makes a request safe to retry; for removals, use the upload's `id`.
+- **Removal:** one processing job on one uploaded file, with a status and funding state.
+- **Envelope:** every JSON response has `success` plus either `data` or `message` and `code`.
+
+## Limits worth knowing
+
+| Limit | Value at time of writing |
+|---|---|
+| Upload slot validity | 15 minutes |
+| Upload reservations | 60 per 10 minutes per account |
+| Result availability | 7 days |
+| Image formats | PNG, JPEG, WebP |
+
+Limits can change as we add capacity; the docs are authoritative. If you need higher limits for a production integration, contact us at sadmanmubassir@gmail.com with your expected volume.
+
+## Next steps
+
+Once your first file round-trips successfully, read the [batch workflow for agencies](/blog/batch-image-processing-for-agencies) for a production-ready pipeline, and the [PSNR and SSIM guide](/blog/image-quality-psnr-ssim-guide) to add automatic quality checks. If you'd rather let an AI coding agent drive the calls while you prototype, set up the [MCP server](/blog/beverlyflow-mcp-claude-cursor) with the same key. And if anything in this guide disagrees with the live reference at /docs, trust the docs and tell us so we can fix the article.
+
+<InlineCTA title="Get your API key" body="Create a bf_ key in Dashboard > API keys, then open the interactive docs to try every endpoint from your browser." href="/dashboard#api-keys" button="Create an API key" />
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- BeverlyFlow API reference (interactive): https://beverlyflow.xyz/docs
+- BeverlyFlow OpenAPI 3.1 spec: https://beverlyflow.xyz/api/v1/openapi.json
+- OpenAPI Specification: https://spec.openapis.org/oas/v3.1.0
+- MDN, "Authorization" header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Authorization
+- IETF draft, "The Idempotency-Key HTTP Header Field": https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/

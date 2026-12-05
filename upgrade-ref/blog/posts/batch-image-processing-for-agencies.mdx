@@ -1,0 +1,210 @@
+---
+title: "Batch Image Processing for Agencies: A Repeatable Workflow for Cleaning, Checking and Delivering AI Assets"
+seoTitle: "Batch Image Processing Workflow for Agencies"
+slug: batch-image-processing-for-agencies
+description: "A 6-stage batch workflow for agencies handling AI images: intake, inspect, process, QA with PSNR/SSIM, ZIP delivery and audit logs."
+category: Workflows
+tags: [batch processing, agencies, workflow, ZIP, automation, QA]
+author: BeverlyFlow Team
+date: 2026-12-05
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/batch-image-processing-for-agencies-1600.webp
+coverSmall: /blog/covers/batch-image-processing-for-agencies-800.webp
+coverAlt: "Rows of small photo cards on a conveyor belt passing through a glowing glass arch into a zipped case with neat compartments"
+ogImage: /blog/covers/batch-image-processing-for-agencies-og.jpg
+tldr: "Treat AI image clean-up like any production pipeline: 1) intake with rights confirmed, 2) inspect provenance and metadata, 3) process with consistent settings, 4) QA a sample with PSNR/SSIM and eyes, 5) deliver as a named ZIP with a manifest, 6) log everything. Use BeverlyFlow's batch upload for small jobs and the API or MCP for large or recurring ones."
+relatedTools: [batch, metadata-remover, quality-report, image-resizer-converter]
+faq:
+  - q: "How do I process many images at once with BeverlyFlow?"
+    a: "Use the Batch tool in the web app to upload several images (or a ZIP) and download all results as one ZIP, or automate larger and recurring jobs with the REST API or the MCP server from your AI coding agent."
+  - q: "What should an agency check before cleaning client images?"
+    a: "Confirm you or the client own the rights, whether AI use must be disclosed in the deliverable or contract, the target platforms and their labeling rules, required formats and sizes, and whether original files must be archived."
+  - q: "How do I quality-check a batch without opening every image?"
+    a: "Compute PSNR and SSIM for every file, flag outliers below your agreed thresholds, and visually review those plus a random sample at 100% zoom. BeverlyFlow's Quality Report does this per image; the API makes it scriptable."
+  - q: "Should we keep the original files?"
+    a: "Yes. Archive the originals with their metadata intact. They're your evidence of provenance and rights, and you may need to re-process with different settings later."
+  - q: "Do cleaned images still need an AI disclosure?"
+    a: "Often yes. Cleaning files doesn't change how an image was made. Platform rules, client contracts and laws such as the EU AI Act's deepfake disclosure duty can still require a visible label."
+---
+
+**Agencies that handle AI-generated or AI-edited images need a pipeline, not a pile of one-off uploads.** The reliable pattern has six stages: intake (with rights confirmed), inspect, process, quality-check, deliver, and log. Run it the same way every time and you get consistent output, fewer client surprises, and a paper trail if anyone asks how an asset was made.
+
+This guide lays out that workflow, shows how to run it with BeverlyFlow's web batch tool, API or MCP server, and includes templates for file naming, a delivery manifest and an audit log.
+
+The six stages:
+
+1. **Intake:** collect files, confirm rights and disclosure requirements.
+2. **Inspect:** read metadata and provenance before changing anything.
+3. **Process:** apply the same settings to the whole batch.
+4. **QA:** measure PSNR/SSIM on every file, eyeball outliers and a sample.
+5. **Deliver:** a named ZIP with a manifest.
+6. **Log:** record what was done, when, by whom, with which settings.
+
+<StatGrid>
+  <Stat value="6 stages" label="Intake, inspect, process, QA, deliver, log" source="BeverlyFlow workflow" href="/tools/batch" />
+  <Stat value="2 metrics" label="PSNR and SSIM computed per file for QA" source="Wang et al.; PSNR definition" href="https://www.cns.nyu.edu/pub/eero/wang03-reprint.pdf" />
+  <Stat value="3 routes" label="Web batch, REST API, MCP agent" source="BeverlyFlow" href="/docs" />
+  <Stat value="7 days" label="How long API results stay downloadable" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="60 / 10 min" label="API upload reservations per account" source="BeverlyFlow API docs" href="/docs" />
+  <Stat value="2 Aug 2026" label="EU deepfake disclosure duty applies to professional deployers" source="European Commission" href="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act" />
+</StatGrid>
+
+## Stage 1: Intake
+
+Before a single file is processed, answer five questions and write the answers into the job ticket:
+
+| Question | Why it matters |
+|---|---|
+| Who owns the rights to these images? | You should only process images you or your client own or are licensed to modify |
+| Must AI use be disclosed in the deliverable? | Contracts, platforms and laws may require visible labels regardless of file contents |
+| Where will the images be published? | Platform rules differ; some read C2PA/IPTC to apply labels |
+| What formats and sizes are required? | Decide once (for example, 2048px WebP plus 1080px JPEG) instead of per file |
+| Do originals need to be archived? | Usually yes, for provenance and re-processing |
+
+Collect files into a single folder per job with a clear ID, for example `ACME-2026-12-spring-campaign/originals/`.
+
+## Stage 2: Inspect
+
+Always look before you change. Run every file through BeverlyFlow's free [Metadata Inspector](/tools/metadata-inspector) or [AI Image Scan](/tools/ai-image-scan) (or ExifTool for local scripting) and record:
+
+- Whether a **C2PA manifest** is present and who signed it.
+- **IPTC Digital Source Type** values such as `trainedAlgorithmicMedia`.
+- **XMP tool names and history**, and any **prompts** in PNG text chunks.
+- **Color profile** (sRGB vs Display P3) so you don't shift colors later.
+- **Visible marks** such as the [Gemini sparkle](/blog/gemini-sparkle-watermark-explained).
+
+Inspection often changes the plan. A file with a camera-signed manifest might be a real photo that only needs resizing; a file with prompts in its metadata needs stripping before it goes anywhere.
+
+## Stage 3: Process
+
+Choose settings once for the whole batch and write them down. Typical operations, in order:
+
+1. **Visible mark removal** (if needed): [Gemini Sparkle Remover](/tools/gemini-logo-remover).
+2. **Pixel processing** (if agreed with the client): [SynthID remover](/tools/synthid-remover) or [AI-detection cleaner](/tools/ai-detection-cleaner), at a fixed strength.
+3. **Metadata removal:** [Metadata Remover](/tools/metadata-remover), keeping the color profile.
+4. **Resize and convert:** [Resizer & Converter](/tools/image-resizer-converter) to the delivery formats.
+
+Doing metadata removal *after* pixel processing and *before* final export keeps the output clean even if an earlier step wrote new metadata.
+
+### Choosing a route
+
+| | Web batch | REST API | MCP agent |
+|---|---|---|---|
+| Best for | Ad-hoc jobs of a handful of images | Large or recurring jobs, integrations | Developers working in Claude Code, Cursor or Codex |
+| Setup | None | Script + API key | Client config + API key |
+| Input | Multiple files or a ZIP | Any file your code can read | Local files the agent can access |
+| Output | One ZIP download | Files written by your script | Files saved by the agent |
+| Repeatability | Manual | Fully scripted | Prompt-driven |
+| Guide | [Batch tool](/tools/batch) | [API guide](/blog/beverlyflow-api-developer-guide) | [MCP guide](/blog/beverlyflow-mcp-claude-cursor) |
+
+For API jobs, process files with a small concurrency limit (for example, 3–5 at a time), use each upload's `id` as the `Idempotency-Key` so retries never double-charge, and honor `Retry-After` on 429 responses.
+
+## Stage 4: Quality assurance
+
+Every pixel operation changes the image. QA makes that change visible and agreed.
+
+1. **Measure every file.** Compute PSNR and SSIM between the original and the output at the same resolution and color space. BeverlyFlow's [Quality Report](/tools/quality-report) does this per image; scripts can use scikit-image or FFmpeg. See our [PSNR and SSIM guide](/blog/image-quality-psnr-ssim-guide).
+2. **Flag outliers.** Agree thresholds with the client up front (for example, "SSIM below X needs review"), and treat them as review triggers, not pass/fail truths.
+3. **Look at the flagged files and a random sample** at 100% and 200% zoom, with a difference map. Faces, text, logos and fine textures first.
+4. **Re-run outliers** at a gentler setting or from a better source file.
+5. **Verify metadata** on the final exports, not the intermediates.
+
+<Callout type="warning" title="QA can't promise detector outcomes">
+PSNR and SSIM tell you how much an image changed, not how any detector or platform will treat it. Don't promise clients that cleaned images will pass any particular check; we don't promise that either.
+</Callout>
+
+## Stage 5: Deliver
+
+A clean handover saves back-and-forth.
+
+**Folder and file naming.** Use a predictable scheme: `{client}-{campaign}-{asset-id}-{size}.{ext}`, for example `acme-spring26-hero01-2048.webp`.
+
+**ZIP structure.**
+
+| Path | Contents |
+|---|---|
+| `/final/2048/` | Primary delivery size |
+| `/final/1080/` | Social size |
+| `/manifest.csv` | One row per file (below) |
+| `/README.txt` | Job ID, date, contact, disclosure note |
+
+**Manifest columns:** `asset_id, source_file, output_file, width, height, format, operations, psnr_db, ssim, reviewed_by, notes`.
+
+**Disclosure note.** If the client must label AI use, say so in the README and the email, for example: "These images were created with generative AI. Please label them as AI-generated where required by platform rules or law."
+
+## Stage 6: Log
+
+Keep an internal log per job: who requested it, rights confirmation, inspection results, settings used, QA results, delivery date, and where originals are archived. If a platform, client or regulator later asks how an asset was produced, this is your answer. It also lets you reproduce a job exactly when the client asks for "the same again" six months later.
+
+## A worked example
+
+An agency receives 40 AI-generated product images from a client for an EU web shop and social channels.
+
+- **Intake:** client owns the images; contract says AI use is disclosed on the product page; deliver 2048px WebP and 1080px JPEG.
+- **Inspect:** all 40 carry C2PA manifests and IPTC `trainedAlgorithmicMedia`; 12 have a visible sparkle; 5 are Display P3.
+- **Process (API script):** sparkle removal on 12; metadata removal on 40, keeping ICC; resize and convert to two sizes.
+- **QA:** PSNR/SSIM on all 40; 3 flagged files reviewed by eye; 1 re-run from a higher-resolution source.
+- **Deliver:** one ZIP with 80 files, manifest and README including the disclosure note.
+- **Log:** stored with the job ticket; originals archived with metadata intact.
+
+## Setting client expectations up front
+
+Most batch problems are expectation problems. Put these points into your statement of work or job brief before you start:
+
+- **What will and won't change.** For example: "Visible marks and metadata will be removed; image content will not be altered; small pixel-level differences may occur and will be measured."
+- **What you won't promise.** Be explicit that you don't guarantee how any third-party detector or platform will classify the images. Neither do we.
+- **Disclosure responsibility.** State who is responsible for labeling AI use on each channel: the agency, the client, or both.
+- **Turnaround and re-runs.** Define how many re-runs are included if QA flags an image, and what happens if source files are too small or too compressed.
+- **Retention.** Say how long you keep originals and outputs, and where. Your clients' legal or procurement teams will often ask.
+
+## Automating a recurring job
+
+When the same client sends images every week, turn the workflow into a script:
+
+1. **Watch a folder** (cloud storage or a shared drive) for new files under a job ID.
+2. **Inspect** each file and write the results into a JSON sidecar.
+3. **Process** through the API with fixed settings stored in a config file, so a change in settings is a code change you can review.
+4. **QA automatically**: compute PSNR/SSIM and route anything below threshold to a human review queue.
+5. **Package** the ZIP and manifest, upload it to the client's delivery folder, and post a summary to your team chat.
+6. **Archive** originals and the log.
+
+If your developers already use an AI coding agent, they can build and maintain this script with the [MCP server](/blog/beverlyflow-mcp-claude-cursor) connected, testing each step against real files as they go.
+
+## Cost control
+
+Credits are spent per operation, so a few habits keep batches predictable:
+
+- **Inspect before you process.** Inspection is free; it often shows that some files only need metadata removal or resizing, not heavier processing.
+- **Test on a sample.** Run 3–5 representative images first, agree the result with the client, then run the rest.
+- **Use idempotency keys** so network retries never double-charge.
+- **Check the balance** with `GET /api/v1/account` (or the `get_account` MCP tool) before large jobs, and stop the script cleanly if credits run low rather than failing halfway.
+
+## Quick reference: who does what
+
+| Role | Responsibility |
+|---|---|
+| Account manager | Confirms rights, disclosure needs and delivery specs at intake |
+| Producer / operator | Runs inspection and processing with the agreed settings |
+| QA reviewer | Checks metrics, reviews flagged files and samples |
+| Developer (optional) | Maintains the API script or agent prompts for recurring jobs |
+
+<InlineCTA title="Run your first batch" body="Upload several images or a ZIP, choose the operations once, and download everything as a single ZIP with a quality report per image." href="/tools/batch" button="Open the Batch tool" />
+
+## Responsible use for agencies
+
+Agencies carry extra responsibility because they act for clients and publish at scale. Only process images you or your client have the rights to, keep disclosure decisions explicit in your contracts, follow each platform's rules, and remember that the [EU AI Act](/blog/eu-ai-act-ai-content-labeling) treats businesses publishing deepfakes as deployers with a visible disclosure duty.
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- European Commission, Article 50 FAQ: https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+- Wang et al., SSIM (IEEE TIP 2004): https://www.cns.nyu.edu/pub/eero/wang03-reprint.pdf
+- scikit-image metrics: https://scikit-image.org/docs/stable/api/skimage.metrics.html
+- FFmpeg filters: https://ffmpeg.org/ffmpeg-filters.html
+- ExifTool: https://exiftool.org/
+- IPTC Digital Source Type: https://cv.iptc.org/newscodes/digitalsourcetype/
+- BeverlyFlow API docs: https://beverlyflow.xyz/docs

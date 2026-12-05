@@ -1,0 +1,176 @@
+---
+title: "AI Image Detectors Compared: Why They Disagree and When to Trust Them"
+seoTitle: "AI Image Detectors Compared: When to Trust Them"
+slug: ai-image-detectors-compared
+description: "Watermark detectors, C2PA readers and AI classifiers compared: how each works, what it can prove, why scores disagree, and how to use them."
+category: Detection
+tags: [AI detectors, false positives, SynthID, C2PA, classifiers]
+author: BeverlyFlow Team
+date: 2026-11-20
+updated: 2026-12-05
+readTime: 8
+cover: /blog/covers/ai-image-detectors-compared-1600.webp
+coverSmall: /blog/covers/ai-image-detectors-compared-800.webp
+coverAlt: "Three glass gauge dials pointing to different positions behind an unbalanced scale, symbolizing inconsistent detector results"
+ogImage: /blog/covers/ai-image-detectors-compared-og.jpg
+tldr: "There are three kinds of 'AI detector': watermark detectors (SynthID Detector, OpenAI's tool), provenance readers (C2PA validators) and classifiers that guess from pixels. The first two can give real evidence when they find something. Classifiers only output probabilities that shift with compression and resizing, disagree with each other and produce false positives on real photos. Never use a classifier score alone to accuse anyone."
+relatedTools: [ai-image-scan, metadata-inspector, ai-detection-cleaner]
+faq:
+  - q: "Are AI image detectors reliable?"
+    a: "Watermark detectors and C2PA validators are reliable when they find a signal, because they check for something deliberately embedded. Classifier-based detectors that guess from pixels are not reliable enough to decide on their own; their scores vary between tools and after ordinary edits."
+  - q: "Why do different AI detectors give different results?"
+    a: "Classifiers are trained on different datasets and generators, use different thresholds, and react differently to compression, resizing and editing. An image outside a detector's training distribution can get an arbitrary score."
+  - q: "Can a real photo be flagged as AI-generated?"
+    a: "Yes. False positives happen, especially on heavily edited, HDR, upscaled, denoised or compressed photos. Researchers have also shown that watermark-based systems can be spoofed so real images appear watermarked."
+  - q: "Which AI detector should I use?"
+    a: "Start with the official watermark detectors (Google's SynthID Detector, OpenAI's verification tool) and a C2PA reader, because a positive result there is meaningful. Use classifiers only for triage, and prefer ones that publish their evaluation methods."
+  - q: "Did OpenAI ever shut down an AI detector?"
+    a: "Yes. OpenAI withdrew its AI text classifier on July 20, 2023 'due to its low rate of accuracy'. In its own tests it identified 26% of AI-written text and mislabeled human text 9% of the time. It was a text tool, but the lesson about classifier limits applies broadly."
+---
+
+**"AI detector" covers three very different technologies, and only two of them can give you real evidence.** Watermark detectors look for a signal deliberately embedded by the generator. Provenance readers validate signed C2PA metadata. Classifiers look at pixels and *guess*. When the first two find something, it means something. Classifier scores are probabilities that move with compression, resizing and editing, and they produce false positives on real photos.
+
+This article compares the three families, explains why classifier results disagree, and gives a responsible way to use detectors, whether you're moderating content, checking a submission or preparing your own images for publishing.
+
+Key takeaways:
+
+- **Watermark detectors:** high confidence on a hit; silent on content from other generators.
+- **Provenance readers:** strong when a valid signature is present; useless once metadata is stripped.
+- **Classifiers:** fast triage only; unexplained scores, frequent disagreement, false positives.
+- **"Not detected" from any tool means "unknown."**
+
+<StatGrid>
+  <Stat value="26%" label="AI text correctly flagged by OpenAI's withdrawn classifier" source="OpenAI, 2023" href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/" />
+  <Stat value="9%" label="Human text wrongly flagged as AI by the same classifier" source="OpenAI, 2023" href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/" />
+  <Stat value="July 20, 2023" label="OpenAI withdraws its classifier for low accuracy" source="OpenAI" href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/" />
+  <Stat value="4 schemes" label="Pixel watermarks shown removable by regeneration in one study" source="Zhao et al." href="https://arxiv.org/abs/2306.01953" />
+  <Stat value="Trade-off" label="Proven between missed detections and spoofing for low-perturbation marks" source="Saberi et al." href="https://arxiv.org/abs/2310.00076" />
+  <Stat value="No verdict" label="OpenAI's tool won't conclude anything when no signal is found" source="OpenAI, 2026" href="https://openai.com/index/advancing-content-provenance/" />
+</StatGrid>
+
+<Callout type="note" title="About the 26% / 9% figures">
+These numbers are for OpenAI's 2023 *text* classifier, not an image detector. We include them because they are one of the few cases where a major lab published its own detector's error rates and then withdrew the product. That's a useful benchmark for how cautious to be.
+</Callout>
+
+## The three kinds of AI detector
+
+| | Watermark detector | Provenance reader | Classifier |
+|---|---|---|---|
+| Examples | Google SynthID Detector, Gemini check, OpenAI verification tool | verify.contentauthenticity.org, c2patool, BeverlyFlow Metadata Inspector | Many web "AI or not" tools; heuristic parts of BeverlyFlow AI Image Scan |
+| What it looks for | A signal the generator embedded | A signed C2PA manifest | Statistical patterns learned from training data |
+| Output | Found / not found (sometimes with regions) | Manifest, signer, validation status | Probability or score |
+| Explains why | Partly (which provider) | Yes (signed claims) | No |
+| Coverage | Only cooperating generators | Only files that kept their metadata | Any image, in theory |
+| Strength of a positive | Strong | Strong if signer is trusted | Weak to moderate |
+| Meaning of a negative | Unknown | Unknown | Weak evidence at best |
+
+### 1. Watermark detectors
+
+These check for a deliberately embedded signal. Google's [SynthID Detector](https://synthid.com/) now covers watermarks from Google and its partners OpenAI, NVIDIA, Kakao and Apple ([Google](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/)). OpenAI runs its own verification tool for OpenAI-generated images and audio ([OpenAI](https://openai.com/index/advancing-content-provenance/)).
+
+**Strength:** false positives should be rare by design, because the detector is looking for a specific keyed pattern. **Limit:** they say nothing about generators that don't embed their watermark, and watermarks can be weakened by heavy processing. See [What Is SynthID?](/blog/what-is-synthid).
+
+### 2. Provenance readers
+
+These parse and validate C2PA Content Credentials. A valid manifest signed by a known AI provider is close to definitive about origin. **Limit:** most images online have no manifest, and screenshots or re-encodes remove it. See our [C2PA explainer](/blog/c2pa-content-credentials-explained).
+
+### 3. Classifiers
+
+These are machine-learning models trained to separate "real" from "generated" images. They can flag images from any generator, including ones that add no watermark, which is why they're popular. But they're the least reliable family, for structural reasons.
+
+## Why classifier scores disagree and drift
+
+**Training distribution.** A classifier learns the quirks of the generators in its training set. New models, new versions and new post-processing produce images that look different from anything it has seen, and the score becomes unpredictable.
+
+**Fragility to ordinary edits.** Resizing, cropping, JPEG recompression, sharpening, denoising and upscaling all change the low-level statistics classifiers rely on. The same image can score very differently before and after a social-media upload.
+
+**Thresholds and calibration.** A "78% AI" from one tool isn't comparable with "78%" from another. Vendors choose different thresholds and rarely publish calibration data.
+
+**Adversarial pressure.** Research on image detectors shows fundamental limits: for low-perturbation watermarks, diffusion purification creates a trade-off between evasion and spoofing errors, and classifier-based detectors can be attacked too ([Saberi et al.](https://arxiv.org/abs/2310.00076)). Regeneration attacks remove several pixel-level watermark schemes ([Zhao et al.](https://arxiv.org/abs/2306.01953)), and the [WAVES benchmark](https://arxiv.org/abs/2401.08573) found "previously undetected vulnerabilities of several modern watermarking algorithms."
+
+**No explanation.** Without a reason attached to a score, you can't audit or challenge it.
+
+## The false positive problem
+
+A false positive, a real photo flagged as AI, is not a harmless error. It can get a photographer's work rejected from a contest, a journalist's image doubted, or a student or freelancer accused of misconduct. Images most at risk include:
+
+- Heavily edited or retouched photos (skin smoothing, frequency separation)
+- HDR, night-mode and computational phone photos
+- Upscaled, denoised or AI-restored photos (where some AI processing *did* happen)
+- Product photos on clean studio backgrounds
+- Highly compressed images
+
+<Callout type="warning" title="Never accuse anyone on a classifier score alone">
+If a decision affects someone's reputation, income or grades, a classifier score is not enough. Look for watermark or provenance evidence, ask for source files, and give the person a chance to respond.
+</Callout>
+
+## How to use detectors responsibly
+
+1. **Run official watermark detectors first.** They are the most meaningful positive signal.
+2. **Read C2PA and metadata.** Use a reader like our free [Metadata Inspector](/tools/metadata-inspector).
+3. **Use classifiers for triage only.** Prefer tools that publish evaluation methods and known failure cases.
+4. **Test the original file.** Not a screenshot or a re-upload.
+5. **Record the evidence, not just a verdict.** Note which tools you ran and what they found.
+6. **Use a confidence scale**, as in our [7-step checking method](/blog/how-to-check-if-an-image-is-ai-generated).
+
+## Where BeverlyFlow's tools fit
+
+**AI Image Scan.** Our [AI Image Scan](/tools/ai-image-scan) reports provenance facts (C2PA, IPTC digital source type, XMP tool names) separately from a heuristic estimate, and labels the estimate as an estimate. It cannot read SynthID. For that, use Google's detector.
+
+**AI-Detection Cleaner.** Some creators find their own photos or edited images are being misflagged by classifiers. Our [AI-Detection Cleaner](/tools/ai-detection-cleaner) re-processes pixels to reduce the statistical signals classifiers score. We say plainly: **it reduces signals; it does not guarantee any detector's result**, and it is meant for images you own and use honestly.
+
+**Quality Report.** Any pixel processing changes the image. Our [Quality Report](/tools/quality-report) measures how much with PSNR and SSIM. See our [quality guide](/blog/image-quality-psnr-ssim-guide).
+
+## Five myths about AI image detectors
+
+**Myth 1: "A high score means it's definitely AI."** A classifier score is a model's confidence on its training distribution, not a probability that applies to your image. A "92% AI" result on a heavily retouched studio portrait may say more about the retouching than about how the image was made.
+
+**Myth 2: "A low score means it's real."** Generators the classifier never saw during training, light post-processing, or simply a different resolution can push scores down. Absence of a signal is not evidence of authenticity, the same lesson that applies to watermark checks.
+
+**Myth 3: "If two detectors agree, it's settled."** Many classifiers are trained on overlapping public datasets and share the same blind spots. Agreement between two similar tools is weaker than agreement between *independent* kinds of evidence, such as a watermark hit plus a reverse-search trail.
+
+**Myth 4: "Detectors keep getting better, so this will be solved soon."** Detection and generation improve together. The research cited above argues there are fundamental trade-offs, not just engineering gaps, which is why the industry has invested so heavily in provenance (watermarks and signed metadata) instead of relying on after-the-fact guessing.
+
+**Myth 5: "Removing metadata fools all detectors."** It doesn't. Stripping C2PA and IPTC defeats provenance readers that depend on metadata, but does nothing to pixel watermarks such as SynthID and usually little to classifiers. Each detector family looks at different evidence.
+
+## A simple decision matrix for teams
+
+If your team reviews submitted images (user uploads, contest entries, freelance deliveries), agree in advance how you'll act on each combination of results:
+
+| Watermark detector | C2PA / metadata | Classifier | Suggested action |
+|---|---|---|---|
+| Detected | Any | Any | Treat as AI-generated or AI-edited; apply your AI policy |
+| Not detected | Valid AI manifest | Any | Treat as AI-generated; the signed claim is strong evidence |
+| Not detected | Valid camera manifest | Any | Treat as likely authentic; verify signer and edits |
+| Not detected | None | High | Ask for source files or context; don't decide on the score |
+| Not detected | None | Low | Unknown; apply normal editorial checks |
+
+Writing this down before a dispute arises keeps decisions consistent and fair, and it gives the people affected a clear explanation of how you reached your conclusion.
+
+## What to look for when choosing a detector
+
+- **Published evaluation.** Does the vendor explain how it measured accuracy, on which generators, and how it handles compressed images?
+- **Separate facts from estimates.** Tools that clearly separate "C2PA manifest found" from "model estimate: 70%" are easier to use responsibly.
+- **Versioning.** Scores from a detector that silently updates its model aren't comparable over time. Prefer tools that state the model version.
+- **Privacy.** Check where uploaded images go and how long they're kept, especially for client or user content.
+
+## The bottom line
+
+Use detectors the way a careful editor uses any single source: as one input, weighted by how much it can actually prove. Watermark and provenance tools can prove origin when they find something. Classifiers can only suggest. When the stakes are high, combine independent evidence and give people a chance to respond.
+
+<InlineCTA title="Separate facts from guesses" body="BeverlyFlow's AI Image Scan shows provenance facts and heuristic estimates in separate columns, so you always know which is which." href="/tools/ai-image-scan" button="Run a free scan" />
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- OpenAI, "New AI classifier for indicating AI-written text" (withdrawn July 20, 2023): https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/
+- OpenAI, "Advancing content provenance" (2026): https://openai.com/index/advancing-content-provenance/
+- Google, SynthID Detector expansion (Oct 7, 2026): https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/
+- SynthID Detector: https://synthid.com/
+- Saberi et al., "Robustness of AI-Image Detectors: Fundamental Limits and Practical Attacks": https://arxiv.org/abs/2310.00076
+- Zhao et al., "Invisible Image Watermarks Are Provably Removable Using Generative AI": https://arxiv.org/abs/2306.01953
+- An et al., "WAVES: Benchmarking the Robustness of Image Watermarks": https://arxiv.org/abs/2401.08573
+- Content Authenticity Initiative Verify: https://verify.contentauthenticity.org/

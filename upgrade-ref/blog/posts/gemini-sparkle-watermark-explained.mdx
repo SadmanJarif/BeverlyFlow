@@ -1,0 +1,169 @@
+---
+title: "The Gemini Sparkle Watermark Explained: What It Is, When It Appears, and How to Turn It Off"
+seoTitle: "Gemini Sparkle Watermark Explained (2026)"
+slug: gemini-sparkle-watermark-explained
+description: "Why Gemini images carry a sparkle, which plans skip it, how the Media Watermark setting works, and what stays in the file afterwards."
+category: Watermarks
+tags: [Gemini, Nano Banana, visible watermark, SynthID, Google AI]
+author: BeverlyFlow Team
+date: 2026-11-06
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/gemini-sparkle-watermark-explained-1600.webp
+coverSmall: /blog/covers/gemini-sparkle-watermark-explained-800.webp
+coverAlt: "A pastel landscape image card with a small glowing four-pointed sparkle in its bottom-right corner, surrounded by floating glass panels"
+ogImage: /blog/covers/gemini-sparkle-watermark-explained-og.jpg
+tldr: "The Gemini sparkle is a visible watermark Google places in the bottom-right corner of images made in Gemini apps. Since August 2026 most users can switch it off under Settings > Media Watermark (India, South Korea and Vietnam need AI Ultra). Turning it off removes only the visible mark: SynthID and C2PA Content Credentials stay in the file."
+relatedTools: [gemini-logo-remover, metadata-inspector, synthid-remover]
+faq:
+  - q: "What is the sparkle on Gemini images?"
+    a: "It is Google's visible watermark: a small four-pointed Gemini sparkle placed in the bottom-right corner of images generated in Gemini apps, so viewers can see at a glance that the image was made with Google AI."
+  - q: "How do I turn off the Gemini watermark?"
+    a: "On gemini.google.com, open Settings at the bottom left, choose Media Watermark and turn it off. It applies to newly generated images, videos and music in Gemini Apps. In India, South Korea and Vietnam the setting is only shown to AI Ultra subscribers."
+  - q: "Does turning off the sparkle remove SynthID?"
+    a: "No. Google's help page says the setting only controls the visible watermark and does not affect SynthID watermarks or Content Credentials. Every image created or edited with Gemini Apps still carries an invisible SynthID watermark and C2PA metadata."
+  - q: "Can I remove the sparkle from an image I already downloaded?"
+    a: "The setting does not change files you already saved. You can regenerate the image with the setting off, or remove the mark from an image you have the rights to with an editor or a tool such as BeverlyFlow's Gemini sparkle remover, which reconstructs the small corner area."
+  - q: "Is it legal to remove the Gemini sparkle?"
+    a: "It depends on where you are and how you use the image. Google itself lets most users turn the sparkle off, but some countries require visible AI labels, and platform rules may require disclosure. This is not legal advice; check local rules and the platform's terms."
+---
+
+**The Gemini sparkle is the small four-pointed star Google stamps in the bottom-right corner of images generated in Gemini apps.** It is a *visible* watermark: its job is to let anyone glancing at the image know it came from Google AI. It is also the only one of Gemini's three provenance layers you can actually see.
+
+Since August 14, 2026, most Gemini users can switch the sparkle off with a **Media Watermark** setting. But switching it off does not make an image "clean": Google is explicit that the invisible SynthID watermark and C2PA Content Credentials remain. This guide covers what the sparkle is, who gets it, how the setting works, and what to do with images you already downloaded.
+
+Quick answers:
+
+- **Where:** bottom-right corner of images made in Gemini apps (Nano Banana models), and as an overlay on Gemini videos.
+- **Turn it off:** Settings > Media Watermark > Off, for new content only.
+- **Exceptions:** in India, South Korea and Vietnam only AI Ultra subscribers see the setting.
+- **What stays:** SynthID in the pixels and C2PA Content Credentials in the metadata.
+
+<StatGrid>
+  <Stat value="3 layers" label="Visible sparkle, SynthID and C2PA on Gemini media" source="Gemini Apps Help" href="https://support.google.com/gemini/answer/17405358?hl=en" />
+  <Stat value="Aug 14, 2026" label="Media Watermark on/off setting announced" source="Android Authority" href="https://www.androidauthority.com/gemini-watermark-removal-setting-3698980/" />
+  <Stat value="Nov 20, 2025" label="Nano Banana Pro launch: sparkle removed for AI Ultra and AI Studio" source="Google" href="https://blog.google/innovation-and-ai/products/nano-banana-pro/" />
+  <Stat value="3 countries" label="India, South Korea, Vietnam: setting only with AI Ultra" source="Gemini Apps Help" href="https://support.google.com/gemini/answer/17405358?hl=en" />
+  <Stat value="New files only" label="The setting applies to newly generated media" source="Gemini Apps Help" href="https://support.google.com/gemini/answer/17405358?hl=en" />
+  <Stat value="Bottom-right" label="Standard sparkle position on images" source="Google" href="https://blog.google/innovation-and-ai/products/nano-banana-pro/" />
+</StatGrid>
+
+## What is the Gemini sparkle watermark?
+
+<Definition term="Visible watermark">
+A mark placed on top of an image's content (a logo, text or symbol) that people can see without any tools. It is the opposite of an invisible watermark such as SynthID, which is hidden inside the pixel values.
+</Definition>
+
+The sparkle is the Gemini logo, a soft four-pointed star, rendered semi-transparently into the corner of the generated image. Google's help center describes how visible watermarks behave for each media type: on images "visible watermarks will appear on any newly generated images," on video they "appear as a persistent overlay," and for music the mark appears "on the video or visual player that is created with your music track" ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)).
+
+Google's reason for keeping a visible mark was stated when Nano Banana Pro launched: "In addition to SynthID, we will maintain a visible watermark (the Gemini sparkle) on images generated by free and Google AI Pro tier users, to make images even more easy to detect as Google AI-generated" ([Google](https://blog.google/innovation-and-ai/products/nano-banana-pro/)).
+
+## Which Gemini images get the sparkle?
+
+The rules changed twice in a year, which is why so many guides online contradict each other.
+
+| Period | Free and AI Pro | AI Ultra | Google AI Studio |
+|---|---|---|---|
+| Nov 2025 (Nano Banana Pro launch) | Sparkle on | Sparkle removed | Sparkle removed |
+| Since Aug 2026 (Media Watermark setting) | User choice in most countries | User choice | Not covered by the Gemini Apps setting |
+| India, South Korea, Vietnam | Sparkle always on | User choice | Not covered by the Gemini Apps setting |
+
+At the Nano Banana Pro launch Google wrote: "Recognizing the need for a clean visual canvas for professional work, we will remove the visible watermark from images generated by Google AI Ultra subscribers and within the Google AI Studio developer tool" ([Google](https://blog.google/innovation-and-ai/products/nano-banana-pro/)).
+
+In August 2026 Google went further and gave Gemini Apps users a toggle. Google's Gemini account posted that "Invisible SynthID watermarks and C2PA metadata will always stay embedded in the background" ([Android Authority](https://www.androidauthority.com/gemini-watermark-removal-setting-3698980/); [The Verge](https://www.theverge.com/tech/980416/google-gemini-ai-watermarks-removal)).
+
+<Callout type="note" title="Settings change. Verify before you rely on them">
+Plan rules and regional exceptions have already changed more than once. Before building a workflow around them, check Google's current help page and inspect one of your own exports.
+</Callout>
+
+## How to turn off the Gemini watermark
+
+Google's official steps for the web ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)):
+
+1. Go to **gemini.google.com** and sign in.
+2. At the bottom left, click **Settings**, then **Media Watermark**.
+3. Turn the setting **off**.
+4. Generate the image again. Existing downloads keep their sparkle.
+
+On the mobile app the same option is under your profile picture > Settings > Media Watermark. Two caveats from the help page: in India, South Korea and Vietnam "you'll only see this setting if you have an AI Ultra subscription," and the setting "appl[ies] only to Gemini Apps (web and mobile), not AI features in other Google products."
+
+## What stays in the file after the sparkle is gone?
+
+This is the part most people miss. Gemini media carries three separate provenance signals, and the toggle controls only one.
+
+| Layer | Where it lives | Removed by the Media Watermark setting? | Who can read it |
+|---|---|---|---|
+| Gemini sparkle | Painted onto the pixels in the corner | Yes (for new images) | Anyone |
+| SynthID | Invisibly spread across all pixels | No | Google's detector (synthid.com, Gemini, Search, Chrome) |
+| C2PA Content Credentials | Signed metadata in the file | No | Any C2PA reader |
+
+Google states that "all AI-generated media created or edited with Gemini Apps includes an invisible SynthID watermark," and that "Gemini Apps include Content Credentials (C2PA) metadata to provide information about the content's origin" ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)). So a sparkle-free Gemini image can still be identified by Google's [SynthID Detector](/blog/what-is-synthid) and labeled by platforms that read [C2PA](/blog/c2pa-content-credentials-explained).
+
+You can see the metadata layer yourself with BeverlyFlow's free [Metadata Inspector](/tools/metadata-inspector), which lists C2PA manifests, IPTC "digital source type" fields and XMP entries.
+
+## How to remove the sparkle from an image you already have
+
+If you generated an image before turning the setting off, you have three options.
+
+### Option 1: Regenerate with the setting off
+
+The cleanest route. You get a native image with no edited corner at all. The downside is that generative models rarely reproduce the exact same image, so this does not work if you need *that* specific result.
+
+### Option 2: Crop
+
+The sparkle is small and sits in the corner, so a slight crop removes it. This changes the aspect ratio and loses a strip of the image, which may not matter for social posts but matters for print or fixed layouts.
+
+### Option 3: Reconstruct the corner
+
+Editors such as Photoshop's content-aware fill, or a dedicated tool, can rebuild the small area under the mark. Because the Gemini sparkle has a known shape and is blended semi-transparently at a known position, it can often be reversed more precisely than a random logo: if you know the mark's shape and opacity, you can mathematically "un-blend" it and recover most of the original pixels, then inpaint any remainder.
+
+BeverlyFlow's [Gemini Sparkle Remover](/tools/gemini-logo-remover) does exactly this for the **standard bottom-right sparkle**: it locates the mark, reverses the blend where possible and fills the rest. It is not a general logo eraser, and it does not touch SynthID or metadata on its own. Combine it with the [Metadata Remover](/tools/metadata-remover) if you also need to drop the C2PA manifest from a file you own, and read the caveats in our [metadata guide](/blog/remove-ai-image-metadata-exif-xmp-c2pa).
+
+| Method | Quality | Keeps full frame | Effort | Removes SynthID/C2PA |
+|---|---|---|---|---|
+| Regenerate with setting off | Perfect (native) | Yes | Low, but new image | No |
+| Crop | Perfect (but smaller) | No | Very low | Crop alone keeps C2PA only if the editor preserves it; SynthID usually survives |
+| Manual inpainting | Good to very good | Yes | Medium to high | No |
+| Known-mark reversal (BeverlyFlow) | Very good on the standard sparkle | Yes | Low | No (separate tools) |
+
+## Troubleshooting: "I can't find the Media Watermark setting"
+
+- **Rollout timing.** Google rolled the setting out gradually. Update the app and check again.
+- **Your country.** In India, South Korea and Vietnam the setting appears only with an AI Ultra subscription, according to Google's help page.
+- **Wrong product.** The setting covers Gemini Apps (web and mobile). Other Google products with image features have their own rules.
+- **Old images.** The setting affects newly generated media only. Regenerate if you need a sparkle-free version.
+
+## Sparkle, SynthID and C2PA: a quick checklist before publishing
+
+1. Is the visible sparkle present, and do you want it there?
+2. Does your platform or client require an AI label regardless?
+3. Does the file still carry C2PA metadata that a platform might use to auto-label?
+4. Is SynthID present? (Assume yes for Gemini output; verify with Google's detector if it matters.)
+5. Have you checked quality after any editing, especially around the corner you changed?
+
+## Why Google made the sparkle optional
+
+Google's own framing is about balance. When it introduced the setting, Google said it was "striking a balance between creative control and safety," and removing the visible watermark had been one of the most requested Gemini features, according to coverage of the announcement. Because SynthID and Content Credentials stay in place, Google can relax the visible layer without giving up machine-readable provenance, which is the same layered logic described in our [visible vs invisible watermarks](/blog/invisible-vs-visible-watermarks) guide.
+
+<InlineCTA title="Remove the standard Gemini sparkle" body="Upload a Gemini image you own and BeverlyFlow will reverse the bottom-right sparkle and show you a before/after slider. No sign-up needed to try." href="/tools/gemini-logo-remover" button="Try the sparkle remover" />
+
+## Should you remove the sparkle?
+
+Google lets most users turn it off, so removing it from your own images is broadly in line with how Google itself treats the visible mark. But context matters:
+
+- **Disclosure still applies.** Many platforms ask you to label realistic AI content regardless of watermarks. Removing a visible mark does not remove that obligation.
+- **Some places require visible labels.** Google withholds the toggle in countries that require visible AI marks, which is a strong hint that local rules matter. China's labeling measures, in force since September 1, 2025, require explicit labels on certain AI content and prohibit malicious removal of labels ([CAC](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)).
+- **Commercial work.** Clients often want clean frames; they may also contractually require you to disclose AI use. Both can be true.
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- Gemini Apps Help, "Manage watermark settings in Gemini Apps": https://support.google.com/gemini/answer/17405358?hl=en
+- Google, "Introducing Nano Banana Pro" (Nov 20, 2025): https://blog.google/innovation-and-ai/products/nano-banana-pro/
+- Android Authority, "Google now lets you remove the watermark from Gemini's creations" (Aug 14, 2026): https://www.androidauthority.com/gemini-watermark-removal-setting-3698980/
+- The Verge, "You can now turn off Google Gemini's visible watermarks" (Aug 14, 2026): https://www.theverge.com/tech/980416/google-gemini-ai-watermarks-removal
+- Google DeepMind, "SynthID": https://deepmind.google/models/synthid/
+- Cyberspace Administration of China, Measures for Labeling AI-Generated Synthetic Content (in Chinese): https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm

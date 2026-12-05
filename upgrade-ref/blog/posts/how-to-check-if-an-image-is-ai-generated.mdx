@@ -1,0 +1,210 @@
+---
+title: "How to Check If an Image Is AI-Generated: A 7-Step Method That Actually Works (2026)"
+seoTitle: "How to Check If an Image Is AI-Generated"
+slug: how-to-check-if-an-image-is-ai-generated
+description: "A 7-step method to check if an image is AI-generated: watermark detectors, C2PA, metadata, reverse search, visual clues and detectors."
+category: Detection
+tags: [AI detection, verification, SynthID, C2PA, fact-checking]
+author: BeverlyFlow Team
+date: 2026-11-13
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/how-to-check-if-an-image-is-ai-generated-1600.webp
+coverSmall: /blog/covers/how-to-check-if-an-image-is-ai-generated-800.webp
+coverAlt: "Two framed faceless portraits being scanned by a holographic beam, with a floating checklist of check marks beside them"
+ogImage: /blog/covers/how-to-check-if-an-image-is-ai-generated-og.jpg
+tldr: "Check provenance first, pixels last. 1) Ask the official watermark detectors (SynthID Detector, OpenAI's verification tool). 2) Read C2PA Content Credentials. 3) Inspect EXIF/IPTC/XMP. 4) Reverse-search the image. 5) Look for visual clues. 6) Use AI detectors only as a weak signal. 7) Weigh everything together. A positive watermark is strong evidence; a negative result proves nothing."
+relatedTools: [ai-image-scan, metadata-inspector, quality-report]
+faq:
+  - q: "What is the most reliable way to tell if an image is AI-generated?"
+    a: "A positive result from an official watermark detector, such as Google's SynthID Detector, or a validly signed C2PA manifest from a known AI generator. Those are evidence of origin. Visual inspection and AI-detector scores are much weaker signals."
+  - q: "Can I check for SynthID for free?"
+    a: "Yes. Google's SynthID Detector at synthid.com is free with a Google, OpenAI or Apple sign-in and a daily quota of roughly ten checks, and the Gemini app can also check images if you ask whether they were made with Google AI."
+  - q: "Are AI image detectors accurate?"
+    a: "Not reliably enough to decide anything on their own. Scores vary between tools, change after compression or resizing, and real photos can be flagged as AI. Use them as one weak input among several."
+  - q: "Does missing metadata mean an image is real?"
+    a: "No. Most social platforms strip metadata on upload, and screenshots remove it entirely. Missing EXIF or C2PA data tells you nothing about whether an image was generated."
+  - q: "What visual clues still reveal AI images in 2026?"
+    a: "Modern generators have fixed many old tells, but inconsistent text and signage, impossible reflections or shadows, mismatched jewellery or earrings, warped background structures and repeated textures still show up. Treat them as reasons to dig further, not as proof."
+---
+
+**To check whether an image is AI-generated, start with provenance signals and end with pixel guesses.** Official watermark detectors and signed Content Credentials can give real evidence of where an image came from. Metadata, reverse image search and visual clues add context. AI-detector scores come last, because they are the least reliable.
+
+This guide gives a repeatable 7-step method used by fact-checkers and content teams, explains what each step can and cannot tell you, and shows how to record your conclusion honestly.
+
+The method in one list:
+
+1. **Ask the official watermark detectors.**
+2. **Read the Content Credentials (C2PA).**
+3. **Inspect EXIF, IPTC and XMP metadata.**
+4. **Reverse-search the image.**
+5. **Look for visual inconsistencies.**
+6. **Use AI-detector scores as a weak signal only.**
+7. **Weigh the evidence and write down your confidence.**
+
+<StatGrid>
+  <Stat value="Oct 7, 2026" label="Google's SynthID Detector opens to everyone" source="Google" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/" />
+  <Stat value="5 providers" label="Watermarks covered: Google, OpenAI, NVIDIA, Kakao, Apple (soon)" source="Google" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/" />
+  <Stat value="~10 / day" label="Approximate free detector checks per user" source="Ars Technica" href="https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/" />
+  <Stat value="May 2026" label="OpenAI previews a public image verification tool" source="OpenAI" href="https://openai.com/index/advancing-content-provenance/" />
+  <Stat value="Dec 2, 2026" label="Meta updates AI labeling to push more self-disclosure" source="Meta" href="https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/" />
+  <Stat value="0" label="Detectors that can prove an image is human-made" source="OpenAI on detection limits" href="https://openai.com/index/advancing-content-provenance/" />
+</StatGrid>
+
+## Why "is this AI?" is hard to answer
+
+Two facts frame everything below. First, **provenance signals are asymmetric**: finding a watermark or a signed manifest is meaningful, but *not* finding one tells you very little, because signals can be absent (the generator never added them) or lost (screenshots, re-uploads, edits). OpenAI says so directly about its own verification tool: "If no metadata or watermark is detected... the tool will not make a definitive conclusion about whether the image was generated with OpenAI tools since provenance signals can in some cases be stripped" ([OpenAI](https://openai.com/index/advancing-content-provenance/)).
+
+Second, **classifier-style detectors are probabilistic**, and their errors go both ways. Researchers have shown fundamental trade-offs in detecting watermarked and AI images under realistic attacks ([Saberi et al., arXiv:2310.00076](https://arxiv.org/abs/2310.00076)). We cover this in depth in [AI image detectors compared](/blog/ai-image-detectors-compared).
+
+So the goal is not a single yes/no button. It is a **weighted judgment** that you can explain.
+
+## Step 1: Ask the official watermark detectors
+
+Start where the evidence is strongest.
+
+- **Google SynthID Detector** ([synthid.com](https://synthid.com/)). Sign in with a Google, OpenAI or Apple account and upload the file. It checks for SynthID watermarks from Google and partners, which Google lists as OpenAI, NVIDIA, Kakao and Apple ([Google](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/)).
+- **Gemini app.** Upload the image and ask "Was this created or edited with Google AI?" ([Google](https://blog.google/innovation-and-ai/products/ai-image-verification-gemini-app/)).
+- **OpenAI's verification tool.** OpenAI previewed a public tool that checks for its Content Credentials and SynthID, and later added API access for verification ([OpenAI](https://openai.com/index/advancing-content-provenance/)).
+
+| Result | How to read it |
+|---|---|
+| Watermark detected | Strong evidence that all or part of the image was made or edited with that provider's AI |
+| Not detected | Unknown. The image may be from another generator, or the signal may be weakened |
+| Inconclusive | Often a tiny, cropped or heavily processed file. Find a better copy |
+
+<Callout type="tip" title="Use the best copy you can find">
+Detectors work best on the original. Ask the sender for the source file, or follow the image back to its earliest upload. A screenshot of a screenshot is the worst possible input.
+</Callout>
+
+## Step 2: Read the Content Credentials
+
+Upload the file to [verify.contentauthenticity.org](https://verify.contentauthenticity.org/) or run it through BeverlyFlow's free [Metadata Inspector](/tools/metadata-inspector). If a C2PA manifest is present, check three things:
+
+1. **Who signed it?** A known generator or camera maker is meaningful; an unknown self-signed certificate much less so.
+2. **Does it validate?** A hash mismatch means the file was changed after signing.
+3. **What does it claim?** Look for an AI "digital source type" such as `trainedAlgorithmicMedia` and for edit actions.
+
+Google and OpenAI both attach Content Credentials to generated images ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en); [OpenAI Help Center](https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images)). See our full [C2PA explainer](/blog/c2pa-content-credentials-explained).
+
+## Step 3: Inspect EXIF, IPTC and XMP metadata
+
+Even without C2PA, ordinary metadata can be revealing:
+
+| Field | What to look for |
+|---|---|
+| IPTC Digital Source Type | `trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia` |
+| XMP CreatorTool / Software | Names of generators or AI editing features |
+| XMP History | Edit steps recorded by editing software |
+| EXIF Make / Model / Lens | A real camera body and lens are consistent with a photo, but can be faked |
+| PNG text chunks | Some local generators write prompts and settings into PNG `tEXt`/`iTXt` chunks |
+
+Tools: [ExifTool](https://exiftool.org/) on the command line, or our [Metadata Inspector](/tools/metadata-inspector) in the browser. Remember the asymmetry: metadata can be edited, added or stripped by anyone, and **missing metadata proves nothing**, since most social platforms remove it on upload.
+
+## Step 4: Reverse-search the image
+
+Reverse image search (Google Lens, Bing Visual Search, TinEye) answers a different question: *where else has this appeared, and when?* It can surface:
+
+- An **earlier original** that this image was edited from.
+- The **creator's account**, sometimes with a caption that discloses AI use.
+- **Fact-checks** that already investigated the image.
+- Near-duplicates with **different details**, a common sign of generation or manipulation.
+
+Sort results by date where the tool allows it. The earliest credible appearance is usually the most informative.
+
+## Step 5: Look for visual inconsistencies
+
+Generators in 2026 are far better than in 2023, and many classic tells (six fingers, melted faces) are rare in good outputs. Still worth checking:
+
+- **Text and signage:** letters that are almost words, inconsistent fonts on the same sign.
+- **Physics:** shadows pointing different ways, reflections that do not match the scene, impossible lighting.
+- **Pairs and symmetry:** mismatched earrings, glasses arms, shoe laces, buttons.
+- **Backgrounds:** warped architecture, railings that merge, repeated faces in crowds.
+- **Texture:** overly smooth skin next to hyper-detailed hair, repeated patterns.
+
+Zoom to 200–400% and scan systematically, edges first. **Visual clues justify suspicion, not conclusions.** Real photos have odd shadows and compression artifacts too.
+
+## Step 6: Use AI detectors as a weak signal only
+
+Classifier-based "AI or not" tools output a probability. They can be helpful for triage, but:
+
+- Different detectors often **disagree** on the same image.
+- Scores **shift after ordinary edits** like resizing, cropping or JPEG recompression.
+- **False positives on real photos** happen, especially heavily edited, HDR or upscaled images.
+- They do not explain *why*, so you cannot audit the result.
+
+Our [detectors comparison](/blog/ai-image-detectors-compared) explains why these weaknesses are structural, not just bugs. BeverlyFlow's [AI Image Scan](/tools/ai-image-scan) combines a provenance check (C2PA, IPTC, XMP) with a heuristic score and labels the heuristic part clearly as an estimate. It cannot read SynthID; for that, use Google's detector.
+
+## Step 7: Weigh the evidence and record your confidence
+
+Combine everything into a short, honest conclusion. A simple scale works well:
+
+| Confidence | Typical evidence |
+|---|---|
+| Confirmed AI-generated or AI-edited | Official watermark detected, or a valid C2PA manifest from a known generator |
+| Likely AI | Several independent signals agree (metadata, reverse search, clear visual artifacts) |
+| Unclear | Mixed or missing signals. This is the most common honest answer |
+| Likely authentic | Valid camera-signed credentials, or a well-documented earliest source from a credible photographer |
+
+Write down **what you checked and what you found**, not just the verdict. "SynthID not detected, no C2PA, earliest upload 3 hours ago by an anonymous account, mismatched signage" is far more useful than "probably fake."
+
+## A worked example
+
+A viral photo shows a famous landmark under unusual snow. Here's how the method plays out:
+
+- **Step 1:** SynthID Detector reports no watermark. *Unknown so far.*
+- **Step 2:** No C2PA manifest, which is expected for a social repost.
+- **Step 3:** No EXIF or IPTC; the platform stripped it.
+- **Step 4:** Reverse search finds the earliest copy posted two hours earlier by an account that shares AI art, with a caption crediting an image generator.
+- **Step 5:** Zooming in shows signage with near-letters and railings that merge into a wall.
+- **Step 6:** Two classifiers disagree (one high, one medium).
+- **Step 7:** Conclusion: **likely AI-generated**, based on the creator's own caption, the earliest-source trail and clear visual artifacts. The watermark and metadata checks were inconclusive, not exculpatory.
+
+Notice that the most decisive evidence came from context (Step 4), not from a detector.
+
+## A printable checklist
+
+1. Got the original or earliest copy?
+2. Checked SynthID Detector and/or the Gemini app?
+3. Checked the provider's own verification tool if the source is known?
+4. Read C2PA Content Credentials (signer, validity, claims)?
+5. Read EXIF/IPTC/XMP and PNG text chunks?
+6. Reverse-searched and found the earliest credible upload?
+7. Zoomed in on text, hands, reflections, symmetry, backgrounds?
+8. Used classifiers only as a weak signal?
+9. Written a confidence level with the evidence behind it?
+
+## When to escalate
+
+If the image could affect someone's safety, reputation, an election or a legal matter, don't stop at your own checks. Contact the original creator or publisher, consult a professional fact-checking organization, and preserve the original files and URLs you found.
+
+<InlineCTA title="Run steps 2 and 3 in one click" body="BeverlyFlow's free AI Image Scan reads C2PA manifests, IPTC digital source types and XMP history, then tells you which AI markers it found and which it didn't." href="/tools/ai-image-scan" button="Scan an image" />
+
+## Special cases
+
+**Partially edited images.** A real photo with an AI-filled background or an AI-removed object is "AI-edited," not "AI-generated." SynthID Detector and Gemini can indicate that part of an image was AI-edited; C2PA manifests may list the specific edit action.
+
+**Screenshots and reposts.** Expect no metadata. Rely on watermark detectors, reverse search and visual analysis.
+
+**Upscaled or restored photos.** AI upscalers and restorers can trigger detectors and add AI metadata even when the underlying photo is real. Find the pre-upscale source.
+
+**Your own content.** If you're checking your own images before publishing (for example, to know whether a platform will auto-label them), the same steps apply. Run the scan before you post so there are no surprises.
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- Google, "Google expands SynthID Detector for AI content" (Oct 7, 2026): https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/
+- Google, AI image verification in the Gemini app (Nov 20, 2025): https://blog.google/innovation-and-ai/products/ai-image-verification-gemini-app/
+- SynthID Detector: https://synthid.com/
+- OpenAI, "Advancing content provenance" (May 2026, updated): https://openai.com/index/advancing-content-provenance/
+- OpenAI Help Center, provenance signals: https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images
+- Gemini Apps Help, watermark settings: https://support.google.com/gemini/answer/17405358?hl=en
+- Content Authenticity Initiative Verify: https://verify.contentauthenticity.org/
+- IPTC Digital Source Type vocabulary: https://cv.iptc.org/newscodes/digitalsourcetype/
+- ExifTool: https://exiftool.org/
+- Meta, "Our Approach to Labeling AI-Generated Content and Manipulated Media": https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/
+- Saberi et al., arXiv:2310.00076: https://arxiv.org/abs/2310.00076
+- Ars Technica on SynthID Detector quota (Oct 2026): https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/

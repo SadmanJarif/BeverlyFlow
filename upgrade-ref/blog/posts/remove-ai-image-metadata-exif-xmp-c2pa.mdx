@@ -1,0 +1,197 @@
+---
+title: "How to Remove AI Image Metadata (EXIF, IPTC, XMP and C2PA): A Complete Guide"
+seoTitle: "How to Remove AI Image Metadata (EXIF, C2PA)"
+slug: remove-ai-image-metadata-exif-xmp-c2pa
+description: "What metadata AI images carry and how to remove EXIF, IPTC, XMP and C2PA with ExifTool, Python or BeverlyFlow without breaking colors."
+category: Guides
+tags: [metadata, EXIF, XMP, IPTC, C2PA, privacy]
+author: BeverlyFlow Team
+date: 2026-11-17
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/remove-ai-image-metadata-exif-xmp-c2pa-1600.webp
+coverSmall: /blog/covers/remove-ai-image-metadata-exif-xmp-c2pa-800.webp
+coverAlt: "An image file peeling into translucent layers that dissolve into small data particles, leaving a clean landscape photo layer"
+ogImage: /blog/covers/remove-ai-image-metadata-exif-xmp-c2pa-og.jpg
+tldr: "AI images usually carry three kinds of metadata: EXIF/XMP fields, IPTC 'digital source type' values and a signed C2PA manifest. You can remove all of them by re-encoding the pixels without copying metadata, by deleting groups with ExifTool (-all= and -JUMBF:all=), or with BeverlyFlow's Metadata Remover. Keep the ICC color profile, verify the result, and remember that stripping metadata does not remove pixel watermarks like SynthID or any duty to disclose."
+relatedTools: [metadata-remover, metadata-inspector, image-resizer-converter]
+faq:
+  - q: "What metadata does an AI-generated image contain?"
+    a: "Typically a C2PA Content Credentials manifest (signed provenance), IPTC fields such as Digital Source Type set to trainedAlgorithmicMedia, XMP entries like CreatorTool and edit history, and sometimes PNG text chunks with prompts or settings from local generators."
+  - q: "Does removing metadata remove the SynthID watermark?"
+    a: "No. SynthID is embedded in the pixel values, not in metadata. Stripping EXIF, XMP and C2PA leaves the pixels untouched, so Google's detector can still find the watermark."
+  - q: "How do I remove C2PA data with ExifTool?"
+    a: "ExifTool documents that C2PA is not writable but may be deleted from some file types by deleting the JUMBF group, for example exiftool -JUMBF:all= image.jpg. Running exiftool -all= image.jpg removes most other metadata. Always check the result with a reader."
+  - q: "Will stripping metadata change how my image looks?"
+    a: "Only if you also drop the ICC color profile. Images in Display P3 or Adobe RGB can look washed out or oversaturated without their profile. Keep or convert to sRGB to avoid color shifts."
+  - q: "Is it legal to remove metadata from images?"
+    a: "Removing metadata from your own images for privacy is common and generally lawful, but removing provenance or copyright information from content you do not own, or to mislead people, can break platform rules or laws. This is not legal advice."
+---
+
+**To remove AI metadata from an image, you either rewrite the file from its pixels without copying any metadata, or you delete the metadata groups in place.** Both approaches remove EXIF, IPTC, XMP and C2PA Content Credentials. Neither touches the pixels, so invisible watermarks like SynthID survive. And you should keep the ICC color profile, or your colors may shift.
+
+This guide shows what metadata AI images carry, the legitimate reasons to remove it, three ways to do it (command line, code and BeverlyFlow), and how to verify the result.
+
+Fast summary:
+
+- **What's in there:** C2PA manifest, IPTC digital source type, XMP history and tool names, sometimes prompts in PNG chunks.
+- **Command line:** `exiftool -all= -JUMBF:all= image.jpg` (then verify).
+- **Code:** decode the pixels and save a new file without passing metadata through.
+- **No-code:** BeverlyFlow's [Metadata Remover](/tools/metadata-remover), with a before/after metadata diff.
+- **What it doesn't do:** remove SynthID or other pixel watermarks.
+
+<StatGrid>
+  <Stat value="4 layers" label="EXIF, IPTC, XMP and C2PA metadata families" source="IPTC / C2PA" href="https://iptc.org/standards/photo-metadata/" />
+  <Stat value="-JUMBF:all=" label="ExifTool's documented way to delete C2PA from some file types" source="ExifTool" href="https://exiftool.org/" />
+  <Stat value="trainedAlgorithmicMedia" label="IPTC code for media created by a trained model" source="IPTC NewsCodes" href="https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia" />
+  <Stat value="PNG, JPEG, WebP, GIF" label="Formats OpenAI lists with Content Credentials" source="OpenAI Help Center" href="https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images" />
+  <Stat value="APP11 / JUMBF" label="Where C2PA lives inside a JPEG" source="C2PA Spec 2.2" href="https://c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html" />
+  <Stat value="Pixels" label="Where SynthID lives, untouched by metadata removal" source="Google DeepMind" href="https://deepmind.google/models/synthid/" />
+</StatGrid>
+
+## What metadata does an AI image carry?
+
+<Definition term="Image metadata">
+Data stored in an image file alongside the pixels: camera and software details (EXIF), descriptive and rights fields (IPTC), extensible key-value data and edit history (XMP), color profiles (ICC) and, increasingly, signed provenance manifests (C2PA).
+</Definition>
+
+| Family | Typical AI-related content | Where it lives |
+|---|---|---|
+| C2PA / Content Credentials | Signed claim that a model created the image; edit actions; signer certificate; thumbnails | JPEG APP11 (JUMBF), PNG `caBX` chunk, WebP chunk |
+| IPTC | `DigitalSourceType = trainedAlgorithmicMedia`, credit, copyright | IPTC-IIM block or XMP |
+| XMP | `CreatorTool`, software history, document IDs, sometimes prompts | XMP packet (APP1 in JPEG, `iTXt` in PNG) |
+| EXIF | Software, timestamps, occasionally device info | APP1 in JPEG, `eXIf` in PNG/WebP |
+| PNG text chunks | Prompts, seeds and settings written by some local generators | `tEXt` / `iTXt` chunks |
+| ICC profile | Color space (sRGB, Display P3). **Not** AI-related, but important | APP2 in JPEG, `iCCP` in PNG |
+
+OpenAI says images from ChatGPT and its API (PNG, JPEG/JPG, WebP and GIF) include Content Credentials ([OpenAI Help Center](https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images)); Google says Gemini Apps media include C2PA metadata ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)). The IPTC term `trainedAlgorithmicMedia` is defined as "Digital media created algorithmically using a model derived from sampled content" ([IPTC](https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia)).
+
+To see exactly what a given file carries, open it in BeverlyFlow's free [Metadata Inspector](/tools/metadata-inspector) before changing anything.
+
+## Why remove metadata at all?
+
+There are good, ordinary reasons:
+
+- **Privacy.** Metadata can include timestamps, software accounts, device details, file paths, prompts and edit histories.
+- **Client delivery.** Agencies often deliver clean files without internal tool traces, with AI use disclosed in the contract instead.
+- **File size and consistency.** Thumbnails and history blocks add weight; web pipelines often strip them anyway.
+- **Prompt confidentiality.** Prompts embedded by local generators can reveal creative or commercial details.
+
+And there are reasons **not** to: if you're required to disclose AI use, if a platform relies on the data for labeling, or if you don't own the image. Removing metadata does not change the facts about how an image was made.
+
+## Method 1: ExifTool (command line)
+
+[ExifTool](https://exiftool.org/) is the standard open-source metadata tool. Its documentation notes that "C2PA metadata is not currently Writable, but may be Deleted from some file types by deleting the JUMBF group (ie. `-JUMBF:all=`)."
+
+1. **Inspect first:** `exiftool -a -G1 image.jpg` lists every tag with its group.
+2. **Remove everything except the color profile:** `exiftool -all= -tagsfromfile @ -icc_profile image.jpg`
+3. **Remove the C2PA manifest:** `exiftool -JUMBF:all= image.jpg`
+4. **Verify:** run step 1 again and confirm no XMP, IPTC, EXIF or JUMBF groups remain.
+
+ExifTool writes a backup named `image.jpg_original` by default; add `-overwrite_original` once you trust your command. Support differs by format, so always verify the output.
+
+## Method 2: Re-encode from pixels (code)
+
+The most thorough approach is to decode the image and write a **new file from the pixel data only**. Most image libraries do not copy metadata unless you explicitly pass it through. With [Pillow](https://pillow.readthedocs.io/en/stable/) in Python, the idea is:
+
+1. Open the image and read its ICC profile (`im.info.get("icc_profile")`).
+2. Create a new image from the pixel data only.
+3. Save it, passing **only** the ICC profile (no `exif=`, no PNG text info).
+4. Verify with ExifTool or the Metadata Inspector.
+
+Two cautions. **JPEG to JPEG re-encoding is lossy**: each save loses a little quality, so use a high quality setting (90–95) or save as PNG/WebP lossless when quality matters. And **don't drop the ICC profile** unless you convert to sRGB first.
+
+## Method 3: BeverlyFlow Metadata Remover (no code)
+
+BeverlyFlow's [Metadata Remover](/tools/metadata-remover) rewrites each image from its decoded pixels, so the output contains no EXIF, IPTC, XMP or C2PA manifest, while keeping or converting the color profile so colors stay put. It shows a before/after metadata diff so you can see exactly what was removed, supports PNG, JPEG and WebP, and works for single files or [batches](/blog/batch-image-processing-for-agencies). Developers can call the same operation through the [API](/blog/beverlyflow-api-developer-guide) or [MCP](/blog/beverlyflow-mcp-claude-cursor).
+
+## Platform behavior: what happens to metadata when you upload
+
+Platforms differ, and they change their pipelines without notice, so treat this as a pattern rather than a rulebook:
+
+- **Social networks** commonly re-encode uploads and drop most metadata from the copy they serve, but some read it *before* stripping to decide whether to show an AI label.
+- **Messaging apps** often compress images and remove metadata, unless you send the file as a document.
+- **Stock and portfolio sites** may preserve IPTC fields such as creator and copyright, because their buyers rely on them.
+- **CMSs and image CDNs** vary: some strip by default for privacy and size, others keep everything.
+
+If labeling or attribution matters, test with one image on each platform you use and inspect the served file.
+
+## A privacy checklist before sharing an image
+
+1. Inspect the file and note anything personal: names, emails, device IDs, GPS, file paths.
+2. Check PNGs for prompts in text chunks.
+3. Decide what to keep: copyright and creator fields may be worth keeping; prompts and locations usually aren't.
+4. Remove the rest with your chosen method, keeping the ICC profile.
+5. Verify the final exported file.
+6. Disclose AI use where required, in the caption or contract, not just in the file.
+
+## Keeping the metadata you want
+
+Stripping isn't all-or-nothing. With ExifTool you can delete everything and then copy back selected tags (for example, copyright and creator) using `-tagsfromfile @` with a list of tag names. In code, you can write a fresh XMP or IPTC block with only the fields you choose. Clean and attributed is often the best outcome for professional work.
+
+## Metadata by file format
+
+Each format stores metadata differently, which is why one tool can work on JPEG and silently skip WebP:
+
+| Format | EXIF | XMP | IPTC | C2PA | Notes |
+|---|---|---|---|---|---|
+| JPEG | APP1 segment | APP1 segment | APP13 segment | APP11 (JUMBF) | Most widely supported by tools |
+| PNG | `eXIf` chunk | `iTXt` chunk | Usually via XMP | `caBX` chunk | Text chunks may hold prompts |
+| WebP | `EXIF` chunk | `XMP ` chunk | Usually via XMP | Dedicated chunk | Container defined by Google's RIFF spec |
+
+Sources: [W3C PNG specification](https://www.w3.org/TR/png-3/), [WebP container specification](https://developers.google.com/speed/webp/docs/riff_container), [C2PA specification](https://c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html). If you write your own stripping code, handle each container explicitly and test with real files from the generators you care about.
+
+## Next steps
+
+If you're doing this for more than a few files, read our [batch workflow for agencies](/blog/batch-image-processing-for-agencies) for a repeatable process with QA and logging. To understand what the C2PA manifest you're removing actually contains, see [C2PA and Content Credentials explained](/blog/c2pa-content-credentials-explained), and for what stays in the pixels afterwards, see [What Is SynthID?](/blog/what-is-synthid).
+
+<InlineCTA title="Strip metadata, keep your colors" body="Upload a PNG, JPEG or WebP you own. BeverlyFlow removes EXIF, IPTC, XMP and C2PA, keeps the color profile, and shows a metadata diff." href="/tools/metadata-remover" button="Remove metadata" />
+
+## Comparison: which method should you use?
+
+| | ExifTool | Re-encode in code | BeverlyFlow |
+|---|---|---|---|
+| Removes EXIF / IPTC / XMP | Yes | Yes | Yes |
+| Removes C2PA | Yes, via JUMBF group on supported types | Yes (not copied) | Yes |
+| Keeps pixels identical | Yes (no re-encode) | Only for lossless formats | Lossless for PNG/WebP lossless; high quality for JPEG |
+| Keeps ICC profile | With `-tagsfromfile @ -icc_profile` | If you pass it | Yes |
+| Batch | Yes (directories) | Yes (scripts) | Yes (web batch, API, MCP) |
+| Skill needed | Command line | Programming | None |
+
+## Common mistakes
+
+<Callout type="warning" title="Mistake 1: Losing the color profile">
+Stripping everything, including ICC, from a Display P3 image makes browsers assume sRGB, so reds and greens look duller. Keep the profile or convert to sRGB.
+</Callout>
+
+**Mistake 2: Assuming metadata removal removes watermarks.** It doesn't. [SynthID](/blog/what-is-synthid) and other invisible watermarks live in the pixels. A metadata-free Gemini or ChatGPT image can still be identified by Google's detector.
+
+**Mistake 3: Re-saving JPEGs many times.** Each lossy save adds artifacts. Strip once, from the highest-quality source.
+
+**Mistake 4: Not verifying.** Some apps write metadata back on export (for example, adding a software tag). Check the final file you actually publish.
+
+**Mistake 5: Forgetting the platform.** Many platforms strip metadata on upload anyway, but some read it first to apply labels. Know your platform's rules.
+
+## What metadata removal does not change
+
+- **Pixel watermarks** (SynthID and similar) remain.
+- **Visible watermarks** remain. See our [Gemini sparkle guide](/blog/gemini-sparkle-watermark-explained).
+- **Disclosure duties** remain. If a platform, client or law requires you to say an image is AI-generated, removing metadata doesn't change that. See our [EU AI Act explainer](/blog/eu-ai-act-ai-content-labeling).
+- **Copyright** remains. Removing rights information from someone else's work is a separate legal issue in many countries.
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- ExifTool (supported formats and the JUMBF/C2PA deletion note): https://exiftool.org/ ; documentation: https://exiftool.org/exiftool_pod.html
+- IPTC Photo Metadata standard: https://iptc.org/standards/photo-metadata/
+- IPTC Digital Source Type "trainedAlgorithmicMedia": https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia
+- C2PA Technical Specification 2.2: https://c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html
+- OpenAI Help Center, provenance signals: https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images
+- Gemini Apps Help, watermark settings: https://support.google.com/gemini/answer/17405358?hl=en
+- Pillow documentation: https://pillow.readthedocs.io/en/stable/
+- W3C PNG Specification (Third Edition): https://www.w3.org/TR/png-3/
+- Google, WebP container specification: https://developers.google.com/speed/webp/docs/riff_container
+- Google DeepMind, SynthID: https://deepmind.google/models/synthid/

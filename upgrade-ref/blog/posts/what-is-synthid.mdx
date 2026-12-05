@@ -1,0 +1,181 @@
+---
+title: "What Is SynthID? How Google's Invisible AI Watermark Works (2026 Guide)"
+seoTitle: "What Is SynthID? Google's AI Watermark Explained"
+slug: what-is-synthid
+description: "SynthID is Google DeepMind's invisible watermark for AI images, video, audio and text. How it works, who uses it, how to check for it, and its limits."
+category: Watermarks
+tags: [SynthID, Google DeepMind, invisible watermark, AI images, provenance]
+author: BeverlyFlow Team
+date: 2026-11-03
+updated: 2026-12-05
+readTime: 10
+cover: /blog/covers/what-is-synthid-1600.webp
+coverSmall: /blog/covers/what-is-synthid-800.webp
+coverAlt: "A floating photo print with a hidden grid of tiny blue dots revealed under a glass lens, illustrating an invisible watermark"
+ogImage: /blog/covers/what-is-synthid-og.jpg
+tldr: "SynthID is an invisible watermark that Google DeepMind embeds in content made by Google's AI models (and, since 2026, by partners such as OpenAI). It survives common edits like cropping and compression, it can only be verified by Google's detector, and a 'not found' result never proves an image is human-made."
+relatedTools: [synthid-remover, ai-image-scan, metadata-inspector]
+faq:
+  - q: "What is SynthID in simple terms?"
+    a: "SynthID is a hidden signal that Google DeepMind's technology weaves into AI-generated images, video, audio and text at the moment they are created. People cannot see or hear it, but Google's detector can recognise it later to say the content was made or edited with a supported AI tool."
+  - q: "Which AI tools add SynthID?"
+    a: "Google's own generative products (Gemini apps, Imagen, Veo, Lyria and others) add SynthID. In May 2026 OpenAI said images from ChatGPT, Codex and the OpenAI API now also carry SynthID, and Google lists NVIDIA, Kakao and (soon) Apple as detector partners."
+  - q: "How can I check if an image has SynthID?"
+    a: "Upload it to Google's SynthID Detector at synthid.com (sign-in required, roughly ten checks per day) or upload it to the Gemini app and ask whether it was created or edited with Google AI. Third-party sites cannot verify the pixel watermark because the detection key is not public."
+  - q: "Does SynthID survive screenshots, cropping or compression?"
+    a: "It is designed to. Google says the image watermark is built to withstand cropping, filters, frame-rate changes and lossy compression. It is not indestructible: academic work shows heavy regeneration or diffusion-based edits can weaken pixel watermarks, usually at some cost to image quality."
+  - q: "If SynthID is not detected, is the image real?"
+    a: "No. A negative result only means no supported watermark was found. The image could come from a generator that does not use SynthID, or the signal may have been weakened by editing. Treat 'not detected' as 'unknown', not as 'human-made'."
+  - q: "Is SynthID the same as C2PA Content Credentials?"
+    a: "No. SynthID lives inside the pixels (or audio samples, or token choices). C2PA Content Credentials are signed metadata attached to the file. Google and OpenAI use both together because metadata is easy to strip while a pixel watermark tends to survive."
+---
+
+**SynthID is Google DeepMind's invisible watermark for AI-generated content.** It is embedded directly into the pixels of images and video frames, into the waveform of audio, and into the word choices of text, at the moment the content is generated. Humans cannot perceive it, but Google's detector can recognise it later and say "this was made or edited with a supported AI tool."
+
+If you publish, edit or review images in 2026, SynthID matters more than it did a year ago. **Google says it has watermarked over 180 billion images and videos**, OpenAI now adds SynthID to ChatGPT images, and a public detector opened to everyone in October 2026. This guide explains what SynthID is, how it works at a high level, how to check for it, and where its limits are, with links to the primary sources.
+
+Key points at a glance:
+
+- **What it is:** an imperceptible watermark added during generation, not a label stuck on afterwards.
+- **Who adds it:** Google's AI products, plus partners such as OpenAI (images since May 2026).
+- **Who can read it:** only Google's detection service (synthid.com, Gemini, Search and Chrome). The key is not public.
+- **What "not detected" means:** unknown origin, not proof that something is real.
+- **How it relates to C2PA:** it is complementary. C2PA is signed metadata; SynthID is in the content itself.
+
+<StatGrid>
+  <Stat value="180B+" label="Images and videos watermarked with SynthID" source="Google, Oct 2026" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/" />
+  <Stat value="240,000 yrs" label="Of audio content watermarked" source="Google, Oct 2026" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/" />
+  <Stat value="1M+ / day" label="Verification requests across Search, Gemini and Chrome" source="Google, Oct 2026" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/" />
+  <Stat value="2023" label="Year SynthID launched" source="Google DeepMind" href="https://deepmind.google/models/synthid/" />
+  <Stat value="~10 / day" label="Approximate free checks per user on the public detector" source="Ars Technica, Oct 2026" href="https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/" />
+  <Stat value="May 2026" label="OpenAI starts adding SynthID to ChatGPT images" source="OpenAI" href="https://openai.com/index/advancing-content-provenance/" />
+</StatGrid>
+
+## What is SynthID?
+
+<Definition term="SynthID">
+A family of watermarking techniques from Google DeepMind that embeds an imperceptible, machine-detectable signal into AI-generated images, video, audio and text so that the content can later be identified as AI-generated or AI-edited.
+</Definition>
+
+Google describes SynthID as "our watermarking tool, designed specifically for AI-generated content," built to help people "identify AI-generated (or altered) content" ([Google DeepMind](https://deepmind.google/models/synthid/)). It was first announced for images in August 2023 ([DeepMind blog](https://deepmind.google/discover/blog/identifying-ai-generated-images-with-synthid/)) and has since expanded to audio, video and text.
+
+The important word is *embedded*. A visible watermark, like the Gemini sparkle in the corner of an image, sits on top of the picture. A metadata label, like a C2PA manifest, travels alongside the pixels in the file container. SynthID is different: **the signal is part of the pixel values themselves**, spread across the whole image in a way that does not visibly change it.
+
+## How does SynthID work?
+
+Google has not published every detail (that would make the watermark easier to attack), but the overall design is documented in its product pages and in a 2025 technical paper.
+
+### Images and video
+
+For images, SynthID uses deep learning models: one network embeds a watermark into the image, and a matching network detects it. According to the SynthID-Image paper, the system "has been used to watermark over ten billion images and video frames across Google's services" by the time of publication, and the authors benchmark an external variant (SynthID-O) against other post-hoc watermarking methods for both visual quality and robustness ([arXiv:2510.09263](https://arxiv.org/abs/2510.09263)).
+
+Google says the image and video watermark "doesn't change the image or video quality" and is "designed to stand up to modifications like cropping, adding filters, changing frame rates, or lossy compression" ([Google DeepMind](https://deepmind.google/models/synthid/)). For video, each frame (or segment) carries the signal, so a short clip cut from a longer one can still be checked.
+
+### Audio
+
+For audio generated with models such as Lyria, the watermark is embedded into the waveform. Google says it is inaudible and designed to survive noise, MP3 compression and speed changes.
+
+### Text
+
+Text works differently because there are no pixels. Large language models pick one token at a time from a probability distribution. **SynthID Text slightly adjusts those probabilities** using a secret key, so the final text carries a statistical pattern that a detector with the key can score. Google DeepMind published this method in *Nature* in October 2024 ([Dathathri et al., Nature](https://www.nature.com/articles/s41586-024-08025-4)) and released an open-source implementation ([google-deepmind/synthid-text](https://github.com/google-deepmind/synthid-text)). Text watermarks are weaker on short or heavily edited text, which the paper discusses openly.
+
+| Modality | Where the signal lives | Designed to survive | Main weakness |
+|---|---|---|---|
+| Images | Pixel values across the whole image | Cropping, filters, JPEG compression, resizing | Heavy regeneration or diffusion-based re-synthesis |
+| Video | Each frame / segment | Frame-rate changes, compression, trimming | Same as images, plus very short segments |
+| Audio | Waveform | Noise, MP3 compression, speed changes | Aggressive re-synthesis |
+| Text | Token choice probabilities | Light edits | Short texts, heavy paraphrasing, translation |
+
+## Which tools add SynthID in 2026?
+
+The list has grown quickly:
+
+- **Google products.** Gemini apps, Imagen, Veo, Lyria, Flow, NotebookLM audio and others. Google's Gemini help center states that "all AI-generated media created or edited with Gemini Apps includes an invisible SynthID watermark" ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)).
+- **OpenAI.** On May 19, 2026, OpenAI announced it was "adding durable cross-platform SynthID watermarking to images through a partnership with Google," starting with images generated through ChatGPT, Codex and the OpenAI API, and later expanded to audio ([OpenAI](https://openai.com/index/advancing-content-provenance/)).
+- **Detector partners.** Google's October 2026 announcement lists OpenAI, NVIDIA, Kakao and Apple as partners whose content the new detector can check ([Google](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/)).
+
+Note that turning off the *visible* Gemini sparkle (a setting Google added in August 2026) does not remove SynthID. The help page is explicit: the setting "only controls the visible watermark. It doesn't affect SynthID watermarks or Content Credentials" ([Gemini Apps Help](https://support.google.com/gemini/answer/17405358?hl=en)).
+
+## How do you check an image for SynthID?
+
+There are three official routes. All of them run on Google's side, because verifying the pixel watermark requires a detection key that Google does not publish.
+
+1. **SynthID Detector (synthid.com).** Since October 7, 2026, anyone can sign in with a Google, OpenAI or Apple account and upload an image, video or audio file. It reports whether a SynthID watermark from Google or a partner was found ([Google](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/)). Ars Technica reports a quota of roughly ten checks per day ([Ars Technica](https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/)).
+2. **The Gemini app.** Upload the file and ask "Was this created or edited with Google AI?" Image checks launched on November 20, 2025 ([Google](https://blog.google/innovation-and-ai/products/ai-image-verification-gemini-app/)).
+3. **Search and Chrome.** Google says its built-in verification in Search, Gemini and Chrome handles over a million requests a day.
+
+<Callout type="tip" title="Check the original file">
+Download the original image rather than a screenshot or a re-shared copy. Every re-encode is another chance for the signal to weaken, and screenshots throw away the metadata that tells you which tool to ask.
+</Callout>
+
+You can also check the **metadata** yourself. Many Google and OpenAI images also carry C2PA Content Credentials and IPTC fields that declare AI generation. BeverlyFlow's [Metadata Inspector](/tools/metadata-inspector) and [AI Image Scan](/tools/ai-image-scan) read those fields for free. They cannot read the SynthID pixel watermark itself; nobody outside Google can.
+
+## How reliable is SynthID?
+
+SynthID is one of the most robust production watermarks deployed today, but no watermark is perfect. Two things are true at once.
+
+**It is robust to everyday edits.** Crops, filters, resizing and normal JPEG compression are exactly the transformations it was designed for, and the SynthID-Image paper reports state-of-the-art robustness to common perturbations compared with other published methods.
+
+**It is not unbreakable.** Researchers have shown that pixel-level invisible watermarks in general can be weakened by "regeneration attacks," which add noise and then reconstruct the image with a denoiser or diffusion model ([Zhao et al., arXiv:2306.01953](https://arxiv.org/abs/2306.01953)). Others found a fundamental trade-off for low-perturbation watermarks between missed detections and false alarms under diffusion purification ([Saberi et al., arXiv:2310.00076](https://arxiv.org/abs/2310.00076)). The WAVES benchmark stress-tests many watermarks and finds vulnerabilities in several of them ([arXiv:2401.08573](https://arxiv.org/abs/2401.08573)). These papers do not test SynthID specifically, and Google designs against these threats, so treat them as a description of the field rather than a verdict on SynthID.
+
+Google itself limits detector access partly for this reason. Google engineers told Ars Technica that the daily quota exists "to prevent people from using the checks to develop SynthID removal tools."
+
+### What "detected" and "not detected" really mean
+
+| Result | What it tells you | What it does not tell you |
+|---|---|---|
+| SynthID detected | All or part of the file was made or edited with a supported AI tool | Who made it, whether the whole image is synthetic, whether its claims are true |
+| Not detected | No supported watermark was found | That the image is human-made. It may come from a tool without SynthID, or the signal may be weakened |
+| Unclear / inconclusive | The detector could not decide, often due to tiny or heavily processed images | Anything about origin |
+
+## SynthID vs C2PA vs visible watermarks
+
+These three layers are often confused. They solve different problems, and big providers now use all three.
+
+| | Visible watermark | C2PA Content Credentials | SynthID |
+|---|---|---|---|
+| Where it lives | On top of the pixels | In the file's metadata, cryptographically signed | Inside the pixels / samples / tokens |
+| Who can read it | Anyone, by eye | Anyone with a C2PA reader | Only Google's detector |
+| Carries detail | Just a mark | Rich history: tool, edits, signer | A yes/no style signal |
+| Survives screenshots | Often (unless cropped) | No | Usually |
+| Easy to remove | Cropping or inpainting | Re-saving or stripping metadata | Hard without visible quality changes |
+
+Read more in our guides to [C2PA Content Credentials](/blog/c2pa-content-credentials-explained) and [invisible vs visible watermarks](/blog/invisible-vs-visible-watermarks).
+
+## Why SynthID matters for creators and businesses
+
+For most people, SynthID is simply part of the background, but it has practical consequences:
+
+- **Platforms can label your posts.** If an image carries SynthID or C2PA signals, platforms that check for them may show an "AI info" or similar label.
+- **Clients may check.** Agencies and publishers increasingly run provenance checks before publishing.
+- **Regulation is catching up.** Since August 2, 2026, the EU AI Act requires providers of generative AI systems to mark outputs in a machine-readable way ([European Commission](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)). Watermarks such as SynthID are one way providers meet that duty. See our [EU AI Act explainer](/blog/eu-ai-act-ai-content-labeling).
+
+<InlineCTA title="See what your image is carrying" body="Run a free provenance scan: BeverlyFlow reads C2PA, IPTC and XMP AI markers and tells you which ones it found, so you know what you are working with before you publish." href="/tools/ai-image-scan" button="Scan an image free" />
+
+## Where BeverlyFlow fits, and where it doesn't
+
+BeverlyFlow offers a [SynthID remover](/tools/synthid-remover) that re-processes an image's pixels to weaken invisible watermark signals, alongside metadata removal and a [quality report](/tools/quality-report) that measures how much the image changed. We are deliberately plain about its limits:
+
+- **We cannot read SynthID.** Like everyone outside Google, we have no detector key. If you want to know whether a watermark is present, use Google's detector.
+- **We do not guarantee results.** Processing reduces watermark signals; it does not promise that any detector will return a particular answer.
+- **Quality is a trade-off.** Stronger processing changes more pixels. Our quality report shows PSNR and SSIM so you can see the change instead of guessing.
+
+<ResponsibleUse />
+
+Typical legitimate reasons people use these tools include cleaning images they own the rights to before client delivery, removing provenance data that exposes private workflow details, preparing assets where the AI origin is already disclosed in the caption or contract, and research or testing on their own content.
+
+<FAQ />
+
+## Sources
+
+- Google DeepMind, "SynthID": https://deepmind.google/models/synthid/
+- Google, "Google expands SynthID Detector for AI content" (Oct 7, 2026): https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/
+- Google, "How we're bringing AI image verification to the Gemini app" (Nov 20, 2025): https://blog.google/innovation-and-ai/products/ai-image-verification-gemini-app/
+- Gemini Apps Help, "Manage watermark settings in Gemini Apps": https://support.google.com/gemini/answer/17405358?hl=en
+- OpenAI, "Advancing content provenance for a safer, more transparent AI ecosystem" (May 19, 2026): https://openai.com/index/advancing-content-provenance/
+- Gowal et al., "SynthID-Image: Image watermarking at internet scale," arXiv:2510.09263: https://arxiv.org/abs/2510.09263
+- Dathathri et al., "Scalable watermarking for identifying large language model outputs," Nature (2024): https://www.nature.com/articles/s41586-024-08025-4
+- Zhao et al., "Invisible Image Watermarks Are Provably Removable Using Generative AI," arXiv:2306.01953: https://arxiv.org/abs/2306.01953
+- Saberi et al., "Robustness of AI-Image Detectors: Fundamental Limits and Practical Attacks," arXiv:2310.00076: https://arxiv.org/abs/2310.00076
+- An et al., "WAVES: Benchmarking the Robustness of Image Watermarks," arXiv:2401.08573: https://arxiv.org/abs/2401.08573
+- Ars Technica, "Google rolls out improved SynthID AI content detector" (Oct 7, 2026): https://arstechnica.com/ai/2026/10/google-rolls-out-improved-synthid-ai-content-detector-now-available-globally/

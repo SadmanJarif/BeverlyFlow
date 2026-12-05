@@ -1,0 +1,189 @@
+---
+title: "PSNR and SSIM Explained: How to Measure Image Quality After Editing or Cleaning"
+seoTitle: "PSNR and SSIM Explained: Measure Image Quality"
+slug: image-quality-psnr-ssim-guide
+description: "What PSNR and SSIM measure, how to read them, how to compute them, and why to check quality after any watermark or metadata processing."
+category: Guides
+tags: [PSNR, SSIM, image quality, LPIPS, quality report]
+author: BeverlyFlow Team
+date: 2026-11-30
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/image-quality-psnr-ssim-guide-1600.webp
+coverSmall: /blog/covers/image-quality-psnr-ssim-guide-800.webp
+coverAlt: "Two nearly identical mountain-lake photo tiles joined by a glass comparison slider, with a soft heatmap grid above"
+ogImage: /blog/covers/image-quality-psnr-ssim-guide-og.jpg
+tldr: "PSNR measures pixel-level error in decibels (higher is better; identical images are infinite). SSIM measures structural similarity from -1 to 1 (1 is identical) and tracks perceived quality better than PSNR. Use both, compare at the same resolution and color space, look at a difference map, and remember neither metric tells you whether a watermark or detector signal is gone."
+relatedTools: [quality-report, synthid-remover, image-resizer-converter]
+faq:
+  - q: "What is a good PSNR value?"
+    a: "For 8-bit images, typical PSNR values in lossy image and video compression fall between about 30 and 50 dB, with higher being better. Identical images have infinite PSNR. PSNR values are only comparable for the same image content and settings."
+  - q: "What is a good SSIM score?"
+    a: "SSIM ranges from -1 to 1, where 1 means structurally identical. Scores very close to 1 indicate changes that are usually hard to see, but the threshold for 'invisible' depends on content, viewing size and the SSIM variant used."
+  - q: "Which is better, PSNR or SSIM?"
+    a: "SSIM usually agrees with human judgement better than PSNR because it compares local luminance, contrast and structure rather than raw pixel error. In practice, report both, and add a perceptual metric like LPIPS when you need closer agreement with human perception."
+  - q: "How do I calculate PSNR and SSIM?"
+    a: "Use scikit-image's peak_signal_noise_ratio and structural_similarity functions in Python, FFmpeg's psnr and ssim filters on the command line, or BeverlyFlow's Quality Report, which computes both between your original and the processed file."
+  - q: "Does a high PSNR mean the watermark was removed?"
+    a: "No. PSNR and SSIM measure how much an image changed, not what changed. A tiny change can leave a watermark intact, and they cannot tell you whether any detector will respond. Only the relevant detector can answer that."
+---
+
+**PSNR and SSIM are the two standard numbers for "how much did this image change?"** PSNR (peak signal-to-noise ratio) measures pixel-level error in decibels: higher means closer to the original. SSIM (structural similarity) compares local brightness, contrast and structure on a scale up to 1: closer to 1 means more similar, and it tends to match what people actually notice better than PSNR does.
+
+If you resize, compress, convert, strip metadata or run any watermark-related processing, measuring both is the honest way to know what you traded for it. This guide explains the formulas in plain language, how to read the numbers, how to compute them, and the mistakes that make them meaningless.
+
+In brief:
+
+- **PSNR:** pixel error in dB; identical = infinite; for 8-bit lossy compression, 30–50 dB is the typical range.
+- **SSIM:** structural similarity, -1 to 1; 1 = identical; closer to human perception.
+- **Use both**, plus a difference map. Add LPIPS for perceptual research.
+- **Neither metric** tells you whether a watermark or detector signal is gone.
+
+<StatGrid>
+  <Stat value="30–50 dB" label="Typical PSNR range for 8-bit lossy image and video compression" source="Wikipedia (PSNR)" href="https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio" />
+  <Stat value="∞ dB" label="PSNR of two identical images (MSE = 0)" source="Definition" href="https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio" />
+  <Stat value="1.0" label="SSIM of two identical images" source="Wang et al., 2004" href="https://www.cns.nyu.edu/pub/eero/wang03-reprint.pdf" />
+  <Stat value="2004" label="SSIM published in IEEE Transactions on Image Processing" source="Wang et al." href="https://ieeexplore.ieee.org/document/1284395" />
+  <Stat value="255" label="Peak value (MAX) for 8-bit images in the PSNR formula" source="Definition" href="https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio" />
+  <Stat value="60 dB+" label="PSNR considered high quality for 12-bit images" source="Wikipedia (PSNR)" href="https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio" />
+</StatGrid>
+
+## What is PSNR?
+
+<Definition term="PSNR (peak signal-to-noise ratio)">
+A logarithmic measure of the ratio between the maximum possible pixel value and the mean squared error between two images: PSNR = 10 · log10(MAX² / MSE), expressed in decibels.
+</Definition>
+
+The recipe:
+
+1. Subtract the processed image from the original, pixel by pixel.
+2. Square each difference and average them all: that's the **MSE** (mean squared error).
+3. Divide MAX² by the MSE (MAX = 255 for 8-bit images) and take 10 × log10 of the result.
+
+Because it's logarithmic, every +10 dB means the mean squared error dropped by a factor of 10. Identical images have MSE = 0, so PSNR is infinite. According to the commonly cited reference range, "typical values for the PSNR in lossy image and video compression are between 30 and 50 dB, provided the bit depth is 8 bits, where higher is better" ([Wikipedia](https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio)).
+
+**PSNR's weakness:** it treats every pixel error equally. A slight brightness shift across the whole image (barely noticeable) can score worse than a small, ugly artifact on someone's face (very noticeable). That's why it correlates only loosely with human judgement.
+
+## What is SSIM?
+
+<Definition term="SSIM (structural similarity index measure)">
+A perceptual metric introduced by Wang, Bovik, Sheikh and Simoncelli (2004) that compares two images in small windows using three terms (luminance, contrast and structure) and averages the result. A score of 1 means identical.
+</Definition>
+
+SSIM was designed around the idea that human vision is tuned to **structure**: edges, textures and patterns. Instead of comparing pixels one at a time, it slides a small window across both images and compares local means (luminance), local variances (contrast) and local correlation (structure) ([Wang et al., 2004](https://www.cns.nyu.edu/pub/eero/wang03-reprint.pdf); [IEEE](https://ieeexplore.ieee.org/document/1284395)). The scores are averaged into a single number, theoretically from -1 to 1, though in practice it's between 0 and 1 for related images.
+
+Variants exist: **MS-SSIM** (multi-scale) evaluates at several resolutions and is often preferred for high-resolution images. Always note which variant and settings you use.
+
+## PSNR vs SSIM vs perceptual metrics
+
+| | PSNR | SSIM | LPIPS (learned perceptual) |
+|---|---|---|---|
+| Measures | Pixel error energy | Local luminance, contrast, structure | Distance between deep-network features |
+| Scale | dB, 0 to ∞ (higher = better) | -1 to 1 (higher = better) | 0 upward (lower = better) |
+| Matches human judgement | Loosely | Better | Usually best of the three |
+| Speed | Very fast | Fast | Slower (needs a neural network) |
+| Easy to explain | Yes | Mostly | Not really |
+| Good for | Codec tuning, sanity checks | Everyday quality reports | Research, fine-grained comparisons |
+
+LPIPS was introduced in "The Unreasonable Effectiveness of Deep Features as a Perceptual Metric" ([Zhang et al., arXiv:1801.03924](https://arxiv.org/abs/1801.03924)). For most product use, PSNR + SSIM + a visual difference map is enough.
+
+## How to read the numbers
+
+There is no universal "invisible" threshold. It depends on content (noise hides changes; flat skies reveal them), display size and viewing distance. Some practical rules we use internally, **as heuristics, not standards**:
+
+| Observation | What it usually means |
+|---|---|
+| PSNR rises and SSIM stays very close to 1 | Small, spread-out changes. Usually hard to see at normal size |
+| PSNR low but SSIM high | A uniform shift (brightness, color) more than structural damage. Check colors and ICC profile |
+| PSNR okay but SSIM noticeably lower | Structural changes such as blur, ringing or texture loss. Zoom in on edges and faces |
+| Both low | Significant visible change. Inspect before publishing |
+
+Always confirm with your eyes: view at 100% and 200%, and look at a **difference map** (the absolute difference image, amplified) to see *where* the changes are.
+
+## How to compute PSNR and SSIM
+
+### In Python (scikit-image)
+
+[scikit-image](https://scikit-image.org/docs/stable/api/skimage.metrics.html) provides `skimage.metrics.peak_signal_noise_ratio` and `skimage.metrics.structural_similarity`. Load both images as arrays of the same shape and dtype, then:
+
+1. Call `peak_signal_noise_ratio(original, processed, data_range=255)`.
+2. Call `structural_similarity(original, processed, channel_axis=-1, data_range=255)` for color images.
+3. Record both, with the settings you used.
+
+### On the command line (FFmpeg)
+
+[FFmpeg](https://ffmpeg.org/ffmpeg-filters.html) has `psnr` and `ssim` filters that compare two inputs and print per-channel and average scores. It's convenient for batches and video.
+
+### In the browser (BeverlyFlow)
+
+BeverlyFlow's [Quality Report](/tools/quality-report) computes PSNR and SSIM between your original and any processed output, shows a side-by-side slider and a difference heatmap, and is attached to results from our [SynthID remover](/tools/synthid-remover) and [AI-detection cleaner](/tools/ai-detection-cleaner), so you see the quality cost of each run instead of trusting a marketing number.
+
+## A worked example: reading a quality report
+
+Suppose you resize a 2048px image to 1024px, convert it to WebP, and also run a light pixel-processing pass. Your quality report compares the processed file with the original, resized to the same 1024px for a fair comparison. You see a solid PSNR, an SSIM very close to 1, and a difference heatmap that shows faint, evenly spread changes with slightly more activity along high-contrast edges.
+
+How to read it:
+
+- **High SSIM, even heatmap:** structure is intact; changes are spread thinly. Likely fine for web use.
+- **Edge-concentrated differences:** check text, logos and fine hair at 200% zoom; these are where artifacts show first.
+- **A hotspot in one region:** something local happened (for example, a corner where a visible mark was removed). Inspect that area specifically.
+
+Now suppose a second run at a stronger setting shows SSIM dropping noticeably and the heatmap lighting up across textured areas like foliage. That's your cue to compare both versions side by side and choose the gentler one unless there's a reason not to.
+
+## Setting thresholds for a team
+
+If several people process images, agree on review triggers rather than rigid pass/fail rules:
+
+1. **Pick representative test images** (portrait, landscape, text-heavy graphic, product shot).
+2. **Process them at each setting you plan to use** and record PSNR and SSIM.
+3. **Have two or three people review** the outputs at 100% and mark which are acceptable.
+4. **Set review triggers** just above the scores where reviewers started noticing problems.
+5. **Revisit** whenever you change tools, settings or content type.
+
+## Glossary
+
+- **MSE:** mean squared error between two images, the core of PSNR.
+- **dB (decibel):** a logarithmic unit; +10 dB means ten times less error energy.
+- **Data range:** the maximum possible pixel value range (255 for 8-bit), which must match your data.
+- **Difference map:** an image of absolute per-pixel differences, often amplified for visibility.
+- **MS-SSIM:** multi-scale SSIM, evaluated at several resolutions.
+- **LPIPS:** a learned perceptual distance based on deep-network features.
+
+## Quick answers
+
+- **Higher PSNR is better**; identical images are infinite.
+- **SSIM closer to 1 is better**; 1 means identical.
+- **Compare like with like**: same size, color space and alignment.
+- **Always look** at the images and a difference map, not just the numbers.
+
+<InlineCTA title="Measure, don't guess" body="Upload an original and a processed version to get PSNR, SSIM, a difference heatmap and a before/after slider. Free." href="/tools/quality-report" button="Open the Quality Report" />
+
+## Common mistakes that make the numbers meaningless
+
+1. **Different sizes.** You can't compare a 2048px original with a 1024px output directly. Resize one to match (and note it), or compare at the processed resolution.
+2. **Different color spaces.** Comparing a Display P3 original against an sRGB output measures the color conversion, not the edit. Convert both to the same space first.
+3. **Alpha channels.** Transparent PNGs need consistent handling of the alpha channel; flatten both onto the same background or compare RGB only.
+4. **Cropping or shifting.** A one-pixel shift tanks PSNR and SSIM even if nothing visible changed. Align images first.
+5. **Comparing different images.** PSNR/SSIM values are only comparable across the *same* source content. A 38 dB result on a noisy photo and on a flat illustration mean different things.
+6. **Reporting one number.** Always include both metrics, the variant (SSIM vs MS-SSIM), and the resolution.
+
+## Why quality reports matter for watermark and detection tools
+
+Any process that changes pixels, whether resizing, compression or watermark-related re-processing, has a quality cost. Some services in this market publish impressive-sounding quality claims without showing how they were measured. We think the right approach is boring and verifiable: **compute PSNR and SSIM on the actual image you processed, show the difference map, and let you decide.**
+
+<Callout type="note" title="What quality metrics can't tell you">
+PSNR and SSIM measure *how much* an image changed, not *what* changed. They can't tell you whether a SynthID watermark is still present, whether C2PA metadata was removed, or how a classifier will score the image. Use the right tool for each question: Google's detector for SynthID, a metadata reader for C2PA, and quality metrics for fidelity.
+</Callout>
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- Wikipedia, "Peak signal-to-noise ratio": https://en.wikipedia.org/wiki/Peak_signal-to-noise_ratio
+- Wikipedia, "Structural similarity index measure": https://en.wikipedia.org/wiki/Structural_similarity_index_measure
+- Wang, Bovik, Sheikh, Simoncelli, "Image Quality Assessment: From Error Visibility to Structural Similarity," IEEE TIP 2004 (PDF): https://www.cns.nyu.edu/pub/eero/wang03-reprint.pdf ; IEEE Xplore: https://ieeexplore.ieee.org/document/1284395
+- Zhang et al., "The Unreasonable Effectiveness of Deep Features as a Perceptual Metric" (LPIPS): https://arxiv.org/abs/1801.03924
+- scikit-image metrics API: https://scikit-image.org/docs/stable/api/skimage.metrics.html
+- FFmpeg filters documentation: https://ffmpeg.org/ffmpeg-filters.html

@@ -1,0 +1,243 @@
+---
+title: "Use BeverlyFlow Inside Claude Code, Cursor, Codex and VS Code with MCP"
+seoTitle: "BeverlyFlow MCP for Claude Code, Cursor & Codex"
+slug: beverlyflow-mcp-claude-cursor
+description: "Connect BeverlyFlow's remote MCP server to Claude Code, Cursor, Codex or VS Code in two minutes, then clean images and metadata by asking your AI agent."
+category: Developers
+tags: [MCP, Model Context Protocol, Claude Code, Cursor, Codex, AI agents]
+author: BeverlyFlow Team
+date: 2026-12-03
+updated: 2026-12-05
+readTime: 9
+cover: /blog/covers/beverlyflow-mcp-claude-cursor-1600.webp
+coverSmall: /blog/covers/beverlyflow-mcp-claude-cursor-800.webp
+coverAlt: "A glowing glass hub with rounded app tiles for chat, terminal, cursor and a puzzle piece plugged in by light cables"
+ogImage: /blog/covers/beverlyflow-mcp-claude-cursor-og.jpg
+tldr: "BeverlyFlow runs a remote MCP server at https://beverlyflow.xyz/api/mcp (Streamable HTTP). Add it to Claude Code, Cursor, Codex or VS Code with your bf_ API key as a Bearer token, and your agent gets five tools: get_account, create_upload, remove_watermark, get_removal and list_removals. Credit-spending calls ask for confirmation, and the same key and credits work for the REST API."
+relatedTools: [synthid-remover, metadata-remover, batch]
+faq:
+  - q: "What is MCP?"
+    a: "The Model Context Protocol is an open standard, introduced by Anthropic in November 2024, that lets AI applications connect to external tools and data through a common interface. An MCP server exposes tools; an MCP client such as Claude Code or Cursor lets the model call them."
+  - q: "What is the BeverlyFlow MCP server URL?"
+    a: "https://beverlyflow.xyz/api/mcp. It uses the Streamable HTTP transport and authenticates with your BeverlyFlow API key sent as Authorization: Bearer bf_your_key."
+  - q: "Which tools does the BeverlyFlow MCP server provide?"
+    a: "get_account (plan and credits), create_upload (reserve an upload and get a ready-to-run curl PUT command), remove_watermark (start a credit-spending removal), get_removal (status plus a short-lived signed download link) and list_removals (recent jobs). New tools appear in the server's tool list as they launch."
+  - q: "Will my AI agent spend credits without asking?"
+    a: "The remove_watermark tool is marked as credit-spending and its description tells the host to confirm before running. Most MCP clients also ask you to approve tool calls. Check your client's approval settings."
+  - q: "Can I use the same API key for MCP and the REST API?"
+    a: "Yes. One bf_ key works for both, and both draw from the same credit balance with the same automatic refunds on failure."
+  - q: "My MCP client only supports local stdio servers. Can I still connect?"
+    a: "Yes, with a bridge such as the open-source mcp-remote package, which connects a stdio-only client to a remote server and can send custom headers like Authorization."
+---
+
+**BeverlyFlow has a remote MCP server, so you can clean images by asking your AI coding agent.** Add `https://beverlyflow.xyz/api/mcp` to Claude Code, Cursor, Codex or VS Code with your API key, and the agent can check your credits, upload local files, run removals, and download the results, all from a chat prompt.
+
+This guide explains what MCP is, gives copy-paste setup for each client, lists the tools, and shows example prompts and safe-use tips.
+
+Quick setup:
+
+- **Server URL:** `https://beverlyflow.xyz/api/mcp` (Streamable HTTP)
+- **Auth:** `Authorization: Bearer bf_your_api_key` (create one in Dashboard > API keys)
+- **Tools:** `get_account`, `create_upload`, `remove_watermark`, `get_removal`, `list_removals`
+- **Credits:** shared with the website and REST API; failed jobs are refunded automatically
+
+<StatGrid>
+  <Stat value="Nov 2024" label="Anthropic introduces the Model Context Protocol" source="Anthropic" href="https://www.anthropic.com/news/model-context-protocol" />
+  <Stat value="Streamable HTTP" label="Standard remote transport used by BeverlyFlow" source="MCP specification" href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports" />
+  <Stat value="5 tools" label="Exposed by the BeverlyFlow MCP server today" source="BeverlyFlow" href="/mcp" />
+  <Stat value="1 key" label="Same bf_ key for MCP and REST" source="BeverlyFlow" href="/docs" />
+  <Stat value="4 clients" label="Covered in this guide: Claude Code, Cursor, Codex, VS Code" source="Client docs" href="https://modelcontextprotocol.io/" />
+  <Stat value="Confirm first" label="Credit-spending tool asks the host to confirm" source="BeverlyFlow" href="/mcp" />
+</StatGrid>
+
+## What is MCP?
+
+<Definition term="Model Context Protocol (MCP)">
+An open protocol that standardizes how AI applications connect to external tools and data sources. Servers expose tools, resources and prompts; clients (such as Claude Code, Cursor or VS Code) let a model discover and call them.
+</Definition>
+
+Anthropic introduced MCP in November 2024 as "an open standard for connecting AI assistants to the systems where data lives" ([Anthropic](https://www.anthropic.com/news/model-context-protocol)), and it has since been adopted by most major AI coding tools. The specification defines two standard transports: **stdio** for local servers and **Streamable HTTP** for remote ones ([MCP specification](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)). BeverlyFlow uses Streamable HTTP, so there's nothing to install: you just point your client at a URL.
+
+## Before you start: create an API key
+
+1. Sign in and open **Dashboard > API keys**.
+2. Click **Create API key**, name it (for example, "cursor-laptop") and copy it. It's shown once.
+3. Store it in an environment variable such as `BEVERLYFLOW_API_KEY`.
+
+Use a separate key per machine or tool, so you can revoke one without breaking the others.
+
+## Setup: Claude Code
+
+Claude Code adds remote servers with `claude mcp add --transport http` ([Claude Code docs](https://docs.anthropic.com/en/docs/claude-code/mcp)):
+
+```bash
+claude mcp add --transport http beverlyflow https://beverlyflow.xyz/api/mcp \
+  --header "Authorization: Bearer $BEVERLYFLOW_API_KEY"
+```
+
+Run `claude mcp list` to confirm it's connected, then ask Claude to "check my BeverlyFlow credits."
+
+## Setup: Cursor
+
+Add this to `.cursor/mcp.json` in your project (or the global Cursor MCP settings) ([Cursor docs](https://cursor.com/docs/context/mcp)):
+
+```json
+{
+  "mcpServers": {
+    "beverlyflow": {
+      "url": "https://beverlyflow.xyz/api/mcp",
+      "headers": { "Authorization": "Bearer bf_your_api_key" }
+    }
+  }
+}
+```
+
+Avoid committing a project-level file that contains your key. Use the global settings, or keep the file out of version control.
+
+## Setup: Codex
+
+Codex reads MCP servers from `~/.codex/config.toml` and can take the bearer token from an environment variable ([Codex docs](https://developers.openai.com/codex/mcp)):
+
+```toml
+[mcp_servers.beverlyflow]
+url = "https://beverlyflow.xyz/api/mcp"
+bearer_token_env_var = "BEVERLYFLOW_API_KEY"
+```
+
+## Setup: VS Code (Copilot agent mode)
+
+VS Code supports HTTP MCP servers in an `mcp.json` file ([VS Code docs](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)). A typical entry:
+
+```json
+{
+  "servers": {
+    "beverlyflow": {
+      "type": "http",
+      "url": "https://beverlyflow.xyz/api/mcp",
+      "headers": { "Authorization": "Bearer ${env:BEVERLYFLOW_API_KEY}" }
+    }
+  }
+}
+```
+
+Check the VS Code documentation for the current file location and input-variable syntax for secrets.
+
+## Setup: clients that only support stdio
+
+Some MCP clients can only launch local (stdio) servers. The open-source [mcp-remote](https://github.com/punkpeye/mcp-remote) bridge connects them to a remote server and can pass custom headers with `--header`. Configure the client to run `npx mcp-remote https://beverlyflow.xyz/api/mcp --header "Authorization: Bearer ..."`, following the bridge's README for the exact syntax.
+
+## The tools your agent gets
+
+| Tool | What it does | Spends credits |
+|---|---|---|
+| `get_account` | Returns your email, plan and remaining credits | No |
+| `create_upload` | Reserves a one-time upload slot for a local file and returns a ready-to-run `curl` PUT command | No |
+| `remove_watermark` | Starts watermark and C2PA removal on an uploaded file; the host should confirm first | Yes |
+| `get_removal` | Checks status and returns a short-lived signed download link when finished | No |
+| `list_removals` | Lists recent removals with status and credit cost | No |
+
+Each tool maps one-to-one to the [REST API](/blog/beverlyflow-api-developer-guide), so anything your agent does can later be turned into a script. As we launch new tools (metadata inspection, quality reports and more), they appear in the server's tool list automatically; your client will pick them up on reconnect.
+
+## How a typical run works
+
+When you ask "Clean `./assets/hero.png` with BeverlyFlow and save it to `./assets/clean/`", a well-behaved agent will:
+
+1. Call `get_account` to confirm you have enough credits.
+2. Check the file's size and MIME type locally, then call `create_upload`.
+3. Run the returned `curl` command to PUT the file (your client will usually ask permission to run shell commands).
+4. Call `remove_watermark` and ask you to confirm the credit spend.
+5. Poll `get_removal` until it succeeds, then download the result to the target folder.
+
+## Example prompts
+
+- "Check my BeverlyFlow credit balance."
+- "Clean every PNG in `./public/hero/` with BeverlyFlow and save the outputs to `./public/clean/`, keeping the same filenames. Ask me before spending credits."
+- "Upload `./exports/banner.png` to BeverlyFlow, run a removal, download the result and tell me the new file's dimensions."
+- "List my last 10 BeverlyFlow removals and download any that succeeded but haven't expired."
+
+<Callout type="tip" title="Pair it with a quality check">
+After a batch, ask the agent to open a few results in BeverlyFlow's [Quality Report](/tools/quality-report), or compute PSNR/SSIM locally, so you see how much each image changed. See our [quality guide](/blog/image-quality-psnr-ssim-guide).
+</Callout>
+
+## Security and safe use
+
+- **Treat the key like a password.** Prefer environment variables over hard-coded keys, and never commit them.
+- **Keep tool approvals on** for credit-spending tools. Most clients let you require confirmation per call.
+- **Scope your prompts.** Name the exact folder or file; don't ask an agent to "clean everything."
+- **Review shell commands** the agent proposes, especially the upload `curl` command, before approving.
+- **Revoke unused keys** in Dashboard > API keys.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| 401 Unauthorized | Missing or wrong header, or revoked key | Re-check `Authorization: Bearer bf_...` |
+| Tools don't appear | Client didn't reconnect after config change | Restart the client or reload MCP servers |
+| Insufficient credits | Balance too low for the job | Top up, then retry the same upload |
+| Upload expired | More than 15 minutes between reserving and starting | Call `create_upload` again |
+| Download link expired | Signed links are short-lived | Call `get_removal` again for a fresh link |
+
+## Why use MCP instead of the REST API?
+
+Both reach the same backend with the same key and credits. The difference is who drives:
+
+| | REST API | MCP |
+|---|---|---|
+| Who calls it | Your code | Your AI agent, on your instruction |
+| Best for | Production pipelines, CMS hooks, scheduled jobs | Ad-hoc tasks, prototyping, one-off batches while coding |
+| Setup | Write a client or generate one from OpenAPI | Paste a config block |
+| Control | Exact, reviewed code | Natural-language prompts plus approvals |
+| Repeatability | High | Medium (save prompts, or ask the agent to write a script) |
+
+A common pattern is to **start with MCP** to explore ("clean these five images and show me the quality report"), then ask the agent to **write a script against the REST API** once the workflow is settled. Because the tools map one-to-one to the API, that translation is straightforward.
+
+## Writing good prompts for image tasks
+
+Agents do better with specific, bounded instructions:
+
+- **Name exact paths** for inputs and outputs, and say whether to overwrite.
+- **State the operations** you want, in order (for example, "remove the Gemini sparkle, then strip metadata, then convert to WebP").
+- **Set limits**: "Process at most 20 files" or "Stop if my credit balance drops below 50."
+- **Ask for a summary**: "When done, list each file with its status and credits used."
+- **Require confirmation** for anything that spends credits, even if your client already asks.
+
+## Team setup
+
+For a team, give each developer **their own API key** rather than sharing one. That keeps usage attributable, lets you revoke access for a single person, and avoids one leaked key affecting everyone. If several people share a credit pool, agree on prompt limits (for example, "no batches over 50 images without a ticket") and review usage in the dashboard.
+
+## What the agent can and can't do
+
+The MCP server gives your agent the same capabilities as the API, not more. It can't read files your client doesn't give it access to, can't exceed your credit balance, and can't bypass rate limits. It also can't tell you whether a SynthID watermark is present; only Google's detector can do that. Read [What Is SynthID?](/blog/what-is-synthid) for the details.
+
+## Frequently seen agent behaviors (and how to steer them)
+
+**The agent wants to read every file in your project.** Give it explicit paths and tell it to touch nothing else.
+
+**The agent tries to base64 the image into a tool call.** BeverlyFlow's upload flow avoids that: `create_upload` returns a ready-to-run `curl` PUT command so the bytes go straight from disk to storage. If an agent tries another approach, remind it to use the returned command.
+
+**The agent polls too fast.** Ask it to wait a couple of seconds between `get_removal` calls; jobs take a little while, and fast polling only adds noise.
+
+**The agent forgets to download.** Signed download links are short-lived by design. Ask it to download immediately after success, or call `get_removal` again for a fresh link.
+
+**The agent summarizes instead of acting.** Some clients default to planning mode. Switch to agent mode, or say "go ahead and run it, asking me before spending credits."
+
+## Next steps
+
+After your first successful run, save the prompts that worked into your project's README or your client's saved-prompts feature, so teammates can reuse them. When a workflow becomes routine, ask the agent to turn it into a script using the [REST API guide](/blog/beverlyflow-api-developer-guide), and add a quality check step with the [Quality Report](/tools/quality-report). For background on what the tools change, read [What Is SynthID?](/blog/what-is-synthid) and our [metadata removal guide](/blog/remove-ai-image-metadata-exif-xmp-c2pa).
+
+<InlineCTA title="Connect your agent in two minutes" body="Create a bf_ API key, paste the config for your client from our MCP page, and ask your agent to check your BeverlyFlow credits." href="/mcp" button="Open the MCP setup page" />
+
+<ResponsibleUse />
+
+<FAQ />
+
+## Sources
+
+- Anthropic, "Introducing the Model Context Protocol" (Nov 2024): https://www.anthropic.com/news/model-context-protocol
+- Model Context Protocol: https://modelcontextprotocol.io/ ; Transports: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
+- Claude Code MCP docs: https://docs.anthropic.com/en/docs/claude-code/mcp
+- Cursor MCP docs: https://cursor.com/docs/context/mcp
+- OpenAI Codex MCP docs: https://developers.openai.com/codex/mcp
+- VS Code MCP servers docs: https://code.visualstudio.com/docs/copilot/chat/mcp-servers
+- mcp-remote: https://github.com/punkpeye/mcp-remote
+- BeverlyFlow MCP page: https://beverlyflow.xyz/mcp ; API docs: https://beverlyflow.xyz/docs
