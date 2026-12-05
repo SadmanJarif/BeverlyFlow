@@ -1,0 +1,112 @@
+[
+ {
+  "cls": "hm-card hm-notif",
+  "y": 1159,
+  "w": 286,
+  "h": 126,
+  "bg": "linear-gradient(135deg, rgba(24, 18, 40, 0.94), rgba(32, 20, 48, 0.95) 55%, rgba(42, 23, 56, 0.94))",
+  "border": "1px solid rgba(255, 255, 255, 0.11)",
+  "radius": "18.5735px",
+  "shadow": "rgba(255, 255, 255, 0.11) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.52) 0px 11.8195px 30.393px 0px",
+  "text": "Automation completed!Weekly client repor"
+ },
+ {
+  "cls": "hm-card hm-connect",
+  "y": 1292,
+  "w": 286,
+  "h": 429,
+  "bg": "linear-gradient(rgba(16, 21, 35, 0.96), rgba(15, 22, 38, 0.96) 32%, rgba(16, 28, 49, 0.96), rgba(18, 35, 60, 0.96))",
+  "border": "1px solid rgba(255, 255, 255, 0.11)",
+  "radius": "18.5735px",
+  "shadow": "rgba(255, 255, 255, 0.11) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.52) 0px 11.8195px 30.393px 0px",
+  "text": "Connect yourTools Now.120+ integrations "
+ },
+ {
+  "cls": "hm-card hm-automate",
+  "y": 1159,
+  "w": 529,
+  "h": 423,
+  "bg": "linear-gradient(168deg, rgb(16, 23, 44), rgb(21, 27, 56) 46%, rgb(29, 30, 72) 78%, rgb(37, 31, 88))",
+  "border": "1px solid rgba(255, 255, 255, 0.11)",
+  "radius": "18.5735px",
+  "shadow": "rgba(255, 255, 255, 0.11) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.52) 0px 11.8195px 30.393px 0px",
+  "text": "Automate your work.Focus on what matters"
+ },
+ {
+  "cls": "hm-card hm-insights",
+  "y": 1159,
+  "w": 328,
+  "h": 423,
+  "bg": "linear-gradient(rgba(18, 21, 35, 0.96), rgba(11, 14, 24, 0.98))",
+  "border": "1px solid rgba(255, 255, 255, 0.11)",
+  "radius": "18.5735px",
+  "shadow": "rgba(255, 255, 255, 0.11) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.52) 0px 11.8195px 30.393px 0px",
+  "text": "Productivity Insights48 hourssaved this "
+ },
+ {
+  "cls": "relative w-full rounded-[17px] border border-white/[0.08] group-hover:border-white/[0.15] bg-gradient-to-b from-[#121524] via-[#0d101b] to-[#090b13] p-6 flex flex-col justify-between overflow-hidden t",
+  "y": 2798,
+  "w": 359,
+  "h": 343,
+  "bg": "linear-gradient(in oklab, rgb(18, 21, 36) 0%, rgb(13, 16, 27) 50%, rgb(9, 11, 19) 100%)",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+  "radius": "17px",
+  "shadow": "none",
+  "text": "Custom AI ChatbotsDesign intelligent ass"
+ },
+ {
+  "cls": "relative w-full rounded-[17px] border border-white/[0.08] group-hover:border-white/[0.15] bg-gradient-to-b from-[#121524] via-[#0d101b] to-[#090b13] p-6 flex flex-col justify-between overflow-hidden t",
+  "y": 2798,
+  "w": 359,
+  "h": 343,
+  "bg": "linear-gradient(in oklab, rgb(18, 21, 36) 0%, rgb(13, 16, 27) 50%, rgb(9, 11, 19) 100%)",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+  "radius": "17px",
+  "shadow": "none",
+  "text": "Aug Total10Major optimizationsMTWTFSS122"
+ },
+ {
+  "cls": "outcome-gradient-card relative rounded-[18px] border border-[#8b5cf6]/50 hover:border-[#a78bfa] p-5 sm:p-7 shadow-[0_24px_65px_rgba(109,40,217,0.35)] hover:shadow-[0_28px_75px_rgba(124,58,237,0.48)] h",
+  "y": 4626,
+  "w": 568,
+  "h": 381,
+  "bg": "linear-gradient(rgb(7, 8, 20) 0%, rgb(29, 22, 84) 38%, rgb(91, 61, 245) 78%, rgb(167, 139, 250) 100%)",
+  "border": "1px solid rgba(139, 92, 246, 0.5)",
+  "radius": "18px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(109, 40, 217, 0.35) 0px 24px 65px 0px",
+  "text": "The Outcome With AI AgentsAUTONOMOUS SCA"
+ },
+ {
+  "cls": "group relative min-w-0 overflow-hidden rounded-[18px] border border-white/[0.08] hover:border-[#8b5cf6]/45 bg-gradient-to-b from-[#13141b]/95 via-[#0e0f14]/98 to-[#090a0e]/98 shadow-[inset_0_1px_0_0_r",
+  "y": 5688,
+  "w": 373,
+  "h": 305,
+  "bg": "linear-gradient(oklab(0.193482 0.0021245 -0.0140382 / 0.95) 0%, oklab(0.16969 0.00116038 -0.0104791 / 0.98) 50%, oklab(0.14557 0.000594996 -0.00881782 / 0.98) 100%)",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+  "radius": "18px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.65) 0px 18px 45px 0px",
+  "text": "$27BBusiness growth92% of users500K+ key"
+ },
+ {
+  "cls": "agent-stage-gradient lg:col-span-6 relative rounded-[22px] p-5 sm:p-10 min-h-[370px] sm:min-h-[440px] flex flex-col items-center justify-center overflow-hidden border border-[#8b5cf6]/50 hover:border-",
+  "y": 6473,
+  "w": 556,
+  "h": 440,
+  "bg": "linear-gradient(rgb(7, 8, 20) 0%, rgb(29, 21, 89) 36%, rgb(91, 61, 245) 72%, rgb(196, 181, 253) 100%)",
+  "border": "1px solid rgba(139, 92, 246, 0.5)",
+  "radius": "22px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(109, 40, 217, 0.34) 0px 24px 70px 0px",
+  "text": "AgentOS HeyDots:LIVEUnderstand contextFo"
+ },
+ {
+  "cls": "lg:col-span-5 relative rounded-[20px] p-5 sm:p-8 min-h-[300px] sm:min-h-[360px] flex items-center justify-center overflow-hidden border transition-all duration-500 ease-out agent-stage-reached border-",
+  "y": 7900,
+  "w": 465,
+  "h": 360,
+  "bg": "linear-gradient(rgb(7, 8, 20) 0%, rgb(29, 21, 89) 38%, rgb(91, 61, 245) 75%, rgb(196, 181, 253) 100%)",
+  "border": "1px solid rgba(139, 92, 246, 0.55)",
+  "radius": "20px",
+  "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(109, 40, 217, 0.34) 0px 24px 64px 0px",
+  "text": "INPUTInbound Lead\u2193VALIDATIONData Check\u2193D"
+ }
+]
