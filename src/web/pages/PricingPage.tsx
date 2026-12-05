@@ -70,12 +70,12 @@ export function PricingPage() {
                 <Zap className="h-4 w-4" />
               </div>
               <h3 className="mt-4 text-[16px] font-bold text-white">
-                5 credits per image or minute of audio
+                1–5 credits per image
               </h3>
               <p className="mt-2 text-[13px] text-slate-300 leading-relaxed">
-                API &amp; MCP runs use 5 credits per image, 5 credits per started minute of audio
-                (up to 5 min), and 15 credits per started second of video (up to 30 s). Failed jobs
-                refund automatically.
+                Web visible logo removal uses 1 credit, Deep Clean uses 3 credits, and REST API /
+                MCP image passes use 5 credits per image. Video watermark removal is coming soon.
+                Failed jobs refund automatically.
               </p>
             </div>
 

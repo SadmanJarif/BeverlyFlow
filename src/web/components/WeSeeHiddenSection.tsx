@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { ArrowUpRight, CheckCircle2, Eye, ShieldCheck } from "lucide-react";
 
 const STAT_CHIPS = [
@@ -8,43 +8,11 @@ const STAT_CHIPS = [
 ] as const;
 
 export function WeSeeHiddenSection() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const bgRef = useRef<HTMLDivElement | null>(null);
   const [spot, setSpot] = useState<{ x: number; y: number; active: boolean }>({
-    x: 78,
-    y: 26,
+    x: 54,
+    y: 28,
     active: false,
   });
-
-  // Subtle GPU-only scroll parallax (~8% slower), disabled under prefers-reduced-motion
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let rafId = 0;
-
-    const update = () => {
-      rafId = 0;
-      const section = sectionRef.current;
-      const bg = bgRef.current;
-      if (!section || !bg) return;
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      if (rect.bottom < -120 || rect.top > vh + 120) return;
-      const progress = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-      const offsetY = Math.max(-42, Math.min(42, progress * 36));
-      bg.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0) scale(1.08)`;
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -57,67 +25,60 @@ export function WeSeeHiddenSection() {
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Invisible watermark detection showcase"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="relative isolate w-full overflow-hidden bg-transparent min-h-[640px] md:min-h-[90vh] flex flex-col justify-end md:justify-center"
+      className="relative isolate w-full overflow-hidden bg-transparent min-h-[580px] sm:min-h-[660px] md:min-h-[88vh] md:max-h-[960px] flex flex-col justify-end md:justify-center"
     >
-      {/* Full-bleed full-colour statues + torn-sky eye art, masked smoothly to transparent at top & bottom (no black bands) */}
+      {/* Full-bleed 4:3 statues + moon + torn-sky eye artwork (no zoom/scale crop, fades smoothly into page background) */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 14%, black 84%, transparent 100%)",
+            "linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%)",
           WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 14%, black 84%, transparent 100%)",
+            "linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%)",
         }}
       >
-        <div
-          ref={bgRef}
-          className="h-full w-full will-change-transform"
-          style={{ transform: "translate3d(0, 0, 0) scale(1.04)" }}
-        >
-          <picture className="block h-full w-full">
-            <source
-              type="image/avif"
-              srcSet="/art/statues-eye-768.avif 768w, /art/statues-eye-1152.avif 1152w"
-              sizes="100vw"
-            />
-            <source
-              type="image/webp"
-              srcSet="/art/statues-eye-768.webp 768w, /art/statues-eye-1152.webp 1152w"
-              sizes="100vw"
-            />
-            <img
-              src="/art/statues-eye-original.jpg"
-              width={1152}
-              height={864}
-              loading="lazy"
-              decoding="async"
-              alt="Classical marble statues on sunlit clouds handing over a miniature moon beneath a torn opening in the blue sky revealing a painted eye and fingers peering through"
-              className="h-full w-full object-cover object-[60%_center] md:object-[center_35%]"
-            />
-          </picture>
-        </div>
+        <picture className="block h-full w-full">
+          <source
+            type="image/avif"
+            srcSet="/art/statues-eye-768.avif 768w, /art/statues-eye-1152.avif 1152w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/art/statues-eye-768.webp 768w, /art/statues-eye-1152.webp 1152w"
+            sizes="100vw"
+          />
+          <img
+            src="/art/statues-eye-original.jpg"
+            width={1152}
+            height={864}
+            loading="lazy"
+            decoding="async"
+            alt="Classical marble statues on sunlit clouds handing over a miniature moon beneath a torn opening in the blue sky revealing a painted eye and fingers peering through"
+            className="h-full w-full object-cover object-[center_40%]"
+          />
+        </picture>
 
-        {/* Desktop cursor radial spotlight over torn-sky eye (desktop hover only) */}
+        {/* Desktop cursor radial spotlight over torn-sky eye (desktop hover only, respects prefers-reduced-motion) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden md:block transition-opacity duration-300 motion-reduce:hidden"
           style={{
             opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(255,255,255,0.22) 0%, rgba(186,230,253,0.08) 42%, transparent 72%)`,
+            background: `radial-gradient(340px circle at ${spot.x}% ${spot.y}%, rgba(255,255,255,0.22) 0%, rgba(186,230,253,0.08) 42%, transparent 72%)`,
           }}
         />
 
-        {/* Soft left/bottom legibility gradient (masked to transparent at edges) */}
+        {/* Soft readability scrim behind left/bottom text only — leaves full-colour artwork vibrant */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden md:block"
           style={{
             background:
-              "linear-gradient(90deg, rgba(10,8,20,0.68) 0%, rgba(10,8,20,0.36) 34%, rgba(10,8,20,0) 58%)",
+              "linear-gradient(90deg, rgba(10,8,20,0.72) 0%, rgba(10,8,20,0.42) 34%, rgba(10,8,20,0.06) 56%, rgba(10,8,20,0) 70%)",
           }}
         />
         <div
@@ -125,12 +86,12 @@ export function WeSeeHiddenSection() {
           className="pointer-events-none absolute inset-0 md:hidden"
           style={{
             background:
-              "linear-gradient(to top, rgba(10,8,20,0.78) 0%, rgba(10,8,20,0.28) 55%, rgba(10,8,20,0) 100%)",
+              "linear-gradient(to top, rgba(10,8,20,0.84) 0%, rgba(10,8,20,0.45) 48%, rgba(10,8,20,0.08) 78%, rgba(10,8,20,0) 100%)",
           }}
         />
       </div>
 
-      {/* Foreground Copy + Floating Dark-Glass Stat Chips */}
+      {/* Foreground Copy + CTA + 3 Glass Stat Chips */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16 md:py-24">
         <div className="max-w-xl space-y-5">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0e0b22]/70 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200 backdrop-blur-md">
@@ -139,13 +100,13 @@ export function WeSeeHiddenSection() {
           </span>
 
           <h2
-            className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+            className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)]"
             style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
           >
             Every AI image hides a watermark you can&apos;t see.
           </h2>
 
-          <p className="text-base sm:text-lg leading-relaxed text-slate-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+          <p className="text-base sm:text-lg leading-relaxed text-slate-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
             Google SynthID, C2PA manifests, EXIF traces. We find them and remove them, without
             touching your pixels.
           </p>
@@ -161,8 +122,8 @@ export function WeSeeHiddenSection() {
           </div>
         </div>
 
-        {/* 3 Dark-Glass Stat Chips floating near the statues */}
-        <div className="mt-10 md:mt-14 flex flex-wrap items-center gap-3">
+        {/* 3 Dark-Glass Stat Chips */}
+        <div className="mt-8 md:mt-12 flex flex-wrap items-center gap-3">
           {STAT_CHIPS.map((chip) => (
             <div
               key={chip.label}
