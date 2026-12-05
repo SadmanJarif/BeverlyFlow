@@ -258,6 +258,7 @@ jobsRoutes.post("/", async (c) => {
   }
 
   const cost = jobType === "logo_remove" ? CREDIT_COSTS.logo_remove : CREDIT_COSTS.deep_clean;
+  const allowLockedPreview = String(formData.get("allowLockedPreview") || "false") === "true";
   const jobId = crypto.randomUUID();
   const charge = await chargeCredits(db, {
     userId: user.id,
@@ -266,7 +267,8 @@ jobsRoutes.post("/", async (c) => {
     ref: `job:${jobId}`,
   });
 
-  if (!charge.ok) {
+  const isLockedPreview = !charge.ok && allowLockedPreview;
+  if (!charge.ok && !allowLockedPreview) {
     return c.json(
       {
         error: `Insufficient credits. This action costs ${cost} credit${cost === 1 ? "" : "s"}, and your balance is ${charge.balance}.`,
@@ -296,13 +298,38 @@ jobsRoutes.post("/", async (c) => {
 
   const initialParams: JobParams = {
     originalFileName: imageFile.name || "image.png",
+    originalMimeType: imageFile.type,
     originalWidth: origWidth,
     originalHeight: origHeight,
     strength: jobType === "deep_clean" ? strength : undefined,
     removeLogo: jobType === "logo_remove" ? true : removeLogo,
     maskPercent,
     customMaskPainted,
+    locked: isLockedPreview,
   };
+
+  // If 0-credit locked preview, record job as completed/locked without exposing unlocked download URL
+  if (isLockedPreview) {
+    await db.insert(jobs).values({
+      id: jobId,
+      userId: user.id,
+      type: jobType,
+      status: "completed",
+      inputKey: null,
+      outputKey: null,
+      params: JSON.stringify(initialParams),
+      cost: 0,
+      error: null,
+      createdAt: now,
+      expiresAt,
+    });
+    const saved = await db.select().from(jobs).where(eq(jobs.id, jobId)).get();
+    return c.json({
+      job: saved ? { ...(await serializeJob(saved, c.env)), locked: true } : null,
+      creditsRemaining: charge.balance,
+      locked: true,
+    });
+  }
 
   // Persist initial job record & private input
   await putPrivateFile(c.env, {

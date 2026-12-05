@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { getPlanById } from "../../shared/config";
 import type { AuthMeResponse, JobParams } from "../../shared/types";
 import { getDb } from "../db";
-import { jobs, users } from "../db/schema";
+import { jobs, userPlans, users } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
 import { createAuth } from "../lib/auth";
 import {
@@ -17,10 +18,6 @@ import { verifyTurnstileToken } from "../lib/turnstile";
 
 export const authRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
 
-/**
- * Custom bootstrap endpoint returning current session, credit balance, daily refill status,
- * admin flag, and public client config.
- */
 authRoutes.get("/me", async (c) => {
   const user = c.get("user");
   const paymentsEnabled = c.env.PAYMENTS_ENABLED === "true";
@@ -34,6 +31,13 @@ authRoutes.get("/me", async (c) => {
     const body: AuthMeResponse = {
       authenticated: false,
       user: null,
+      plan: {
+        id: "free",
+        name: "Free",
+        billingInterval: "monthly",
+        status: "active",
+        trialEndsAt: null,
+      },
       credits: 0,
       dailyRefillGrantedToday: false,
       isPaidUser: false,
@@ -49,19 +53,37 @@ authRoutes.get("/me", async (c) => {
   }
 
   const db = getDb(c.env.DB);
-  // Only grant signup bonus (3 credits) once on first sign-up; daily refill is +1/day after signup day
   const grantedSignup = await ensureSignupBonus(db, user.id);
   const refill = grantedSignup
     ? { grantedNow: false, alreadyGrantedToday: false }
     : await ensureDailyFreeRefill(db, user.id);
 
-  const [credits, paid] = await Promise.all([
+  const [credits, paid, dbUser, planRow] = await Promise.all([
     getCreditBalance(db, user.id),
     isPaidUser(db, user.id),
+    db.select({ createdAt: users.createdAt }).from(users).where(eq(users.id, user.id)).get(),
+    db.select().from(userPlans).where(eq(userPlans.userId, user.id)).get(),
   ]);
 
   const adminEmail = (c.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const isAdmin = Boolean(adminEmail && user.email.toLowerCase() === adminEmail);
+
+  const planMeta = planRow ? getPlanById(planRow.planId) : undefined;
+  const plan: AuthMeResponse["plan"] = planMeta && planRow
+    ? {
+        id: planMeta.id,
+        name: planMeta.name,
+        billingInterval: planRow.billingInterval === "yearly" ? "yearly" : "monthly",
+        status: planRow.status,
+        trialEndsAt: planRow.trialEndsAt ? planRow.trialEndsAt.toISOString() : null,
+      }
+    : {
+        id: "free",
+        name: "Free",
+        billingInterval: "monthly",
+        status: "active",
+        trialEndsAt: null,
+      };
 
   const body: AuthMeResponse = {
     authenticated: true,
@@ -70,10 +92,12 @@ authRoutes.get("/me", async (c) => {
       name: user.name,
       email: user.email,
       image: user.image ?? null,
+      createdAt: (dbUser?.createdAt ?? new Date()).toISOString(),
     },
+    plan,
     credits,
     dailyRefillGrantedToday: refill.alreadyGrantedToday,
-    isPaidUser: paid || isAdmin,
+    isPaidUser: paid || isAdmin || plan.id !== "free",
     isAdmin,
     paymentsEnabled,
     creemEnabled,
@@ -86,15 +110,9 @@ authRoutes.get("/me", async (c) => {
   return c.json(body);
 });
 
-/**
- * DELETE /api/auth/account
- * Permanently deletes the signed-in user's account, sessions, ledger, and stored files.
- */
 authRoutes.delete("/account", async (c) => {
   const user = c.get("user");
-  if (!user) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
+  if (!user) return c.json({ error: "Unauthorized" }, 401);
 
   const db = getDb(c.env.DB);
   const userJobs = await db.select().from(jobs).where(eq(jobs.userId, user.id));
@@ -118,16 +136,14 @@ authRoutes.delete("/account", async (c) => {
   return c.json({ deleted: true });
 });
 
-/**
- * Forward all Better Auth requests (/api/auth/*).
- * Enforces Cloudflare Turnstile verification only when TURNSTILE_SECRET_KEY is configured.
- */
 authRoutes.on(["GET", "POST"], "/*", async (c) => {
   const path = new URL(c.req.url).pathname;
 
   if (
     c.req.method === "POST" &&
-    (path.endsWith("/sign-in/magic-link") || path.endsWith("/sign-up/email"))
+    (path.endsWith("/sign-in/magic-link") ||
+      path.endsWith("/sign-up/email") ||
+      path.endsWith("/email-otp/send-verification-otp"))
   ) {
     const turnstileToken = c.req.header("x-turnstile-token");
     const check = await verifyTurnstileToken(c.env, turnstileToken, getClientIp(c.req.raw));

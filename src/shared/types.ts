@@ -1,4 +1,4 @@
-import type { DeepCleanStrengthKey, PackId } from "./config";
+import type { BillingInterval, DeepCleanStrengthKey, PlanId } from "./config";
 
 export type JobType = "metadata" | "logo_remove" | "deep_clean" | "text_rewrite";
 export type JobStatus = "queued" | "processing" | "completed" | "failed" | "deleted";
@@ -12,7 +12,7 @@ export interface MetadataFinding {
 
 export interface SparkleHeuristic {
   likelyDetected: boolean;
-  confidence: number; // 0 to 1
+  confidence: number;
   regionPercent: number;
   reason: string;
 }
@@ -24,6 +24,7 @@ export interface ScanReport {
   width?: number;
   height?: number;
   hasC2pa: boolean;
+  c2paIssuer?: string | null;
   hasExif: boolean;
   hasXmp: boolean;
   hasGoogleAiSignature: boolean;
@@ -40,6 +41,7 @@ export interface ScanReport {
 
 export interface JobParams {
   originalFileName?: string;
+  originalMimeType?: string;
   originalWidth?: number;
   originalHeight?: number;
   outputWidth?: number;
@@ -55,6 +57,7 @@ export interface JobParams {
   wordCount?: number;
   tone?: string;
   provider?: string;
+  locked?: boolean;
 }
 
 export interface JobRecord {
@@ -74,6 +77,15 @@ export interface JobRecord {
   signedPngUrl?: string | null;
   signedJpgUrl?: string | null;
   filesExpired?: boolean;
+  locked?: boolean;
+}
+
+export interface ApiKeyRow {
+  id: string;
+  name: string;
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
 }
 
 export interface AuthMeResponse {
@@ -83,7 +95,15 @@ export interface AuthMeResponse {
     name: string;
     email: string;
     image: string | null;
+    createdAt: string;
   } | null;
+  plan: {
+    id: PlanId | "free";
+    name: string;
+    billingInterval: BillingInterval;
+    status: string;
+    trialEndsAt: string | null;
+  };
   credits: number;
   dailyRefillGrantedToday: boolean;
   isPaidUser: boolean;
@@ -145,12 +165,14 @@ export interface TextRewriteResponse {
 }
 
 export interface CheckoutRequest {
-  packId: PackId;
+  planId: PlanId;
+  interval: BillingInterval;
+  trial?: boolean;
 }
 
 export interface CheckoutResponse {
   checkoutUrl: string;
-  provider: "creem" | "nowpayments";
+  provider: "nowpayments";
   paymentId: string;
 }
 

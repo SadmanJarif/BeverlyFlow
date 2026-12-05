@@ -1,322 +1,325 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Coins, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { Gem, LogOut, ShieldCheck, User } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { useAuth } from "../lib/auth-context";
-import { Button } from "./ui/button";
+import { BrandLogo } from "./BrandLogo";
+
+/** Three tiny circular tool marks for the "MCP & API" header pill (Claude / Codex / Cursor style) */
+function McpMiniIcons() {
+  return (
+    <span className="inline-flex items-center -space-x-1">
+      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#d97757] text-[9px] font-bold text-white ring-1 ring-white">
+        ✦
+      </span>
+      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#111111] text-[8px] font-bold text-white ring-1 ring-white">
+        ◎
+      </span>
+      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2b2b30] text-[8px] font-bold text-white ring-1 ring-white">
+        ▸
+      </span>
+    </span>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { me, signOut } = useAuth();
   const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const navLinks = [
-    { to: "/#tools", label: "Tools" },
-    { to: "/pricing", label: "Pricing" },
-    { to: "/#learn", label: "Learn" },
-    { to: "/developers", label: "Developers" },
-  ];
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
+  const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0A0A0A] text-zinc-100">
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#0A0A0A]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <img
-              src="/favicon.svg"
-              alt={BRAND.name}
-              className="h-8 w-8 rounded-lg transition-transform group-hover:scale-105"
-            />
-            <span className="text-base font-bold tracking-tight text-white">
-              Beverly<span className="text-[#3B82F6]">Flow</span>
-            </span>
+    <div className="min-h-screen flex flex-col bg-white text-[#0d0d0d]">
+      {/* Exact 56/64px light header, bottom border #ebebeb, not sticky-blurred */}
+      <header className="w-full h-14 sm:h-16 bg-white border-b border-[#ebebeb]">
+        <div className="mx-auto flex h-full max-w-[1152px] items-center justify-between px-4 sm:px-6">
+          <Link to="/" className="ui-focus rounded-lg">
+            <BrandLogo size="sm" />
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((item) => {
-              const active = location.pathname === item.to;
-              return item.to.startsWith("/#") ? (
-                <a
-                  key={item.to}
-                  href={item.to}
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors"
-                >
-                  {item.label}
-                </a>
-              ) : (
+          <div className="flex items-center gap-2 sm:gap-5">
+            <nav className="hidden sm:flex items-center gap-5 text-[14px] font-medium text-[#6b6b73]">
+              <Link
+                to="/blog"
+                className={`hover:text-[#0d0d0d] transition-colors ${
+                  location.pathname.startsWith("/blog") ? "text-[#0d0d0d]" : ""
+                }`}
+              >
+                Blog
+              </Link>
+              <Link
+                to="/pricing"
+                className={`hover:text-[#0d0d0d] transition-colors ${
+                  location.pathname === "/pricing" ? "text-[#0d0d0d]" : ""
+                }`}
+              >
+                Pricing
+              </Link>
+              <Link
+                to="/mcp"
+                className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[#ebebeb] bg-[#faf9ff] pl-2 pr-3 text-[13px] font-semibold text-[#6c47ff] transition-colors hover:border-[#e7e1ff] hover:bg-[#f2efff]"
+              >
+                <McpMiniIcons />
+                <span>MCP &amp; API</span>
+              </Link>
+            </nav>
+
+            {me?.authenticated && me.user ? (
+              <div className="flex items-center gap-2.5">
                 <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-white/[0.08] text-white"
-                      : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
+                  to="/dashboard#subscription"
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors ${
+                    zeroCredits
+                      ? "bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]"
+                      : "bg-[#f2efff] text-[#6c47ff] border border-[#e7e1ff]"
                   }`}
                 >
-                  {item.label}
+                  <Gem className="h-3.5 w-3.5" />
+                  <span>{zeroCredits ? "No credits" : `${me.credits} credits`}</span>
                 </Link>
-              );
-            })}
-          </nav>
 
-          {/* Right controls */}
-          <div className="hidden md:flex items-center gap-2.5">
-            {me?.authenticated && me.user ? (
-              <>
-                <Link
-                  to="/dashboard/billing"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors"
-                >
-                  <Coins className="h-3.5 w-3.5" />
-                  {me.credits} credits
-                </Link>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard">
-                    <LayoutDashboard className="h-3.5 w-3.5" />
-                    Dashboard
-                  </Link>
-                </Button>
-                {me.isAdmin && (
-                  <Button variant="secondary" size="sm" asChild>
-                    <Link to="/admin">
-                      <ShieldCheck className="h-3.5 w-3.5 text-blue-400" />
-                      Admin
-                    </Link>
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  title="Sign out"
-                  onClick={() => void signOut()}
-                >
-                  <LogOut className="h-4 w-4 text-zinc-400" />
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/login">Sign in</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link to="/login?mode=signup">Try free</Link>
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            aria-label="Toggle menu"
-            className="md:hidden rounded-lg p-2 text-zinc-300 hover:bg-white/10"
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0A0A0A] px-4 py-4 space-y-2">
-            {navLinks.map((item) =>
-              item.to.startsWith("/#") ? (
-                <a
-                  key={item.to}
-                  href={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
-                >
-                  {item.label}
-                </Link>
-              )
-            )}
-            <div className="pt-2 border-t border-white/10 flex flex-col gap-2">
-              {me?.authenticated ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-lg bg-zinc-900 px-3 py-2.5 text-sm font-medium text-white"
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    aria-label="Account menu"
+                    onClick={() => setMenuOpen((v) => !v)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ebebeb] text-[13px] font-semibold text-[#0d0d0d] hover:bg-[#e2e2e6] transition-colors cursor-pointer ui-focus"
                   >
-                    <span>Dashboard</span>
-                    <span className="text-blue-400 font-semibold">{me.credits} credits</span>
-                  </Link>
-                  {me.isAdmin && (
-                    <Link
-                      to="/admin"
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-lg bg-zinc-900 px-3 py-2.5 text-sm font-medium text-blue-300"
-                    >
-                      Admin Console
-                    </Link>
+                    {initial}
+                  </button>
+
+                  {menuOpen && (
+                    <div className="animate-cxl-pop absolute right-0 mt-2 w-44 rounded-xl border border-[#ebebeb] bg-white p-1.5 shadow-lg z-50">
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#0d0d0d] hover:bg-[#faf9ff]"
+                      >
+                        <User className="h-4 w-4 text-[#6b6b73]" />
+                        Account
+                      </Link>
+                      {me.isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#6c47ff] hover:bg-[#faf9ff]"
+                        >
+                          <ShieldCheck className="h-4 w-4" />
+                          Admin
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          void signOut();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#0d0d0d] hover:bg-[#faf9ff] cursor-pointer"
+                      >
+                        <LogOut className="h-4 w-4 text-[#6b6b73]" />
+                        Log Out
+                      </button>
+                    </div>
                   )}
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      void signOut();
-                    }}
-                  >
-                    Sign out
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button variant="outline" asChild onClick={() => setMobileOpen(false)}>
-                    <Link to="/login">Sign in</Link>
-                  </Button>
-                  <Button asChild onClick={() => setMobileOpen(false)}>
-                    <Link to="/login?mode=signup">Try free — 3 credits</Link>
-                  </Button>
-                </>
-              )}
-            </div>
+                </div>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#6c47ff] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#5a36e6] ui-focus"
+              >
+                Sign up
+              </Link>
+            )}
           </div>
-        )}
+        </div>
       </header>
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-white/[0.07] bg-[#08080A] mt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <img src="/favicon.svg" alt={BRAND.name} className="h-7 w-7 rounded-md" />
-                <span className="text-base font-bold text-white">
-                  Beverly<span className="text-[#3B82F6]">Flow</span>
-                </span>
-              </div>
-              <p className="text-xs leading-relaxed text-zinc-400">
-                Scan AI images free, strip C2PA/EXIF/XMP metadata in your browser, erase visible
-                corner logos, and run low-strength regeneration passes on Cloudflare.
+      {/* 4-column footer + brand block */}
+      <footer className="border-t border-[#ebebeb] bg-white">
+        <div className="mx-auto max-w-[1152px] px-4 sm:px-6 py-14">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-8">
+            <div className="col-span-2 sm:col-span-1 space-y-3">
+              <Link to="/">
+                <BrandLogo size="sm" />
+              </Link>
+              <p className="text-[13px] leading-relaxed text-[#6b6b73]">
+                Strip C2PA Content Credentials and disrupt invisible AI watermarks cleanly.
+                Browser-first scanning, REST API &amp; MCP.
               </p>
-              <p className="text-[11px] text-zinc-500">{BRAND.honestDisclaimer}</p>
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
+              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
                 Tools
               </h4>
-              <ul className="space-y-2 text-sm text-zinc-400">
+              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
                 <li>
-                  <Link to="/gemini-watermark-remover" className="hover:text-white transition-colors">
-                    Gemini Watermark Remover
+                  <Link to="/#tool" className="hover:text-[#0d0d0d] transition-colors">
+                    Watermark remover
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/humanize-ai-image" className="hover:text-[#0d0d0d] transition-colors">
+                    AI Image Humanizer
                   </Link>
                 </li>
                 <li>
                   <Link
-                    to="/nano-banana-watermark-remover"
-                    className="hover:text-white transition-colors"
+                    to="/remove-ai-info-from-instagram-post"
+                    className="hover:text-[#0d0d0d] transition-colors"
                   >
-                    Nano Banana Watermark Remover
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/c2pa-metadata-remover" className="hover:text-white transition-colors">
-                    C2PA Metadata Remover
+                    Remove AI Info from Instagram Post
                   </Link>
                 </li>
                 <li>
                   <Link
-                    to="/ai-image-metadata-remover"
-                    className="hover:text-white transition-colors"
+                    to="/remove-ai-info-from-instagram-story"
+                    className="hover:text-[#0d0d0d] transition-colors"
                   >
-                    AI Image Metadata Remover
+                    Remove AI Info from Instagram Story
                   </Link>
                 </li>
                 <li>
-                  <Link to="/chatgpt-image-metadata" className="hover:text-white transition-colors">
-                    ChatGPT Image Metadata
+                  <Link
+                    to="/remove-ai-info-from-instagram-reels"
+                    className="hover:text-[#0d0d0d] transition-colors"
+                  >
+                    Remove AI Info from Instagram Reels
                   </Link>
                 </li>
                 <li>
-                  <Link to="/ai-text-rewriter" className="hover:text-white transition-colors">
-                    AI Text Rewriter
+                  <Link
+                    to="/remove-ai-generated-content-from-tiktok"
+                    className="hover:text-[#0d0d0d] transition-colors"
+                  >
+                    Remove AI Generated Content from TikTok
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
-                Product &amp; Developers
+              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
+                Learn
               </h4>
-              <ul className="space-y-2 text-sm text-zinc-400">
+              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
                 <li>
-                  <Link to="/pricing" className="hover:text-white transition-colors">
-                    Pricing &amp; Crypto Packs
+                  <Link to="/blog" className="hover:text-[#0d0d0d] transition-colors">
+                    Blog
                   </Link>
                 </li>
                 <li>
-                  <Link to="/dashboard" className="hover:text-white transition-colors">
-                    Dashboard
+                  <a href="/#what" className="hover:text-[#0d0d0d] transition-colors">
+                    What is SynthID
+                  </a>
+                </li>
+                <li>
+                  <a href="/#how" className="hover:text-[#0d0d0d] transition-colors">
+                    How it works
+                  </a>
+                </li>
+                <li>
+                  <Link to="/pricing" className="hover:text-[#0d0d0d] transition-colors">
+                    Pricing
                   </Link>
                 </li>
                 <li>
-                  <Link to="/developers" className="hover:text-white transition-colors">
-                    Developers &amp; API (Coming Soon)
+                  <a href="/#faq" className="hover:text-[#0d0d0d] transition-colors">
+                    FAQ
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
+                Developers
+              </h4>
+              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
+                <li>
+                  <Link to="/mcp" className="hover:text-[#0d0d0d] transition-colors">
+                    MCP server
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="hover:text-white transition-colors">
-                    Contact ({BRAND.supportEmail})
+                  <Link to="/mcp#rest-api" className="hover:text-[#0d0d0d] transition-colors">
+                    REST API
+                  </Link>
+                </li>
+                <li>
+                  <a href="/docs" className="hover:text-[#0d0d0d] transition-colors">
+                    API docs
+                  </a>
+                </li>
+                <li>
+                  <Link to="/dashboard#api-keys" className="hover:text-[#0d0d0d] transition-colors">
+                    API keys
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
-                Legal
+              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
+                Company
               </h4>
-              <ul className="space-y-2 text-sm text-zinc-400">
+              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
                 <li>
-                  <Link to="/terms" className="hover:text-white transition-colors">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/privacy" className="hover:text-white transition-colors">
+                  <Link to="/privacy-policy" className="hover:text-[#0d0d0d] transition-colors">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link to="/refund" className="hover:text-white transition-colors">
+                  <Link to="/terms" className="hover:text-[#0d0d0d] transition-colors">
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/refund-policy" className="hover:text-[#0d0d0d] transition-colors">
                     Refund Policy
                   </Link>
                 </li>
                 <li>
-                  <Link to="/acceptable-use" className="hover:text-white transition-colors">
-                    Acceptable Use Policy
+                  <Link to="/cancellation-policy" className="hover:text-[#0d0d0d] transition-colors">
+                    Cancellation Policy
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="hover:text-white transition-colors">
-                    Contact
+                  <Link to="/fulfillment-policy" className="hover:text-[#0d0d0d] transition-colors">
+                    Fulfillment Policy
                   </Link>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${BRAND.supportEmail}`}
+                    className="hover:text-[#0d0d0d] transition-colors"
+                  >
+                    Contact
+                  </a>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-            <p>
-              © {new Date().getFullYear()} {BRAND.name} ({BRAND.domain}) · Not affiliated with
-              Google or OpenAI.
-            </p>
-            <p>Use only on content you own or have rights to process. Files auto-delete in 24h.</p>
+          <div className="mt-12 pt-6 border-t border-[#ebebeb] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#8a8a93]">
+            <p>© 2026 BeverlyFlow · Not affiliated with Google.</p>
+            <p>Use on content you own or have the rights to.</p>
           </div>
         </div>
       </footer>

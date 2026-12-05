@@ -1,15 +1,17 @@
 import type {
   AdminStatsResponse,
   AdminUserRow,
+  ApiKeyRow,
   AuthMeResponse,
   CheckoutResponse,
   CreditsResponse,
   JobRecord,
+  PaymentRecord,
   RewriteTone,
   ScanReport,
   TextRewriteResponse,
 } from "../../shared/types";
-import type { PackId } from "../../shared/config";
+import type { BillingInterval, PlanId } from "../../shared/config";
 
 export class ApiError extends Error {
   status: number;
@@ -48,32 +50,38 @@ export const api = {
     });
   },
 
-  async signInEmail(email: string, password: string): Promise<void> {
-    const res = await fetch("/api/auth/sign-in/email", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    await parseResponse(res);
-  },
-
-  async signUpEmail(
-    name: string,
-    email: string,
-    password: string,
-    turnstileToken?: string
-  ): Promise<void> {
-    const res = await fetch("/api/auth/sign-up/email", {
+  async sendEmailOtp(email: string, turnstileToken?: string): Promise<void> {
+    const res = await fetch("/api/auth/email-otp/send-verification-otp", {
       method: "POST",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(turnstileToken ? { "x-turnstile-token": turnstileToken } : {}),
       },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ email, type: "sign-in" }),
     });
     await parseResponse(res);
+  },
+
+  async verifyEmailOtp(email: string, otp: string): Promise<void> {
+    const res = await fetch("/api/auth/sign-in/email-otp", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    });
+    await parseResponse(res);
+  },
+
+  async signInWithGoogle(callbackURL: string = "/dashboard"): Promise<void> {
+    const res = await fetch("/api/auth/sign-in/social", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: "google", callbackURL }),
+    });
+    const data = await parseResponse<{ url?: string }>(res);
+    if (data.url) window.location.href = data.url;
   },
 
   async deleteAccount(): Promise<{ deleted: boolean }> {
@@ -84,69 +92,27 @@ export const api = {
     return parseResponse(res);
   },
 
-  async listPayments(): Promise<{
-    payments: {
-      id: string;
-      provider: string;
-      providerRef: string;
-      userId: string;
-      amount: number;
-      credits: number;
-      status: string;
-      createdAt: string;
-    }[];
-  }> {
-    const res = await fetch("/api/payments", { credentials: "include" });
+  async listApiKeys(): Promise<{ keys: ApiKeyRow[]; limit: number }> {
+    const res = await fetch("/api/keys", { credentials: "include" });
     return parseResponse(res);
   },
 
-  async adminPayments(): Promise<{
-    payments: {
-      id: string;
-      provider: string;
-      providerRef: string;
-      userId: string;
-      userEmail: string;
-      amount: number;
-      credits: number;
-      status: string;
-      createdAt: string;
-    }[];
-  }> {
-    const res = await fetch("/api/admin/payments", { credentials: "include" });
-    return parseResponse(res);
-  },
-
-  async sendMagicLink(email: string, turnstileToken?: string): Promise<void> {
-    const res = await fetch("/api/auth/sign-in/magic-link", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...(turnstileToken ? { "x-turnstile-token": turnstileToken } : {}),
-      },
-      body: JSON.stringify({
-        email,
-        callbackURL: "/dashboard",
-      }),
-    });
-    await parseResponse(res);
-  },
-
-  async signInWithGoogle(): Promise<void> {
-    const res = await fetch("/api/auth/sign-in/social", {
+  async createApiKey(name: string): Promise<{ key: ApiKeyRow; rawKey: string }> {
+    const res = await fetch("/api/keys", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: "google",
-        callbackURL: "/dashboard",
-      }),
+      body: JSON.stringify({ name }),
     });
-    const data = await parseResponse<{ url?: string; redirect?: boolean }>(res);
-    if (data.url) {
-      window.location.href = data.url;
-    }
+    return parseResponse(res);
+  },
+
+  async deleteApiKey(id: string): Promise<{ deleted: boolean }> {
+    const res = await fetch(`/api/keys/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    return parseResponse(res);
   },
 
   async scanImage(formData: FormData): Promise<{
@@ -179,6 +145,7 @@ export const api = {
   async createImageJob(formData: FormData): Promise<{
     job: JobRecord;
     creditsRemaining: number;
+    locked?: boolean;
   }> {
     const res = await fetch("/api/jobs", {
       method: "POST",
@@ -228,31 +195,21 @@ export const api = {
     return parseResponse<CreditsResponse>(res);
   },
 
-  async joinWaitlist(email: string): Promise<{ joined: boolean; message: string }> {
-    const res = await fetch("/api/waitlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
+  async listPayments(): Promise<{ payments: PaymentRecord[] }> {
+    const res = await fetch("/api/payments", { credentials: "include" });
     return parseResponse(res);
   },
 
-  async startCreemCheckout(packId: PackId): Promise<CheckoutResponse> {
-    const res = await fetch("/api/pay/creem", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ packId }),
-    });
-    return parseResponse<CheckoutResponse>(res);
-  },
-
-  async startNowPaymentsCheckout(packId: PackId): Promise<CheckoutResponse> {
+  async startNowPaymentsCheckout(
+    planId: PlanId,
+    interval: BillingInterval = "monthly",
+    trial: boolean = true
+  ): Promise<CheckoutResponse> {
     const res = await fetch("/api/pay/nowpayments", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ packId }),
+      body: JSON.stringify({ planId, interval, trial }),
     });
     return parseResponse<CheckoutResponse>(res);
   },
@@ -282,6 +239,11 @@ export const api = {
     }[];
   }> {
     const res = await fetch("/api/admin/jobs", { credentials: "include" });
+    return parseResponse(res);
+  },
+
+  async adminPayments(): Promise<{ payments: PaymentRecord[] }> {
+    const res = await fetch("/api/admin/payments", { credentials: "include" });
     return parseResponse(res);
   },
 

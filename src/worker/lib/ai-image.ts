@@ -218,19 +218,18 @@ export async function runVisibleLogoRemoval(
     };
   }
 
-  const fluxPrompt =
-    "Edit input image 0 by completely removing the small visible star/sparkle watermark logo located in the white masked area indicated by input image 1 (bottom-right corner). Seamlessly reconstruct the natural background texture, lighting, and color under the removed mark while keeping the rest of the photograph 100% unchanged.";
+  const fluxLogoPrompt =
+    "Seamlessly remove the small translucent four-point star/sparkle watermark icon in the bottom-right corner of input image 0, filling only that tiny corner with the exact surrounding background texture, color, and lighting. Keep every other pixel of the subject, edges, and composition untouched.";
 
   try {
     const result = isFlux2Model(modelId)
       ? await runFlux2Multipart(env, modelId, {
-          prompt: fluxPrompt,
+          prompt: fluxLogoPrompt,
           imageBytes: params.modelImageBytes,
           imageMime: params.modelImageMime,
-          maskBytes: params.maskBytes.byteLength > 0 ? params.maskBytes : undefined,
           width: dims.width,
           height: dims.height,
-          guidance: 3.2,
+          guidance: 2.4,
         })
       : await runStableDiffusionModel(env, modelId, {
           prompt:
@@ -255,17 +254,18 @@ export async function runVisibleLogoRemoval(
   } catch (err) {
     if (!isFlux2Model(modelId)) {
       console.warn(
-        `[Workers AI] Primary model ${modelId} failed, falling back to ${AI_MODELS.flux2Fallback}:`,
+        `[Workers AI] Primary model ${modelId} failed, falling back to mask-composited ${AI_MODELS.flux2Fallback}:`,
         err
       );
+      // Do NOT pass input_image_1 mask to FLUX.2 Klein 4B (it treats input_image_1 as a style/subject reference and distorts the whole image).
+      // Instead, regenerate cleanly with single input_image_0; the client composites strictly inside the user's mask!
       const fallback = await runFlux2Multipart(env, AI_MODELS.flux2Fallback, {
-        prompt: fluxPrompt,
+        prompt: fluxLogoPrompt,
         imageBytes: params.modelImageBytes,
         imageMime: params.modelImageMime,
-        maskBytes: params.maskBytes.byteLength > 0 ? params.maskBytes : undefined,
         width: dims.width,
         height: dims.height,
-        guidance: 3.2,
+        guidance: 2.4,
       });
       return {
         bytes: fallback.bytes,
@@ -314,7 +314,7 @@ export async function runDeepCleanRegeneration(
   }
 
   const prompt = params.removeLogo
-    ? `${preset.prompt} Also cleanly erase any visible corner sparkle or watermark badge in the bottom-right region indicated by the mask and restore natural background texture.`
+    ? `${preset.prompt} Also erase any small visible star or sparkle logo in the bottom-right corner and fill it with the matching background.`
     : preset.prompt;
 
   try {
@@ -323,7 +323,6 @@ export async function runDeepCleanRegeneration(
           prompt,
           imageBytes: params.modelImageBytes,
           imageMime: params.modelImageMime,
-          maskBytes: params.removeLogo ? params.maskBytes : undefined,
           width: dims.width,
           height: dims.height,
           guidance: preset.fluxGuidance,
@@ -332,7 +331,7 @@ export async function runDeepCleanRegeneration(
           prompt,
           negativePrompt: "watermark, logo, sparkle, distortion, artifacts, low quality",
           imageBytes: params.modelImageBytes,
-          maskBytes: undefined,
+          maskBytes: params.removeLogo && params.maskBytes?.byteLength ? params.maskBytes : undefined,
           strength: preset.sdStrength,
           guidance: 5.5,
           width: dims.width,
@@ -357,7 +356,6 @@ export async function runDeepCleanRegeneration(
         prompt,
         imageBytes: params.modelImageBytes,
         imageMime: params.modelImageMime,
-        maskBytes: params.removeLogo ? params.maskBytes : undefined,
         width: dims.width,
         height: dims.height,
         guidance: preset.fluxGuidance,

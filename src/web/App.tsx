@@ -1,21 +1,25 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { SEO_LANDING_PATHS } from "../shared/seo";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { TOOL_LANDING_PATHS } from "../shared/seo";
 import { Layout } from "./components/Layout";
+import { TextRewriterPage } from "./components/TextRewriterTool";
 import { AuthProvider } from "./lib/auth-context";
 import { AdminPage } from "./pages/AdminPage";
+import { BlogIndexPage, BlogPostPage } from "./pages/BlogPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HomePage } from "./pages/HomePage";
 import {
-  AcceptableUsePage,
+  CancellationPage,
   ContactPage,
-  DevelopersPage,
+  FulfillmentPage,
   PrivacyPage,
   RefundPage,
   TermsPage,
 } from "./pages/LegalPages";
 import { LoginPage } from "./pages/LoginPage";
+import { McpPage } from "./pages/McpPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { PricingPage } from "./pages/PricingPage";
-import { SeoLandingPage } from "./pages/SeoLandingPage";
+import { ToolLandingPage } from "./pages/ToolLandingPage";
 
 export function App() {
   return (
@@ -24,20 +28,30 @@ export function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            {SEO_LANDING_PATHS.map((path) => (
-              <Route key={path} path={path} element={<SeoLandingPage path={path} />} />
-            ))}
             <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/developers" element={<DevelopersPage />} />
+            <Route path="/dashboard/*" element={<DashboardPage />} />
+            <Route path="/mcp" element={<McpPage />} />
+            <Route path="/ai-text-rewriter" element={<TextRewriterPage />} />
+
+            {TOOL_LANDING_PATHS.map((path) => (
+              <Route key={path} path={path} element={<ToolLandingPage path={path} />} />
+            ))}
+
+            <Route path="/blog" element={<BlogIndexPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/refund-policy" element={<RefundPage />} />
             <Route path="/refund" element={<RefundPage />} />
-            <Route path="/acceptable-use" element={<AcceptableUsePage />} />
+            <Route path="/cancellation-policy" element={<CancellationPage />} />
+            <Route path="/fulfillment-policy" element={<FulfillmentPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Layout>
       </AuthProvider>

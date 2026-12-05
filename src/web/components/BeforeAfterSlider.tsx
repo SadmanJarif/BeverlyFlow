@@ -7,6 +7,7 @@ interface BeforeAfterSliderProps {
   afterSrc: string;
   beforeLabel?: string;
   afterLabel?: string;
+  checkerboard?: boolean;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export function BeforeAfterSlider({
   afterSrc,
   beforeLabel = "Original",
   afterLabel = "Cleaned",
+  checkerboard = false,
   className,
 }: BeforeAfterSliderProps) {
   const [percent, setPercent] = useState(50);
@@ -56,11 +58,11 @@ export function BeforeAfterSlider({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 select-none touch-none cursor-ew-resize",
+        "relative w-full overflow-hidden rounded-2xl border border-[#ebebeb] select-none touch-none cursor-ew-resize",
+        checkerboard ? "bf-checker" : "bg-[#faf9ff]",
         className
       )}
     >
-      {/* Base: After (Cleaned) */}
       <div
         className="w-full transition-transform duration-200 origin-bottom-right"
         style={{ transform: `scale(${zoom})` }}
@@ -69,11 +71,10 @@ export function BeforeAfterSlider({
           src={afterSrc}
           alt={afterLabel}
           draggable={false}
-          className="block w-full h-auto max-h-[520px] object-contain mx-auto"
+          className="block w-full h-auto max-h-[460px] object-contain mx-auto"
         />
       </div>
 
-      {/* Clipped overlay: Before (Original) */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
@@ -91,20 +92,18 @@ export function BeforeAfterSlider({
         </div>
       </div>
 
-      {/* Labels */}
-      <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/75 backdrop-blur px-2.5 py-1 text-xs font-medium text-zinc-200 border border-white/10">
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#0d0d0d] border border-[#ebebeb] shadow-hairline">
         {beforeLabel}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-lg bg-blue-600/90 backdrop-blur px-2.5 py-1 text-xs font-medium text-white border border-blue-400/40">
+      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#6c47ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-hairline">
         {afterLabel}
       </div>
 
-      {/* Zoom controls (inspect bottom-right corner detail) */}
       <div
         data-zoom-controls
-        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-xl bg-black/80 backdrop-blur border border-white/15 p-1"
+        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-full bg-white/95 border border-[#ebebeb] p-1 shadow-hairline"
       >
-        <ZoomIn className="h-3.5 w-3.5 text-zinc-400 ml-1.5 mr-0.5" />
+        <ZoomIn className="h-3.5 w-3.5 text-[#6b6b73] ml-1.5 mr-0.5" />
         {ZOOM_LEVELS.map((lvl) => (
           <button
             key={lvl}
@@ -113,10 +112,10 @@ export function BeforeAfterSlider({
               e.stopPropagation();
               setZoom(lvl);
             }}
-            className={`rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium transition-colors cursor-pointer ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
               zoom === lvl
-                ? "bg-[#2563EB] text-white"
-                : "text-zinc-400 hover:text-white hover:bg-white/10"
+                ? "bg-[#6c47ff] text-white"
+                : "text-[#6b6b73] hover:text-[#0d0d0d] hover:bg-[#f2efff]"
             }`}
           >
             {lvl}x
@@ -124,12 +123,11 @@ export function BeforeAfterSlider({
         ))}
       </div>
 
-      {/* Divider line & handle */}
       <div
-        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.9)]"
+        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-[#6c47ff]"
         style={{ left: `${percent}%` }}
       >
-        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-white border-2 border-white shadow-lg">
+        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#6c47ff] text-white border-2 border-white shadow-md">
           <MoveHorizontal className="h-4 w-4" />
         </div>
       </div>

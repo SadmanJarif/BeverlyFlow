@@ -10,384 +10,478 @@ export interface SeoPageConfig {
   title: string;
   description: string;
   h1: string;
+  highlight?: string;
+  eyebrow?: string;
   subhead: string;
-  defaultToolTab: "scan" | "metadata" | "logo_remove" | "deep_clean" | "text";
-  highlights: string[];
+  mediaTabs?: ("image" | "video" | "audio")[];
+  c2paFirst?: boolean;
   faqs: FaqItem[];
-  relatedLinks: { path: string; label: string }[];
+  relatedLinks: { path: string; label: string; desc: string }[];
 }
 
 export const HOME_FAQS: FaqItem[] = [
   {
-    question: "Is invisible watermark (SynthID) removal guaranteed?",
+    question: "Is watermark removal guaranteed to pass every detector?",
     answer:
-      "No. We disrupt SynthID-class signals; removal is not guaranteed. Invisible watermarks are designed to survive edits and detectors evolve over time. Always keep your original file and validate results with any detector you rely on.",
+      "No. BeverlyFlow uses diffusion-based regeneration and real C2PA/XMP/EXIF stripping to disrupt SynthID-class signals and remove container credentials. Because invisible watermarks are engineered for robustness and detection models evolve, removal is never guaranteed. Always keep your original file and verify outputs with the tools you rely on.",
   },
   {
-    question: "What is the difference between a visible logo, C2PA metadata, and SynthID?",
+    question: "Does Google Gemini embed invisible SynthID watermarks?",
     answer:
-      "A visible logo is the corner sparkle icon rendered into pixels (e.g. Gemini / Nano Banana). C2PA / EXIF / XMP are file-header provenance tags attached to the container. SynthID is an imperceptible statistical signal woven across the image's pixel and frequency structure. Each layer requires its own cleaning step.",
+      "Yes. Gemini, Imagen, and Nano Banana pipelines can embed both C2PA/XMP metadata and imperceptible SynthID pixel patterns. Simple re-saves or crops remove file headers, whereas disrupting pixel-level patterns requires re-synthesizing image textures.",
   },
   {
-    question: "What image formats and sizes are supported?",
+    question: "How does BeverlyFlow clean images?",
     answer:
-      "BeverlyFlow supports PNG, JPEG/JPG, and WebP images up to 15 MB. You can drag and drop, click to browse, or paste directly from your clipboard (Ctrl+V / Cmd+V).",
+      "First, BeverlyFlow scans your file locally in the browser for real C2PA JUMBF boxes, XMP packets, EXIF headers, and corner sparkle marks. Metadata stripping happens 100% in your browser. When you run a full cleaning pass, BeverlyFlow combines mask-respecting logo inpainting with a low-strength Cloudflare Workers AI diffusion pass to disrupt invisible signals while keeping your composition intact.",
   },
   {
-    question: "Will cleaning reduce my image quality or resolution?",
+    question: "What formats and file sizes are supported?",
     answer:
-      "Browser-side Metadata Strip is 100% lossless in PNG (and 95% quality in JPG) with zero pixel degradation. Visible Logo Remove edits only the masked corner. Deep Clean uses a low-strength default pass and upscales outputs back to your exact original resolution while preserving aspect ratio.",
+      "Images: JPEG, PNG, and WebP up to 50 MB (animated PNG and animated WebP are rejected because cleaning would flatten animation). Audio: MP3, WAV, and M4A up to 30 MB (1 s to 5 min). Video: MP4 and MOV up to 100 MB (1 to 30 s). PNG inputs export as PNG.",
   },
   {
-    question: "How much does a scan cost?",
+    question: "How many free credits do new accounts receive?",
     answer:
-      "Scanning is always free with no login and no credit card needed. You see every detected layer (visible logo, C2PA/EXIF/XMP metadata, and SynthID-class risk) before spending a single credit. You pay only for the pixel pass.",
+      "Every new BeverlyFlow account starts with 3 free credits—no credit card required—plus 1 free daily refill credit on subsequent days. Browser-side scanning and C2PA metadata stripping are free (up to 3 anonymous strips per day per IP, or unlimited when signed in).",
   },
   {
-    question: "How many free credits do I get on signup?",
+    question: "How do credits work across the website, REST API, and MCP server?",
     answer:
-      "Every new account starts with 3 free credits immediately—no credit card required—plus 1 free daily refill credit on subsequent days. Metadata stripping costs 0 credits, Visible Logo Remove costs 1 credit, Deep Clean costs 3 credits, and AI Text Rewrite costs 1 credit per 500 words.",
+      "Paid image passes on the API and MCP server use 5 credits per image, audio uses 5 credits per started minute, and video uses 15 credits per started second. On the website, visible logo removal costs 1 credit and Deep Clean costs 3 credits. Failed removals automatically refund their credits.",
   },
   {
-    question: "Do one-time credit packs expire?",
+    question: "Will diffusion regeneration change my image quality?",
     answer:
-      "No. Credits purchased in Starter ($4.99 / 25 cr), Plus ($14.99 / 120 cr), and Max ($49 / 500 cr) packs never expire. Monthly plans (Creator, Pro, Studio) can be billed one month at a time via crypto invoice with zero auto-renewal surprises.",
+      "Browser-side C2PA and metadata stripping preserves your visible pixels cleanly (lossless PNG for PNG inputs). Diffusion regeneration re-synthesizes fine pixel micro-textures at low strength by default so framing, subject, and palette stay faithful, though tiny surface differences can appear at high zoom.",
   },
   {
-    question: "What payment methods do you accept?",
+    question: "Are my files uploaded during the initial scan?",
     answer:
-      "We accept cryptocurrency payments live via NOWPayments (BTC, ETH, USDT, USDC, SOL, LTC, and 150+ coins) with instant automatic credit delivery on confirmation. Card subscriptions via Creem are coming soon.",
+      "No. Credential inspection (C2PA/XMP/EXIF) and corner sparkle checks run locally in your browser before any upload occurs. Files are only sent to BeverlyFlow's private Worker storage when you start a server-side cleaning pass.",
+  },
+  {
+    question: "How long are processed files kept?",
+    answer:
+      "Website jobs auto-delete after 24 hours via an hourly Cloudflare Cron Trigger, and API/MCP results are kept for up to 7 days. Every download uses a short-lived signed URL, and you can delete your account and files anytime from Account settings.",
+  },
+  {
+    question: "Can I clean multiple images in one batch?",
+    answer:
+      "Yes. Drop or select up to 10 images at once (200 MB batch cap). BeverlyFlow processes them sequentially, lets you download each file individually, or bundles the entire batch into a single ZIP archive.",
+  },
+  {
+    question: "What payment methods does BeverlyFlow accept?",
+    answer:
+      "BeverlyFlow accepts cryptocurrency payments live through NOWPayments (BTC, ETH, USDT, USDC, SOL, LTC, and 150+ coins), including $1 one-day plan trials and monthly/yearly subscriptions. Credits unlock automatically on payment confirmation.",
   },
   {
     question: "What is your refund policy?",
     answer:
-      "If any paid processing job fails on our servers, your credits are automatically refunded to your balance immediately. Unused credit packs purchased within 7 days may be refunded on request—see our Refund Policy or email sadmanmubassir@gmail.com.",
+      "Failed jobs refund their credits automatically. For plan trials or unused billing periods, you can request a refund within 3 days by emailing sadmanmubassir@gmail.com—see our Refund Policy for details.",
+  },
+  {
+    question: "What is the difference between SynthID and C2PA?",
+    answer:
+      "C2PA Content Credentials are signed metadata manifests stored inside file headers (such as PNG caBX or JPEG APP11 JUMBF boxes). SynthID embeds statistical patterns directly across pixel frequencies. Stripping C2PA removes provenance headers; disrupting SynthID requires pixel regeneration.",
   },
   {
     question: "Is watermark removal legal?",
     answer:
-      "Legality depends on your jurisdiction, platform rules, and intended use. You may only process images you own or have rights to edit. Using BeverlyFlow for fraud, impersonation, non-consensual deepfakes, or evading legally mandated AI disclosures is strictly prohibited.",
+      "Legality depends on your jurisdiction, platform terms, and intended use. You must own or hold rights to every file you process. Never use BeverlyFlow for fraud, impersonation, non-consensual deepfakes, or evading legally mandated AI disclosures.",
   },
   {
-    question: "Can I undo a clean or recover the original file?",
+    question: "Can I undo a removal?",
     answer:
-      "Cleaning creates a brand-new output file and never modifies your local original. You cannot reverse a cleaned image back into the original watermarked file, so always keep a copy of your original.",
+      "Cleaning produces a new output file and never modifies the file on your device. Because pixel regeneration cannot be reversed on the cleaned copy, always retain your original export.",
   },
   {
-    question: "How does BeverlyFlow protect my privacy?",
+    question: "Does BeverlyFlow work with Claude Code, Codex, and Cursor?",
     answer:
-      "Browser Metadata Strip never uploads your pixels. Server-side AI jobs store files privately with short-lived HMAC-signed download URLs, you can click Delete Now anytime in Dashboard History, and an hourly cron automatically purges all stored files after 24 hours.",
+      "Yes. Connect our remote Streamable-HTTP MCP server at https://beverlyflow.xyz/api/mcp with a personal bf_ API key from your Account page, or call our REST API at /api/v1 directly.",
+  },
+];
+
+export const TOOL_LANDING_LINKS = [
+  {
+    path: "/",
+    label: "SynthID & Watermark Remover",
+    desc: "Scan C2PA, remove corner logos, and disrupt invisible pixel watermarks.",
   },
   {
-    question: "Can I clean multiple AI images in a batch?",
-    answer:
-      "Yes. Any credit pack or monthly pass unlocks our 10-image Batch Queue so you can process up to 10 images sequentially with per-file progress and full-resolution PNG + JPG downloads.",
+    path: "/humanize-ai-image",
+    label: "AI Image Humanizer",
+    desc: "Clean hidden metadata and re-synthesize overly synthetic AI textures.",
   },
   {
-    question: "Does BeverlyFlow work on edited or heavily compressed images?",
-    answer:
-      "Yes, though best results come from uploading the original export straight from ChatGPT, Gemini, Nano Banana, Imagen, or Veo stills before social media re-compression.",
+    path: "/remove-ai-info-from-instagram-post",
+    label: "Remove AI Info from Instagram Post",
+    desc: "Inspect and strip C2PA & EXIF tags before publishing Instagram feed posts.",
   },
   {
-    question: "Is BeverlyFlow affiliated with Google or OpenAI?",
-    answer:
-      "No. BeverlyFlow is an independent software tool and is not affiliated with, endorsed by, or sponsored by Google, DeepMind, or OpenAI.",
+    path: "/remove-ai-info-from-instagram-story",
+    label: "Remove AI Info from Instagram Story",
+    desc: "Clear hidden AI provenance headers before uploading Instagram Stories.",
+  },
+  {
+    path: "/remove-ai-info-from-instagram-reels",
+    label: "Remove AI Info from Instagram Reels",
+    desc: "Inspect Reels covers, clips, and audio for embedded AI metadata.",
+  },
+  {
+    path: "/remove-ai-generated-content-from-tiktok",
+    label: "Remove AI Generated Content from TikTok",
+    desc: "Strip C2PA Content Credentials and metadata before posting to TikTok.",
   },
 ];
 
 export const SEO_PAGES: Record<string, SeoPageConfig> = {
   "/": {
     path: "/",
-    title: "BeverlyFlow — Stop Platforms Flagging Your AI Images",
+    title: "BeverlyFlow — Clean Hidden AI Watermarks & C2PA Metadata",
     description:
-      "Free AI image scan for C2PA/EXIF/XMP metadata, visible Gemini/Nano Banana sparkles, and SynthID-class signals. Browser metadata strip, logo inpainting, and Deep Clean pixel pass.",
-    h1: "Stop platforms flagging your AI images",
+      "Inspect files in your browser, strip C2PA Content Credentials and XMP/EXIF headers, remove visible corner sparkles, and run diffusion regeneration to disrupt SynthID-class signals.",
+    eyebrow: "BeverlyFlow Watermark Cleaner",
+    h1: "Stop Platforms Flagging Your AI Images & Videos",
     subhead:
-      "Scan any AI image free in seconds. Strip C2PA/EXIF/XMP metadata in your browser, erase visible corner sparkles, and run a low-strength pixel pass to disrupt SynthID-class signals.",
-    defaultToolTab: "scan",
-    highlights: [
-      "Free scan — pay only for the pixel pass",
-      "3 free credits on signup, no card",
-      "Private 24h auto-delete",
-    ],
+      "Strip C2PA Content Credentials in your browser and run low-strength diffusion regeneration to disrupt invisible AI watermarks like SynthID before publishing.",
+    mediaTabs: ["image", "video", "audio"],
     faqs: HOME_FAQS,
-    relatedLinks: [
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/nano-banana-watermark-remover", label: "Nano Banana Watermark Remover" },
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/chatgpt-image-metadata", label: "ChatGPT Image Metadata Remover" },
-      { path: "/ai-text-rewriter", label: "AI Text Rewriter" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS,
   },
-  "/gemini-watermark-remover": {
-    path: "/gemini-watermark-remover",
-    title: "Gemini Watermark Remover — Remove Sparkle & AI Metadata | BeverlyFlow",
+  "/pricing": {
+    path: "/pricing",
+    title: "Plans & Pricing | BeverlyFlow",
     description:
-      "Remove the visible bottom-right Gemini sparkle watermark, strip 'Made with Google AI' metadata, and run a light regeneration pass that disrupts invisible SynthID signals.",
-    h1: "Remove Gemini sparkle watermarks & AI metadata",
+      "Start with 3 free credits—no card needed. Try Starter ($9/mo) or Grow ($19/mo) for $1 via NOWPayments crypto, or scale up to 4,000 credits/month.",
+    h1: "Stop getting flagged as AI content.",
+    highlight: "AI content.",
+    eyebrow: "Pricing",
     subhead:
-      "Automatically mask and cleanly inpaint the bottom-right Gemini star icon, strip Google AI XMP/C2PA tags, and optionally run a low-strength regeneration pass to disrupt invisible watermarks.",
-    defaultToolTab: "logo_remove",
-    highlights: [
-      "Auto-targets bottom-right Gemini sparkle",
-      "Adjustable mask size % + brush editor",
-      "Strips 'Made with Google AI' tags",
-    ],
+      "Every new account gets 3 free credits. Upgrade with a $1 one-day trial via NOWPayments crypto when you need ongoing removals, API, or MCP access.",
     faqs: [
       {
-        question: "How does BeverlyFlow remove the Gemini bottom-right sparkle icon?",
+        question: "What is included for free?",
         answer:
-          "Our Visible Logo Remove tool automatically positions an adjustable mask over the bottom-right sparkle region (default 12% size, customizable with a slider and precision brush), then uses Cloudflare Workers AI inpainting to reconstruct the underlying background seamlessly.",
+          "Every new account receives 3 free credits on signup (no card needed) plus 1 free daily refill credit on subsequent days. Browser-side scanning and C2PA metadata stripping are free.",
       },
       {
-        question: "Does removing the visible sparkle also address SynthID?",
+        question: "How does the $1 one-day trial work?",
         answer:
-          "No—erasing the visible corner sparkle only cleans the corner pixels. If you also want to disrupt invisible watermarks such as SynthID, use Deep Clean, which adds a light low-strength AI regeneration pass across the image. Note that Deep Clean disrupts invisible signals rather than claiming guaranteed undetectability.",
+          "Click any plan to generate a $1 NOWPayments crypto invoice. Once confirmed, your workspace unlocks that plan's credits and priority processing with zero automatic card rebilling.",
       },
       {
-        question: "Will my Gemini image keep its original resolution?",
+        question: "What payment methods do you accept?",
         answer:
-          "Yes. Visible Logo Remove composites the repaired corner cleanly onto your full-resolution original, and Deep Clean upscales outputs back to your original image dimensions while preserving aspect ratio.",
+          "We accept 150+ cryptocurrencies live via NOWPayments (BTC, ETH, USDT, USDC, SOL, LTC, and more) with verified HMAC-SHA512 webhooks and automatic credit fulfillment.",
+      },
+      {
+        question: "Is there a refund policy?",
+        answer:
+          "Failed removals automatically refund their credits. Unused plan purchases can be reviewed within 3 days—email sadmanmubassir@gmail.com.",
       },
     ],
-    relatedLinks: [
-      { path: "/nano-banana-watermark-remover", label: "Nano Banana Watermark Remover" },
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/chatgpt-image-metadata", label: "ChatGPT Image Metadata" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS,
   },
-  "/nano-banana-watermark-remover": {
-    path: "/nano-banana-watermark-remover",
-    title: "Nano Banana Watermark Remover — Clean Sparkle & SynthID | BeverlyFlow",
+  "/login": {
+    path: "/login",
+    title: "Sign in | BeverlyFlow",
     description:
-      "Clean Nano Banana / Gemini Flash Image exports in seconds. Erase the bottom-right sparkle badge, strip Google AI metadata, and run light regeneration to disrupt invisible watermarks.",
-    h1: "Nano Banana watermark & metadata cleaner",
+      "Sign in to BeverlyFlow with a 6-digit email verification code. Every new account starts with 3 free credits.",
+    h1: "Clean AI watermarks & metadata",
     subhead:
-      "Built specifically for Nano Banana / Gemini image outputs: detect the bottom-right sparkle badge, refine the mask with a brush, strip embedded Google AI metadata, and export clean PNG or JPG.",
-    defaultToolTab: "logo_remove",
-    highlights: [
-      "One-click bottom-right sparkle mask",
-      "Preserves original aspect ratio & sharpness",
-      "Private 24h auto-purge on Cloudflare R2",
-    ],
+      "Sign in with a 6-digit email code to access your 3 free credits, download cleaned files, and manage API keys.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/mcp": {
+    path: "/mcp",
+    title: "MCP Server & REST API | BeverlyFlow",
+    description:
+      "Connect BeverlyFlow's remote Streamable-HTTP MCP server in Claude Code, Codex, and Cursor, or automate watermark cleaning with the /api/v1 REST API.",
+    h1: "Clean AI watermarks from inside Claude Code.",
+    subhead:
+      "Ask your coding agent to clean an image, audio clip, or video file via MCP—or call our REST API directly with a bf_ key.",
     faqs: [
       {
-        question: "Why do Nano Banana images have both a sparkle logo and metadata?",
+        question: "Which AI coding assistants work with BeverlyFlow MCP?",
         answer:
-          "Google's Nano Banana / Gemini image pipeline embeds a visible four-point sparkle in the bottom-right corner, IPTC/XMP 'Made with Google AI' metadata, and statistical SynthID pixel patterns. BeverlyFlow's scanner flags each layer so you can choose Metadata Strip, Logo Remove, or Deep Clean.",
+          "Claude Code, OpenAI Codex CLI, Cursor, and any MCP host that supports Streamable HTTP and can run curl commands to upload local files.",
       },
       {
-        question: "Can I refine the automatic corner mask if the sparkle is larger or smaller?",
+        question: "Can my agent spend credits without confirmation?",
         answer:
-          "Yes. Use the Mask Size % slider (5%–30%) to resize the automatic bottom-right region, then paint or erase directly on the canvas before running inpainting.",
+          "No. Only remove_watermark charges credits, and MCP clients prompt you for approval before running it. Read-only tools like get_account and list_removals cost 0 credits.",
       },
       {
-        question: "How many Nano Banana images can I clean for free?",
+        question: "How do I authenticate with the MCP server?",
         answer:
-          "You can run up to 3 browser-side metadata strips per day with no login, and signed-in accounts start with 5 free credits plus 1 free daily credit refill.",
+          "Create a personal bf_ API key on your Account page (/dashboard#api-keys) and pass it as Authorization: Bearer bf_<key>.",
+      },
+      {
+        question: "How long are API and MCP results stored?",
+        answer:
+          "Finished files remain downloadable for 7 days. Signed download links returned by get_removal stay valid for 1 hour—call get_removal again anytime within 7 days for a fresh link.",
       },
     ],
-    relatedLinks: [
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/ai-text-rewriter", label: "AI Text Rewriter" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS,
   },
-  "/c2pa-metadata-remover": {
-    path: "/c2pa-metadata-remover",
-    title: "C2PA Metadata Remover — Strip Content Credentials Free | BeverlyFlow",
+  "/docs": {
+    path: "/docs",
+    title: "API Reference | BeverlyFlow",
     description:
-      "Inspect and strip C2PA Content Credentials (JUMBF manifests), IPTC DigitalSourceType, EXIF, and XMP tags directly in your browser with zero quality loss.",
-    h1: "Strip C2PA Content Credentials in your browser",
+      "Interactive OpenAPI 3.1 documentation for BeverlyFlow REST API v1 (/api/v1) and MCP server (/api/mcp).",
+    h1: "BeverlyFlow API Reference",
+    subhead: "Interactive OpenAPI 3.1 reference for /api/v1 endpoints.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/humanize-ai-image": {
+    path: "/humanize-ai-image",
+    title: "AI Image Humanizer — Clean Metadata & Disrupt Watermarks | BeverlyFlow",
+    description:
+      "Strip C2PA Content Credentials, remove corner sparkles, and run low-strength diffusion regeneration so your AI images read cleanly across platforms.",
+    eyebrow: "AI Image Humanizer",
+    h1: "Clear the AI image watermark",
+    highlight: "AI image watermark",
     subhead:
-      "Detect embedded JUMBF / C2PA manifests from ChatGPT, Gemini, Firefly, and Midjourney, then remove every provenance block locally by re-encoding clean PNG or 95% JPG pixels.",
-    defaultToolTab: "metadata",
-    highlights: [
-      "Instant JUMBF / C2PA binary detector",
-      "100% browser-side canvas re-encoding",
-      "3 free strips/day without signing up",
-    ],
+      "Inspect embedded C2PA and XMP headers in your browser, strip container tags losslessly, and run a subtle diffusion pass to disrupt SynthID-class signals.",
+    mediaTabs: ["image"],
+    faqs: HOME_FAQS.slice(0, 8),
+    relatedLinks: TOOL_LANDING_LINKS.filter((l) => l.path !== "/humanize-ai-image"),
+  },
+  "/remove-ai-info-from-instagram-post": {
+    path: "/remove-ai-info-from-instagram-post",
+    title: "How to Remove AI Info From an Instagram Post | BeverlyFlow",
+    description:
+      "Check your image for C2PA Content Credentials, IPTC DigitalSourceType, and EXIF/XMP tags that trigger Instagram's AI Info label, and strip them before posting.",
+    eyebrow: "Instagram AI Info Cleaner · Image & Video",
+    h1: "How to remove AI Info from an Instagram post",
+    highlight: "AI Info",
+    subhead:
+      "Instagram scans uploads for C2PA manifests, IPTC trainedAlgorithmicMedia tags, and embedded AI headers. Inspect what's in your file locally and strip it cleanly before you post.",
+    mediaTabs: ["image", "video"],
+    c2paFirst: true,
     faqs: [
       {
-        question: "What is C2PA metadata in AI-generated images?",
+        question: "Why did Instagram add an 'AI Info' label to my photo?",
         answer:
-          "C2PA (Coalition for Content Provenance and Authenticity) embeds cryptographic JUMBF manifests inside PNG, JPEG, and WebP containers recording which AI tool generated or edited the asset. BeverlyFlow's scanner parses those binary segments and shows you every detected claim.",
+          "Meta reads industry-standard C2PA Content Credentials and IPTC DigitalSourceType metadata (for example from Photoshop Generative Fill, Lightroom AI Denoise, ChatGPT, or Gemini). Even minor AI edits can write these tags into the exported file.",
       },
       {
-        question: "How does BeverlyFlow remove C2PA manifests without uploading my file?",
+        question: "Can I turn off the AI Info label after posting on Instagram?",
         answer:
-          "In Metadata Strip mode, your browser decodes only the visible RGBA pixel buffer onto a fresh canvas and encodes a brand-new PNG or JPG (quality 95). All JUMBF boxes, XMP packets, EXIF headers, and PNG tEXt/iTXt chunks are discarded automatically.",
+          "Instagram does not offer a simple toggle to remove an automatically detected AI Info tag after upload. The reliable workflow is inspecting and cleaning metadata before publishing.",
       },
       {
-        question: "When should I avoid stripping C2PA credentials?",
+        question: "Does browser metadata stripping lower image sharpness?",
         answer:
-          "Per our Acceptable Use Policy, never strip provenance metadata to commit fraud, impersonate people, distribute deceptive deepfakes, or evade legal or platform disclosure requirements.",
+          "No. For PNG files, BeverlyFlow exports a clean lossless PNG; for JPEG files, it exports at 95% quality with all C2PA, XMP, and EXIF blocks removed.",
       },
     ],
-    relatedLinks: [
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/chatgpt-image-metadata", label: "ChatGPT Image Metadata" },
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/nano-banana-watermark-remover", label: "Nano Banana Watermark Remover" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS.filter(
+      (l) => l.path !== "/remove-ai-info-from-instagram-post"
+    ),
   },
-  "/ai-image-metadata-remover": {
-    path: "/ai-image-metadata-remover",
-    title: "AI Image Metadata Remover — Clean EXIF, XMP & PNG Prompts | BeverlyFlow",
+  "/remove-ai-info-from-instagram-story": {
+    path: "/remove-ai-info-from-instagram-story",
+    title: "Remove AI Info From an Instagram Story Before Sharing | BeverlyFlow",
     description:
-      "Free online AI image metadata scanner and remover. Strip Stable Diffusion prompts, ComfyUI workflows, EXIF camera tags, XMP, and C2PA manifests locally in seconds.",
-    h1: "Remove EXIF, XMP & AI prompt metadata instantly",
+      "Strip C2PA Content Credentials and hidden AI metadata from your vertical images before posting to Instagram Stories.",
+    eyebrow: "Instagram Story Cleaner · Image & Video",
+    h1: "Remove AI Info from an Instagram Story before sharing",
+    highlight: "AI Info",
     subhead:
-      "Scan PNG, JPEG, and WebP files for hidden prompts, workflow graphs, C2PA claims, and generator tags—then strip every metadata header cleanly with zero server upload.",
-    defaultToolTab: "metadata",
-    highlights: [
-      "Detects ComfyUI, A1111, Midjourney, OpenAI & Google tags",
-      "Exports clean PNG or JPG (quality 95)",
-      "Re-scans output to confirm 0 metadata tags",
-    ],
+      "Check vertical exports for C2PA manifests and XMP tags right in your browser, strip container metadata free, and optionally run a diffusion pass for invisible watermarks.",
+    mediaTabs: ["image", "video"],
+    c2paFirst: true,
     faqs: [
       {
-        question: "Which AI metadata formats does the scanner detect?",
+        question: "Why do Instagram Stories get flagged as AI Info?",
         answer:
-          "BeverlyFlow inspects C2PA/JUMBF boxes, EXIF IFD tags, Adobe XMP XML packets, IPTC DigitalSourceType (`trainedAlgorithmicMedia`), PNG tEXt/iTXt/zTXt chunks (such as Stable Diffusion `parameters` and ComfyUI `workflow`/`prompt` JSON), and JPEG comment blocks.",
+          "Exports from AI editors, mobile generative erase tools, and Gemini/ChatGPT carry C2PA or IPTC metadata that Instagram inspects on Story upload.",
       },
       {
-        question: "Does stripping metadata compress or blur my image?",
+        question: "Will cleaning preserve my 9:16 Story aspect ratio?",
         answer:
-          "If you export as PNG, pixel output is lossless. If you export as JPG, we encode at quality 95% for virtually indistinguishable visual fidelity and smaller file size.",
-      },
-      {
-        question: "Can I clean up to 10 images at once?",
-        answer:
-          "Yes—paid credit packs and monthly plans unlock our 10-image Batch Queue for sequential automated cleaning with per-file progress and downloads.",
+          "Yes. BeverlyFlow preserves your exact dimensions and aspect ratio on both metadata stripping and full cleaning passes.",
       },
     ],
-    relatedLinks: [
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/chatgpt-image-metadata", label: "ChatGPT Image Metadata" },
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/ai-text-rewriter", label: "AI Text Rewriter" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS.filter(
+      (l) => l.path !== "/remove-ai-info-from-instagram-story"
+    ),
   },
-  "/chatgpt-image-metadata": {
-    path: "/chatgpt-image-metadata",
-    title: "ChatGPT & DALL·E Image Metadata Remover — Clean C2PA Tags | BeverlyFlow",
+  "/remove-ai-info-from-instagram-reels": {
+    path: "/remove-ai-info-from-instagram-reels",
+    title: "Remove AI Info From Instagram Reels Before Uploading | BeverlyFlow",
     description:
-      "Detect and strip OpenAI / ChatGPT / GPT-Image-1 / DALL·E C2PA Content Credentials and EXIF/XMP tags in one click directly in your browser.",
-    h1: "Clean ChatGPT & OpenAI image metadata",
+      "Inspect Instagram Reels covers, clips, and audio for C2PA Content Credentials and hidden AI provenance tags before publishing.",
+    eyebrow: "Instagram Reels Cleaner · Image, Video & Audio",
+    h1: "Remove AI Info from Instagram Reels before posting",
+    highlight: "AI Info",
     subhead:
-      "Images exported from ChatGPT and DALL·E include signed C2PA manifests identifying OpenAI's generator. Scan what's embedded and strip all headers cleanly in seconds.",
-    defaultToolTab: "scan",
-    highlights: [
-      "Flags OpenAI & ChatGPT C2PA manifests",
-      "Free browser-only metadata removal",
-      "Optional Deep Clean regeneration pass",
-    ],
+      "Inspect Reels thumbnails and media for C2PA and XMP tags in your browser, strip metadata locally, and clean AI cover frames cleanly.",
+    mediaTabs: ["image", "video", "audio"],
+    c2paFirst: true,
     faqs: [
       {
-        question: "What metadata does ChatGPT add to generated images?",
+        question: "Can a Reels cover thumbnail trigger the AI Info label?",
         answer:
-          "ChatGPT (GPT-Image-1 / DALL·E 3) embeds a C2PA JUMBF manifest containing OpenAI's claim generator string, creation action assertions, and `trainedAlgorithmicMedia` digital source classification.",
+          "Yes. Even if your video footage is camera-shot, an AI-edited cover frame carrying C2PA or Generative Fill metadata can cause the Reel to receive an AI Info label.",
       },
       {
-        question: "How do I check if my ChatGPT image still has metadata?",
+        question: "How many credits do Reels assets use?",
         answer:
-          "Drop the image into the Free Scan box above—no login required. BeverlyFlow immediately displays whether C2PA, EXIF, or XMP tags are present and lets you strip them in one click.",
-      },
-      {
-        question: "Are my ChatGPT images stored on your servers during a metadata strip?",
-        answer:
-          "No. Metadata stripping runs exclusively in your browser's canvas engine. Files are only uploaded to private 24h Cloudflare R2 storage if you explicitly run AI Logo Remove or Deep Clean.",
+          "Scanning and browser C2PA stripping are free. Paid image passes use 3–5 credits, audio uses 5 credits per started minute, and video uses 15 credits per started second.",
       },
     ],
-    relatedLinks: [
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/ai-text-rewriter", label: "AI Text Rewriter" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS.filter(
+      (l) => l.path !== "/remove-ai-info-from-instagram-reels"
+    ),
   },
-  "/ai-text-rewriter": {
-    path: "/ai-text-rewriter",
-    title: "AI Text Rewriter — Natural Sentence-by-Sentence Humanizer | BeverlyFlow",
+  "/remove-ai-generated-content-from-tiktok": {
+    path: "/remove-ai-generated-content-from-tiktok",
+    title: "Remove AI Generated Content Signals From TikTok Uploads | BeverlyFlow",
     description:
-      "Rewrite stiff AI drafts sentence by sentence into natural, clear human prose while keeping your exact meaning. Side-by-side diff view, up to 2,000 words.",
-    h1: "Rewrite AI drafts into clear, natural prose",
+      "Inspect and strip C2PA Content Credentials and AI metadata before uploading images or clips to TikTok.",
+    eyebrow: "TikTok AI Signal Cleaner · Image & Video",
+    h1: "Remove AI generated content signals from TikTok uploads",
+    highlight: "AI generated content",
     subhead:
-      "Paste up to 2,000 words and polish sentence by sentence while preserving meaning, facts, and structure—complete with word-level diff view and transparent credit pricing.",
-    defaultToolTab: "text",
-    highlights: [
-      "Sentence-by-sentence meaning preservation",
-      "Interactive word-level diff view",
-      "1 credit per 500 words (up to 2,000 words)",
-    ],
+      "TikTok reads C2PA Content Credentials automatically to apply AI-generated labels. Scan your file locally, strip provenance headers, and run a pixel pass when needed.",
+    mediaTabs: ["image", "video"],
+    c2paFirst: true,
     faqs: [
       {
-        question: "How does BeverlyFlow's AI Text Rewriter work?",
+        question: "How does TikTok detect AI-generated uploads?",
         answer:
-          "We segment your draft into sentences and rewrite them with natural cadence, varied sentence length, and plain vocabulary—removing robotic filler phrases without inventing facts or altering your intended meaning.",
+          "TikTok is a C2PA member and automatically reads signed Content Credentials attached by tools like OpenAI, Adobe, and Google, alongside platform-side visual and watermark checks.",
       },
       {
-        question: "What AI models power the text rewriter?",
+        question: "Does BeverlyFlow guarantee TikTok won't label my post?",
         answer:
-          "BeverlyFlow routes text rewrites through NVIDIA Nemotron on OpenRouter when configured, with automatic zero-downtime fallback to Cloudflare Workers AI Llama 3.1 Instruct whenever OpenRouter is rate-limited or not configured.",
-      },
-      {
-        question: "How many credits does text rewriting cost?",
-        answer:
-          "Text rewriting costs 1 credit per 500 words (rounded up), up to 2,000 words per request (4 credits max). New accounts start with 5 free credits plus 1 free credit daily.",
+          "No. Stripping C2PA removes metadata-based triggers, and diffusion regeneration disrupts pixel-level watermarks, but platform classifiers can still evaluate visual style independently. Follow TikTok's disclosure policies.",
       },
     ],
-    relatedLinks: [
-      { path: "/gemini-watermark-remover", label: "Gemini Watermark Remover" },
-      { path: "/c2pa-metadata-remover", label: "C2PA Metadata Remover" },
-      { path: "/ai-image-metadata-remover", label: "AI Image Metadata Remover" },
-      { path: "/pricing", label: "View Credit Packs" },
-    ],
+    relatedLinks: TOOL_LANDING_LINKS.filter(
+      (l) => l.path !== "/remove-ai-generated-content-from-tiktok"
+    ),
+  },
+  "/blog": {
+    path: "/blog",
+    title: "BeverlyFlow Blog — Guides on AI Info Labels, C2PA & SynthID",
+    description:
+      "Practical technical guides explaining how C2PA Content Credentials, EXIF/XMP headers, and invisible SynthID watermarks work across social platforms.",
+    eyebrow: "BeverlyFlow Blog",
+    h1: "Guides for AI Info labels and hidden provenance signals",
+    subhead:
+      "Clear, honest breakdowns of how platforms read C2PA metadata, why labels appear on edited photos, and what cleaning can and cannot do.",
+    faqs: [],
+    relatedLinks: TOOL_LANDING_LINKS,
+  },
+  "/blog/ai-info-labels-and-synthid-guide": {
+    path: "/blog/ai-info-labels-and-synthid-guide",
+    title: "What Does AI Info Mean on Instagram & TikTok? C2PA vs SynthID Guide | BeverlyFlow",
+    description:
+      "A clear technical guide to why Instagram and TikTok attach AI Info labels, how C2PA Content Credentials differ from SynthID, and how to inspect files before uploading.",
+    eyebrow: "Guide · 6 min read",
+    h1: "What Does AI Info Mean on Instagram & TikTok? C2PA vs SynthID Explained",
+    subhead:
+      "Why minor edits trigger AI labels, the exact binary chunks platforms inspect, and how to check your exports locally before publishing.",
+    faqs: [],
+    relatedLinks: TOOL_LANDING_LINKS,
+  },
+  "/terms": {
+    path: "/terms",
+    title: "Terms & Conditions | BeverlyFlow",
+    description: "Terms and Conditions governing your use of BeverlyFlow (beverlyflow.xyz).",
+    h1: "Terms & Conditions",
+    subhead: "Last updated December 2026.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/privacy-policy": {
+    path: "/privacy-policy",
+    title: "Privacy Policy | BeverlyFlow",
+    description: "How BeverlyFlow handles browser scans, private temporary storage, and account data.",
+    h1: "Privacy Policy",
+    subhead: "Last updated December 2026.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/refund-policy": {
+    path: "/refund-policy",
+    title: "Refund Policy | BeverlyFlow",
+    description: "BeverlyFlow 3-day refund policy, $1 trial terms, and automatic failed-job credit refunds.",
+    h1: "Refund Policy",
+    subhead: "Last updated December 2026.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/cancellation-policy": {
+    path: "/cancellation-policy",
+    title: "Cancellation Policy | BeverlyFlow",
+    description: "How to cancel your BeverlyFlow plan or trial anytime from your Account page.",
+    h1: "Cancellation Policy",
+    subhead: "Last updated December 2026.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/fulfillment-policy": {
+    path: "/fulfillment-policy",
+    title: "Fulfillment Policy | BeverlyFlow",
+    description: "Instant digital delivery of BeverlyFlow credits, API access, and plan trials via NOWPayments.",
+    h1: "Fulfillment Policy",
+    subhead: "Last updated December 2026.",
+    faqs: [],
+    relatedLinks: [],
   },
 };
 
-export const SEO_LANDING_PATHS = [
-  "/gemini-watermark-remover",
-  "/nano-banana-watermark-remover",
-  "/c2pa-metadata-remover",
-  "/ai-image-metadata-remover",
-  "/ai-text-rewriter",
-  "/chatgpt-image-metadata",
+export const TOOL_LANDING_PATHS = [
+  "/humanize-ai-image",
+  "/remove-ai-info-from-instagram-post",
+  "/remove-ai-info-from-instagram-story",
+  "/remove-ai-info-from-instagram-reels",
+  "/remove-ai-generated-content-from-tiktok",
 ] as const;
 
 export function buildFaqJsonLd(config: SeoPageConfig): string {
-  const graph = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        name: `${BRAND.name} — ${config.h1}`,
-        applicationCategory: "MultimediaApplication",
-        operatingSystem: "Web",
-        url: `${BRAND.url}${config.path === "/" ? "" : config.path}`,
-        description: config.description,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: config.faqs.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
-        })),
-      },
-    ],
-  };
-  return JSON.stringify(graph);
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "SoftwareApplication",
+      name: `${BRAND.name} — ${config.h1}`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web",
+      url: `${BRAND.url}${config.path === "/" ? "" : config.path}`,
+      description: config.description,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ];
+
+  if (config.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: config.faqs.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    });
+  }
+
+  if (config.path.startsWith("/blog/")) {
+    graph.push({
+      "@type": "BlogPosting",
+      headline: config.h1,
+      description: config.description,
+      datePublished: "2026-12-05",
+      dateModified: "2026-12-05",
+      author: { "@type": "Organization", name: BRAND.name, url: BRAND.url },
+      publisher: { "@type": "Organization", name: BRAND.name, url: BRAND.url },
+      mainEntityOfPage: `${BRAND.url}${config.path}`,
+    });
+  }
+
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }

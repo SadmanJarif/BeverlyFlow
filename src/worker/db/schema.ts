@@ -165,3 +165,79 @@ export const filesStore = sqliteTable(
   (table) => [index("files_store_expires_idx").on(table.expiresAt)]
 );
 
+/** Personal API keys for /api/v1 and /api/mcp (SHA-256 hash + bf_ prefix only) */
+export const apiKeys = sqliteTable(
+  "api_keys",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    keyHash: text("key_hash").notNull().unique(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    lastUsedAt: integer("last_used_at", { mode: "timestamp" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+  },
+  (table) => [index("api_keys_user_idx").on(table.userId)]
+);
+
+/** Active subscription/trial plan metadata per user */
+export const userPlans = sqliteTable("user_plans", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  planId: text("plan_id").notNull(),
+  billingInterval: text("billing_interval").notNull().default("monthly"),
+  status: text("status").notNull().default("active"),
+  trialEndsAt: integer("trial_ends_at", { mode: "timestamp" }),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+/** REST API v1 / MCP reserved uploads */
+export const v1Uploads = sqliteTable(
+  "v1_uploads",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    name: text("name"),
+    storageKey: text("storage_key").notNull(),
+    uploaded: integer("uploaded", { mode: "boolean" }).notNull().default(false),
+    checkCount: integer("check_count").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("v1_uploads_user_created_idx").on(table.userId, table.createdAt)]
+);
+
+/** REST API v1 / MCP removal operations (7-day retention) */
+export const v1Removals = sqliteTable(
+  "v1_removals",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    uploadId: text("upload_id"),
+    status: text("status").notNull(), // queued | running | succeeded | failed | expired
+    fundingState: text("funding_state").notNull().default("reserved"), // reserved | charged | refunded
+    credits: integer("credits").notNull().default(5),
+    channel: text("channel").notNull().default("api"), // web | api | mcp
+    filename: text("filename"),
+    inputKey: text("input_key"),
+    outputKey: text("output_key"),
+    outputMime: text("output_mime"),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("v1_removals_user_created_idx").on(table.userId, table.createdAt)]
+);
+
+

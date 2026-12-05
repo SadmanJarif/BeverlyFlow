@@ -1,7 +1,8 @@
 /**
  * Central BeverlyFlow configuration.
- * Keep Cloudflare Workers AI model IDs, credit costs, rate limits, and pricing packs here
- * so you can update them in one place without touching route or UI code.
+ * Swappable Workers AI & OpenRouter model IDs, unified 3 free signup credits,
+ * 4-tier plans (Starter, Grow, Scale, Pro) with $1 1-day trial via NOWPayments,
+ * and REST API / MCP limits.
  */
 
 export const BRAND = {
@@ -9,16 +10,11 @@ export const BRAND = {
   domain: "beverlyflow.xyz",
   url: "https://beverlyflow.xyz",
   supportEmail: "sadmanmubassir@gmail.com",
-  tagline: "Stop platforms flagging your AI images",
+  tagline: "Strip C2PA metadata and disrupt invisible AI watermarks cleanly.",
   honestDisclaimer:
-    "We disrupt SynthID-class signals; removal is not guaranteed. Keep your original.",
+    "BeverlyFlow uses diffusion-based regeneration and real C2PA/XMP stripping to disrupt SynthID-class signals; removal is not guaranteed across every detector. Keep your original file.",
 } as const;
 
-/**
- * AI Model IDs (swappable in one place or via env vars AI_IMG2IMG_MODEL / AI_INPAINT_MODEL).
- * If Cloudflare returns 410/deprecated on SD v1.5, `src/worker/lib/ai-image.ts` automatically
- * falls back to `flux2Fallback` (@cf/black-forest-labs/flux-2-klein-4b) so jobs stay live.
- */
 export const AI_MODELS = {
   /** Image-to-image regeneration pass for Deep Clean */
   img2img: "@cf/runwayml/stable-diffusion-v1-5-img2img",
@@ -28,7 +24,7 @@ export const AI_MODELS = {
   flux2Fallback: "@cf/black-forest-labs/flux-2-klein-4b",
   /** Primary OpenRouter free model for AI Text Rewriter (falls back on 429 or missing key) */
   openRouterText: "nvidia/nemotron-3.5-lightning:free",
-  /** Fallback Cloudflare Workers AI Llama instruct model (free daily neuron allowance) */
+  /** Active Cloudflare Workers AI Llama instruct fallback */
   workersAiTextFallback: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 } as const;
 
@@ -47,11 +43,11 @@ export const DEEP_CLEAN_STRENGTHS: Record<
   low: {
     label: "Low",
     description:
-      "Recommended — preserves original appearance while lightly re-synthesizing micro-textures.",
+      "Recommended — stays closest to the original while lightly re-synthesizing micro-textures.",
     sdStrength: 0.18,
     fluxGuidance: 2.6,
     prompt:
-      "Faithfully reproduce input image 0 with identical subject, composition, proportions, colors, and lighting. Keep every visual detail virtually indistinguishable while re-rendering clean natural textures without any corner logos or watermarks.",
+      "Faithfully reproduce input image 0 with identical subject, composition, proportions, colors, and lighting. Keep every visual detail as close to the source as possible while re-rendering clean natural textures without any corner watermarks.",
   },
   medium: {
     label: "Medium",
@@ -77,172 +73,170 @@ export const CREDIT_COSTS = {
   metadata: 0,
   logo_remove: 1,
   deep_clean: 3,
+  api_image: 5,
+  api_audio_per_minute: 5,
+  api_video_per_second: 15,
   text_per_500_words: 1,
 } as const;
 
 export const CREDITS_POLICY = {
-  /** Free credits granted automatically on signup (no card needed) */
+  /** Free credits granted automatically on signup (unified everywhere: 3) */
   signupBonus: 3,
-  /** Free daily refill granted once per UTC day to signed-in users */
+  /** Free daily refill granted once per UTC day after signup day */
   dailyFreeRefill: 1,
 } as const;
 
 export const LIMITS = {
-  maxImageBytes: 15 * 1024 * 1024,
+  maxImageBytes: 50 * 1024 * 1024, // 50 MB image
+  maxAudioBytes: 30 * 1024 * 1024, // 30 MB audio
+  maxVideoBytes: 100 * 1024 * 1024, // 100 MB video
+  maxBatchBytes: 200 * 1024 * 1024, // 200 MB batch
   allowedImageTypes: ["image/png", "image/jpeg", "image/webp"] as readonly string[],
+  allowedAudioTypes: [
+    "audio/mpeg",
+    "audio/wav",
+    "audio/x-wav",
+    "audio/mp4",
+    "audio/x-m4a",
+  ] as readonly string[],
+  allowedVideoTypes: ["video/mp4", "video/quicktime"] as readonly string[],
   metadataStripPerDayPerIp: 3,
-  scanPerDayPerIp: 40,
+  scanPerDayPerIp: 60,
   logoRemovePerDayFree: 5,
-  logoRemovePerDayPaid: 100,
-  deepCleanPerDayPerUser: 100,
+  logoRemovePerDayPaid: 200,
+  deepCleanPerDayPerUser: 200,
   textRewritesPerDayPerUser: 60,
   maxBatchPaid: 10,
-  maxBatchFree: 1,
+  maxBatchFree: 10,
   maxTextWords: 2000,
+  maxApiKeysPerUser: 10,
+  v1UploadsPer10Min: 60,
   fileExpiryHours: 24,
-  signedUrlTtlSeconds: 900,
+  v1ResultRetentionDays: 7,
+  signedUrlTtlSeconds: 3600,
   jobHistoryDays: 30,
   defaultMaskPercent: 12,
   minMaskPercent: 5,
   maxMaskPercent: 30,
 } as const;
 
-export type PackId = "starter" | "plus" | "max" | "creator" | "pro" | "studio";
+export type PlanId = "starter" | "grow" | "scale" | "pro";
+export type PackId = PlanId;
+export type BillingInterval = "monthly" | "yearly";
 
-export interface PricingPack {
-  id: PackId;
+export interface SubscriptionPlan {
+  id: PlanId;
   name: string;
-  priceUsd: number;
-  priceCents: number;
+  monthlyUsd: number;
+  yearlyMonthlyUsd: number; // per-month equivalent billed yearly (~26% off)
+  yearlyTotalUsd: number;
+  trialUsd: number;
   credits: number;
-  billing: "one_time" | "monthly";
+  capacityLabel: string;
   badge?: string;
-  neverExpires: boolean;
-  cryptoSupported: boolean;
-  features: string[];
+  featured?: boolean;
   description: string;
+  features: string[];
 }
 
-export const PRICING_PACKS: readonly PricingPack[] = [
+export const PLANS: readonly SubscriptionPlan[] = [
   {
     id: "starter",
-    name: "Starter Pack",
-    priceUsd: 4.99,
-    priceCents: 499,
-    credits: 25,
-    billing: "one_time",
-    neverExpires: true,
-    cryptoSupported: true,
-    description: "Pay once, use anytime. Great for testing Deep Clean & logo removal.",
-    features: [
-      "25 credits (never expire)",
-      "Up to 8 Deep Cleans or 25 Logo Removals",
-      "Unlocks 10-image Batch Queue",
-      "Full-resolution PNG + JPG exports",
-    ],
-  },
-  {
-    id: "plus",
-    name: "Plus Pack",
-    priceUsd: 14.99,
-    priceCents: 1499,
-    credits: 120,
-    billing: "one_time",
-    badge: "Most Popular",
-    neverExpires: true,
-    cryptoSupported: true,
-    description: "Best balance for creators shipping AI visuals every week.",
-    features: [
-      "120 credits (never expire)",
-      "40 Deep Cleans or 120 Logo Removals",
-      "10-image Batch Queue unlocked",
-      "AI Text Rewriter included (1 cr / 500 words)",
-    ],
-  },
-  {
-    id: "max",
-    name: "Max Pack",
-    priceUsd: 49.0,
-    priceCents: 4900,
+    name: "Starter",
+    monthlyUsd: 9,
+    yearlyMonthlyUsd: 7,
+    yearlyTotalUsd: 84,
+    trialUsd: 1,
     credits: 500,
-    billing: "one_time",
-    badge: "Best Value",
-    neverExpires: true,
-    cryptoSupported: true,
-    description: "High-volume credit pack for studios, agencies, and heavy workflows.",
+    capacityLabel: "100 images or 33 s of video / month",
+    description: "Reliable monthly credit allowance for individual creators.",
     features: [
-      "500 credits (never expire)",
-      "Lowest per-credit rate ($0.098 / credit)",
-      "10-image Batch Queue unlocked",
-      "Priority Cloudflare edge processing",
+      "500 credits / month",
+      "Diffusion regeneration & C2PA stripping",
+      "Image, audio & video API support",
+      "Batch up to 10 images at once",
+      "PNG output preserved for PNG inputs",
+      "REST API & MCP server access",
+      "Email support",
     ],
   },
   {
-    id: "creator",
-    name: "Creator",
-    priceUsd: 9.0,
-    priceCents: 900,
-    credits: 100,
-    billing: "monthly",
-    neverExpires: false,
-    cryptoSupported: true,
-    description: "100 credits for 30 days. Billed one month at a time via crypto invoice.",
+    id: "grow",
+    name: "Grow",
+    monthlyUsd: 19,
+    yearlyMonthlyUsd: 14,
+    yearlyTotalUsd: 168,
+    trialUsd: 1,
+    credits: 1000,
+    capacityLabel: "200 images or 1 min 6 s / month",
+    badge: "Most popular",
+    featured: true,
+    description: "Higher volume across images, API, and MCP workflows for serious publishing.",
     features: [
-      "100 credits (1-month pass)",
-      "No auto-renewal surprise charges",
-      "10-image Batch Queue unlocked",
-      "Card auto-billing coming soon",
+      "1,000 credits / month",
+      "Priority Cloudflare Workers AI queue",
+      "Everything in Starter included",
+      "Batch up to 10 images + ZIP export",
+      "REST API & MCP server access",
+    ],
+  },
+  {
+    id: "scale",
+    name: "Scale",
+    monthlyUsd: 39,
+    yearlyMonthlyUsd: 29,
+    yearlyTotalUsd: 348,
+    trialUsd: 1,
+    credits: 2000,
+    capacityLabel: "400 images or 2 min 13 s / month",
+    description: "Built for studios and content pipelines running daily batches.",
+    features: [
+      "2,000 credits / month",
+      "Priority processing & higher rate limits",
+      "Up to 10 API keys for teams & CI",
+      "7-day result retention on API & MCP",
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    priceUsd: 19.0,
-    priceCents: 1900,
-    credits: 250,
-    billing: "monthly",
-    badge: "Popular Plan",
-    neverExpires: false,
-    cryptoSupported: true,
-    description: "250 credits for active publishers and agencies. Pay 1 month via crypto.",
+    monthlyUsd: 79,
+    yearlyMonthlyUsd: 58,
+    yearlyTotalUsd: 696,
+    trialUsd: 1,
+    credits: 4000,
+    capacityLabel: "800 images or 4 min 26 s / month",
+    description: "Maximum monthly capacity for agencies and automated pipelines.",
     features: [
-      "250 credits (1-month pass)",
-      "No auto-renewal lock-in",
-      "10-image Batch Queue unlocked",
-      "Card auto-billing coming soon",
-    ],
-  },
-  {
-    id: "studio",
-    name: "Studio",
-    priceUsd: 49.0,
-    priceCents: 4900,
-    credits: 750,
-    billing: "monthly",
-    neverExpires: false,
-    cryptoSupported: true,
-    description: "750 credits for production teams. Pay 1 month at a time via crypto.",
-    features: [
-      "750 credits (1-month pass)",
-      "Lowest monthly cost per Deep Clean",
-      "10-image Batch Queue unlocked",
-      "Card auto-billing coming soon",
+      "4,000 credits / month",
+      "Lowest effective cost per credit",
+      "Full REST API + MCP server integration",
+      "Direct email support",
     ],
   },
 ] as const;
 
 export const SUPPORTED_MODEL_CHIPS = [
-  "ChatGPT",
-  "GPT Image",
-  "Gemini",
-  "Nano Banana",
-  "Nano Banana Pro",
-  "Imagen",
-  "Veo",
+  { name: "ChatGPT", mark: "O", bold: false },
+  { name: "GPT Image 2", mark: "G2", bold: true },
+  { name: "Gemini", mark: "✦", bold: false },
+  { name: "Nano Banana 2", mark: "✦", bold: true },
+  { name: "Nano Banana Pro", mark: "✦", bold: true },
+  { name: "Gemini Omni", mark: "G", bold: false },
+  { name: "Seedance 2.5", mark: "S", bold: false },
 ] as const;
 
-export function getPackById(id: string): PricingPack | undefined {
-  return PRICING_PACKS.find((p) => p.id === id);
+export function getPlanById(id: string): SubscriptionPlan | undefined {
+  return PLANS.find((p) => p.id === id);
+}
+
+export function getPlanPriceUsd(
+  plan: SubscriptionPlan,
+  interval: BillingInterval,
+  isTrial: boolean
+): number {
+  if (isTrial) return plan.trialUsd;
+  return interval === "yearly" ? plan.yearlyTotalUsd : plan.monthlyUsd;
 }
 
 export function calculateTextCredits(wordCount: number): number {

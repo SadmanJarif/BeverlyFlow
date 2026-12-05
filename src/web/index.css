@@ -2,54 +2,197 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --color-brand-bg: #0a0a0a;
-  --color-brand-surface: #111114;
-  --color-brand-surface-2: #16161b;
-  --color-brand-blue: #2563eb;
-  --color-brand-blue-bright: #3b82f6;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-brand: #6c47ff;
+  --color-brand-hover: #5a36e6;
+  --color-brand-light: #9e7aff;
+  --color-brand-pale: #b794ff;
+  --color-brand-soft: #f2efff;
+  --color-brand-line: #e7e1ff;
+  --color-brand-tint: #faf9ff;
+
+  --color-ink: #0d0d0d;
+  --color-ink-muted: #6b6b73;
+  --color-ink-faint: #8a8a93;
+  --color-line: #ebebeb;
+  --color-dropzone-line: #d9d4ee;
+  --color-auth-ink: #0f0a2e;
+  --color-checker: #f3f1f9;
+  --color-checker-alt: #eae7f4;
+  --color-destructive: #dc2626;
+}
+
+:root {
+  color-scheme: light;
+  --color-brand: #6c47ff;
+  --color-brand-hover: #5a36e6;
+  --color-brand-light: #9e7aff;
+  --color-brand-pale: #b794ff;
+  --color-brand-soft: #f2efff;
+  --color-brand-line: #e7e1ff;
+  --color-brand-tint: #faf9ff;
+  --color-ink: #0d0d0d;
+  --color-ink-muted: #6b6b73;
+  --color-ink-faint: #8a8a93;
+  --color-line: #ebebeb;
+  --color-dropzone-line: #d9d4ee;
+  --color-auth-ink: #0f0a2e;
+  --color-checker: #f3f1f9;
+  --color-checker-alt: #eae7f4;
 }
 
 @layer base {
   html {
-    background-color: #0a0a0a;
-    color: #f4f4f5;
+    background-color: #ffffff;
+    color: #0d0d0d;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #0a0a0a;
-    color: #f4f4f5;
+    background-color: #ffffff;
+    color: #0d0d0d;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
   * {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: #ebebeb;
   }
 }
 
-.bf-card {
-  background: linear-gradient(180deg, rgba(22, 22, 28, 0.92) 0%, rgba(14, 14, 18, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 1rem;
-  box-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.8);
+/* Exact typography utilities */
+.text-display {
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -1.6px;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
-.bf-btn-glow {
-  box-shadow: 0 0 24px -4px rgba(37, 99, 235, 0.55), 0 1px 0 0 rgba(255, 255, 255, 0.14) inset;
+.text-title {
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
-.bf-btn-glow:hover {
-  box-shadow: 0 0 32px -2px rgba(59, 130, 246, 0.72), 0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
+.text-heading {
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  font-weight: 700;
 }
 
-.bf-hero-radial {
-  background: radial-gradient(
-    65% 45% at 50% 0%,
-    rgba(37, 99, 235, 0.16) 0%,
-    rgba(37, 99, 235, 0.04) 48%,
-    rgba(10, 10, 10, 0) 100%
-  );
+.text-lead {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.6;
+  color: #6b6b73;
+  text-wrap: balance;
+}
+
+.text-body {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.text-small {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.text-caption {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.text-brand-gradient {
+  background: linear-gradient(92deg, #6c47ff, #9e7aff 60%, #5a36e6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shadow-hairline {
+  box-shadow: 0 1px 2px rgba(13, 13, 13, 0.04);
+}
+
+.shadow-card-raised {
+  box-shadow: 0 24px 60px -38px rgba(13, 13, 13, 0.3);
+}
+
+.shadow-brand-glow {
+  box-shadow: 0 20px 50px -24px rgba(108, 71, 255, 0.32);
+}
+
+.shadow-outline-white {
+  box-shadow: 0 0 0 0.09em #ffffff;
+}
+
+.bf-hero-grid {
+  background-image:
+    linear-gradient(rgba(108, 71, 255, 0.05) 1px, transparent 0),
+    linear-gradient(90deg, rgba(108, 71, 255, 0.05) 1px, transparent 0);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 75%);
+}
+
+.bf-checker {
+  background-color: #f3f1f9;
+  background-image:
+    linear-gradient(45deg, #eae7f4 25%, transparent 25%),
+    linear-gradient(-45deg, #eae7f4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eae7f4 75%),
+    linear-gradient(-45deg, transparent 75%, #eae7f4 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.ui-focus:focus-visible {
+  outline: 2px solid #0d0d0d;
+  outline-offset: 2px;
+}
+
+@keyframes synScan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes stepSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(290%);
+  }
+}
+
+@keyframes cxlPop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-syn-scan {
+  animation: synScan 2.2s linear infinite;
+}
+
+.animate-step-sweep {
+  animation: stepSweep 1.6s ease-in-out infinite;
+}
+
+.animate-cxl-pop {
+  animation: cxlPop 180ms ease-out both;
 }

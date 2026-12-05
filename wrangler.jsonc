@@ -20,16 +20,25 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": [
       "/api/*",
+      "/docs",
       "/sitemap.xml",
       "/robots.txt",
       "/",
-      "/gemini-watermark-remover",
-      "/nano-banana-watermark-remover",
-      "/c2pa-metadata-remover",
-      "/ai-image-metadata-remover",
-      "/ai-text-rewriter",
-      "/chatgpt-image-metadata",
-      "/pricing"
+      "/pricing",
+      "/login",
+      "/mcp",
+      "/humanize-ai-image",
+      "/remove-ai-info-from-instagram-post",
+      "/remove-ai-info-from-instagram-story",
+      "/remove-ai-info-from-instagram-reels",
+      "/remove-ai-generated-content-from-tiktok",
+      "/blog",
+      "/blog/*",
+      "/terms",
+      "/privacy-policy",
+      "/refund-policy",
+      "/cancellation-policy",
+      "/fulfillment-policy"
     ]
   },
   "d1_databases": [

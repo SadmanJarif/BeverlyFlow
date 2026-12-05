@@ -23,25 +23,52 @@ function sanitizeText(input: string, maxLen: number = 220): string {
 }
 
 interface ParsedChunks {
+  format: "png" | "jpeg" | "webp" | "unknown";
   width?: number;
   height?: number;
   hasExif: boolean;
   hasXmp: boolean;
   hasC2pa: boolean;
+  c2paIssuer: string | null;
   findings: MetadataFinding[];
   extractedStrings: string[];
 }
 
+function extractIssuer(raw: string): string | null {
+  const lower = raw.toLowerCase();
+  if (lower.includes("openai") || lower.includes("chatgpt") || lower.includes("dall-e")) {
+    return "OpenAI";
+  }
+  if (lower.includes("google") || lower.includes("gemini") || lower.includes("imagen")) {
+    return "Google LLC";
+  }
+  if (lower.includes("adobe") || lower.includes("firefly")) {
+    return "Adobe Inc.";
+  }
+  if (lower.includes("midjourney")) {
+    return "Midjourney";
+  }
+  return null;
+}
+
+/**
+ * Strict PNG chunk parser:
+ * - C2PA is flagged ONLY on real `caBX`, `c2pa`, or `jumb` JUMBF boxes (never from arbitrary `tEXt` strings).
+ * - XMP is flagged ONLY on `iTXt` chunks with exact keyword `XML:com.adobe.xmp`.
+ * - EXIF is flagged ONLY on `eXIf` chunks.
+ */
 function parsePng(bytes: Uint8Array): ParsedChunks {
   const res: ParsedChunks = {
+    format: "png",
     hasExif: false,
     hasXmp: false,
     hasC2pa: false,
+    c2paIssuer: null,
     findings: [],
     extractedStrings: [],
   };
 
-  let offset = 8; // skip PNG signature
+  let offset = 8; // skip 8-byte PNG signature
   while (offset + 12 <= bytes.length) {
     const length = readUint32BE(bytes, offset);
     const type = latin1Decoder.decode(bytes.subarray(offset + 4, offset + 8));
@@ -65,14 +92,39 @@ function parsePng(bytes: Uint8Array): ParsedChunks {
     } else if (type === "caBX" || type === "c2pa" || type === "jumb") {
       res.hasC2pa = true;
       const text = sanitizeText(latin1Decoder.decode(chunk), 240);
+      res.c2paIssuer = res.c2paIssuer ?? extractIssuer(text);
       res.extractedStrings.push(text);
       res.findings.push({
         category: "c2pa",
         key: `PNG ${type} Content Credentials`,
-        value: text || `${length} bytes C2PA manifest`,
+        value: text || `${length} bytes C2PA JUMBF manifest`,
         severity: "high",
       });
-    } else if (type === "tEXt" || type === "iTXt" || type === "zTXt") {
+    } else if (type === "iTXt") {
+      const nul = chunk.indexOf(0);
+      const key = nul > 0 ? latin1Decoder.decode(chunk.subarray(0, nul)) : "iTXt";
+      const rawVal = nul > 0 ? utf8Decoder.decode(chunk.subarray(nul + 1)) : utf8Decoder.decode(chunk);
+      const cleanVal = sanitizeText(rawVal, 260);
+      res.extractedStrings.push(`${key}: ${cleanVal}`);
+
+      // Strict XMP check: PNG iTXt keyword must be XML:com.adobe.xmp
+      if (key === "XML:com.adobe.xmp") {
+        res.hasXmp = true;
+        res.findings.push({
+          category: "xmp",
+          key: "PNG iTXt (XML:com.adobe.xmp)",
+          value: cleanVal,
+          severity: "high",
+        });
+      } else {
+        res.findings.push({
+          category: "png_chunk",
+          key: `PNG iTXt: ${key}`,
+          value: cleanVal || "(binary iTXt chunk)",
+          severity: "medium",
+        });
+      }
+    } else if (type === "tEXt" || type === "zTXt") {
       const nul = chunk.indexOf(0);
       const key = nul > 0 ? latin1Decoder.decode(chunk.subarray(0, nul)) : type;
       const rawVal = nul > 0 ? utf8Decoder.decode(chunk.subarray(nul + 1)) : utf8Decoder.decode(chunk);
@@ -80,32 +132,22 @@ function parsePng(bytes: Uint8Array): ParsedChunks {
       res.extractedStrings.push(`${key}: ${cleanVal}`);
 
       const lowerKey = key.toLowerCase();
-      if (lowerKey.includes("xmp") || rawVal.includes("xmpmeta") || rawVal.includes("rdf:RDF")) {
-        res.hasXmp = true;
-        res.findings.push({
-          category: "xmp",
-          key: `PNG ${type} (${key})`,
-          value: cleanVal,
-          severity: "high",
-        });
-      } else {
-        res.findings.push({
-          category: "png_chunk",
-          key: `PNG ${type}: ${key}`,
-          value: cleanVal || "(compressed / binary chunk)",
-          severity:
-            lowerKey.includes("prompt") ||
-            lowerKey.includes("parameters") ||
-            lowerKey.includes("workflow") ||
-            lowerKey.includes("software")
-              ? "high"
-              : "medium",
-        });
-      }
+      res.findings.push({
+        category: "png_chunk",
+        key: `PNG ${type}: ${key}`,
+        value: cleanVal || "(compressed text chunk)",
+        severity:
+          lowerKey.includes("prompt") ||
+          lowerKey.includes("parameters") ||
+          lowerKey.includes("workflow") ||
+          lowerKey.includes("software")
+            ? "high"
+            : "info",
+      });
     }
 
     if (type === "IEND") break;
-    offset = dataEnd + 4; // skip CRC
+    offset = dataEnd + 4;
   }
 
   return res;
@@ -113,9 +155,11 @@ function parsePng(bytes: Uint8Array): ParsedChunks {
 
 function parseJpeg(bytes: Uint8Array): ParsedChunks {
   const res: ParsedChunks = {
+    format: "jpeg",
     hasExif: false,
     hasXmp: false,
     hasC2pa: false,
+    c2paIssuer: null,
     findings: [],
     extractedStrings: [],
   };
@@ -127,7 +171,7 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
       continue;
     }
     const marker = bytes[offset + 1];
-    if (marker === 0xd9 || marker === 0xda) break; // EOI or SOS (image stream begins)
+    if (marker === 0xd9 || marker === 0xda) break;
     if (marker >= 0xd0 && marker <= 0xd8) {
       offset += 2;
       continue;
@@ -137,12 +181,10 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
     if (segLen < 2 || offset + 2 + segLen > bytes.length) break;
     const payload = bytes.subarray(offset + 4, offset + 2 + segLen);
 
-    // SOF0 / SOF2 dimensions
     if ((marker === 0xc0 || marker === 0xc2) && payload.length >= 5) {
       res.height = readUint16BE(payload, 1);
       res.width = readUint16BE(payload, 3);
     } else if (marker === 0xe1) {
-      // APP1: EXIF or XMP
       const header = latin1Decoder.decode(payload.subarray(0, Math.min(35, payload.length)));
       if (header.startsWith("Exif\0\0")) {
         res.hasExif = true;
@@ -154,7 +196,7 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
           value: snippet || `${payload.length} bytes EXIF metadata`,
           severity: "medium",
         });
-      } else if (header.includes("http://ns.adobe.com/xap/1.0/")) {
+      } else if (header.startsWith("http://ns.adobe.com/xap/1.0/\0")) {
         res.hasXmp = true;
         const xml = utf8Decoder.decode(payload);
         res.extractedStrings.push(xml);
@@ -166,11 +208,11 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
         });
       }
     } else if (marker === 0xeb) {
-      // APP11: JUMBF / C2PA
       const ascii = latin1Decoder.decode(payload);
-      if (ascii.includes("jumb") || ascii.includes("c2pa") || ascii.includes("JP")) {
+      if (ascii.includes("jumb") || ascii.includes("c2pa") || ascii.startsWith("JP")) {
         res.hasC2pa = true;
         const clean = sanitizeText(ascii, 240);
+        res.c2paIssuer = res.c2paIssuer ?? extractIssuer(clean);
         res.extractedStrings.push(clean);
         res.findings.push({
           category: "c2pa",
@@ -180,7 +222,6 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
         });
       }
     } else if (marker === 0xfe) {
-      // COM comment
       const comment = sanitizeText(utf8Decoder.decode(payload), 260);
       if (comment) {
         res.extractedStrings.push(comment);
@@ -201,14 +242,16 @@ function parseJpeg(bytes: Uint8Array): ParsedChunks {
 
 function parseWebp(bytes: Uint8Array): ParsedChunks {
   const res: ParsedChunks = {
+    format: "webp",
     hasExif: false,
     hasXmp: false,
     hasC2pa: false,
+    c2paIssuer: null,
     findings: [],
     extractedStrings: [],
   };
 
-  let offset = 12; // skip RIFF + size + WEBP
+  let offset = 12;
   while (offset + 8 <= bytes.length) {
     const fourcc = latin1Decoder.decode(bytes.subarray(offset, offset + 4));
     const size =
@@ -244,6 +287,7 @@ function parseWebp(bytes: Uint8Array): ParsedChunks {
     } else if (fourcc === "C2PA" || fourcc === "JUMB") {
       res.hasC2pa = true;
       const text = sanitizeText(latin1Decoder.decode(chunk), 240);
+      res.c2paIssuer = res.c2paIssuer ?? extractIssuer(text);
       res.extractedStrings.push(text);
       res.findings.push({
         category: "c2pa",
@@ -260,7 +304,7 @@ function parseWebp(bytes: Uint8Array): ParsedChunks {
 }
 
 /**
- * Inspect image binary bytes for C2PA/JUMBF, EXIF, XMP, PNG chunks, and AI generator markers.
+ * Inspect image binary bytes strictly by container chunks (no false positives from PNG tEXt strings).
  */
 export function scanImageBuffer(
   bytes: Uint8Array,
@@ -273,14 +317,15 @@ export function scanImageBuffer(
   }
 ): ScanReport {
   let parsed: ParsedChunks = {
+    format: "unknown",
     hasExif: false,
     hasXmp: false,
     hasC2pa: false,
+    c2paIssuer: null,
     findings: [],
     extractedStrings: [],
   };
 
-  // Detect format by magic bytes
   const isPng =
     bytes.length >= 8 &&
     bytes[0] === 0x89 &&
@@ -297,40 +342,13 @@ export function scanImageBuffer(
   else if (isJpeg) parsed = parseJpeg(bytes);
   else if (isWebp) parsed = parseWebp(bytes);
 
-  // Also scan leading/trailing 256KB slices for C2PA/XMP/AI strings that live outside standard headers
-  const headText = latin1Decoder.decode(bytes.subarray(0, Math.min(bytes.length, 196_608)));
-  const tailStart = Math.max(0, bytes.length - 131_072);
-  const tailText = tailStart > 0 ? latin1Decoder.decode(bytes.subarray(tailStart)) : "";
-  const combinedCorpus = `${headText}\n${tailText}\n${parsed.extractedStrings.join("\n")}`;
-  const lowerCorpus = combinedCorpus.toLowerCase();
-
-  let hasC2pa = parsed.hasC2pa;
-  let hasXmp = parsed.hasXmp;
+  const lowerCorpus = parsed.extractedStrings.join("\n").toLowerCase();
+  const hasC2pa = parsed.hasC2pa;
+  const hasXmp = parsed.hasXmp;
   const hasExif = parsed.hasExif;
   const findings = [...parsed.findings];
 
-  // Detect C2PA / JUMBF signatures anywhere in metadata slices
-  const c2paMarkers = [
-    "c2pa.assertions",
-    "c2pa.actions",
-    "c2pa.claim",
-    "c2pa.hash.data",
-    "urn:c2pa:",
-    "jumbf",
-    "trainedalgorithmicmedia",
-  ];
-  const matchedC2pa = c2paMarkers.filter((m) => lowerCorpus.includes(m));
-  if (matchedC2pa.length > 0 && !hasC2pa) {
-    hasC2pa = true;
-    findings.push({
-      category: "c2pa",
-      key: "C2PA / Content Credentials Marker",
-      value: `Detected markers: ${matchedC2pa.join(", ")}`,
-      severity: "high",
-    });
-  }
-
-  // Detect Google AI / Gemini / Imagen / Nano Banana tags
+  // Detect generator provenance ONLY from parsed metadata chunks
   const googlePatterns = [
     "made with google ai",
     "google ai",
@@ -343,7 +361,6 @@ export function scanImageBuffer(
   const matchedGoogle = googlePatterns.filter((p) => lowerCorpus.includes(p));
   const hasGoogleAiSignature = matchedGoogle.length > 0;
   if (hasGoogleAiSignature) {
-    hasXmp = hasXmp || lowerCorpus.includes("xmp") || lowerCorpus.includes("iptc");
     findings.push({
       category: "xmp",
       key: "Google AI / Gemini Provenance Tag",
@@ -352,7 +369,6 @@ export function scanImageBuffer(
     });
   }
 
-  // Detect OpenAI / ChatGPT / DALL-E tags
   const openaiPatterns = ["openai", "chatgpt", "dall-e", "dall·e", "gpt-image"];
   const matchedOpenAi = openaiPatterns.filter((p) => lowerCorpus.includes(p));
   const hasOpenAiSignature = matchedOpenAi.length > 0;
@@ -365,7 +381,6 @@ export function scanImageBuffer(
     });
   }
 
-  // Detect other common AI generators
   const otherAiPatterns: [string, string][] = [
     ["midjourney", "Midjourney"],
     ["adobe firefly", "Adobe Firefly"],
@@ -379,9 +394,7 @@ export function scanImageBuffer(
   ];
   const matchedOther: string[] = [];
   for (const [needle, label] of otherAiPatterns) {
-    if (lowerCorpus.includes(needle)) {
-      matchedOther.push(label);
-    }
+    if (lowerCorpus.includes(needle)) matchedOther.push(label);
   }
   const hasOtherAiSignature = matchedOther.length > 0;
   if (hasOtherAiSignature) {
@@ -397,7 +410,7 @@ export function scanImageBuffer(
     likelyDetected: false,
     confidence: 0,
     regionPercent: 12,
-    reason: "Visual corner check runs locally in your browser on upload.",
+    reason: "No isolated corner sparkle mark detected.",
   };
 
   if (sparkleHeuristic.likelyDetected) {
@@ -413,7 +426,7 @@ export function scanImageBuffer(
   if (hasGoogleAiSignature) detectedGenerator = "Google AI (Gemini / Imagen / Nano Banana)";
   else if (hasOpenAiSignature) detectedGenerator = "OpenAI (ChatGPT / DALL·E)";
   else if (matchedOther.length > 0) detectedGenerator = matchedOther[0];
-  else if (sparkleHeuristic.likelyDetected) detectedGenerator = "Likely Gemini / Nano Banana (visible sparkle)";
+  else if (sparkleHeuristic.likelyDetected) detectedGenerator = "Likely Gemini / Nano Banana";
 
   const hasAnyAiMarker =
     hasC2pa ||
@@ -437,27 +450,19 @@ export function scanImageBuffer(
     recommendedAction = "metadata";
   }
 
-  let summary = "No AI metadata tags or bottom-right sparkle markers were found in this file.";
+  let summary = "No C2PA Content Credentials or AI metadata found in file headers. SynthID pixel signals can still exist in AI-generated images.";
   if (riskLevel === "detected") {
     const parts: string[] = [];
     if (hasC2pa) parts.push("C2PA Content Credentials");
     if (hasGoogleAiSignature) parts.push("Google AI tags");
     if (hasOpenAiSignature) parts.push("OpenAI / ChatGPT tags");
     if (hasOtherAiSignature) parts.push("AI generator metadata");
-    if (sparkleHeuristic.likelyDetected) parts.push("likely visible bottom-right sparkle");
-    summary = `Detected ${parts.join(", ")}. ${
-      recommendedAction === "deep_clean"
-        ? "Run Deep Clean to strip metadata, erase the sparkle, and disrupt invisible watermarks."
-        : recommendedAction === "logo_remove"
-          ? "Use Visible Logo Remove to cleanly inpaint the corner sparkle."
-          : "Run Free Metadata Strip to remove all embedded headers in your browser."
-    }`;
+    if (sparkleHeuristic.likelyDetected) parts.push("likely visible corner sparkle");
+    summary = `Detected ${parts.join(", ")}. Strip credentials locally or run a diffusion cleaning pass.`;
   } else if (riskLevel === "low") {
-    summary =
-      "Standard EXIF/XMP container metadata was found without explicit AI generator tags. You can strip it free in your browser.";
+    summary = "Standard EXIF/XMP metadata detected without explicit AI generator claims.";
   }
 
-  // Deduplicate identical findings
   const deduped: MetadataFinding[] = [];
   const seen = new Set<string>();
   for (const f of findings) {
@@ -475,6 +480,7 @@ export function scanImageBuffer(
     width: meta.width ?? parsed.width,
     height: meta.height ?? parsed.height,
     hasC2pa,
+    c2paIssuer: parsed.c2paIssuer,
     hasExif,
     hasXmp,
     hasGoogleAiSignature,

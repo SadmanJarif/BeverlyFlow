@@ -1,24 +1,28 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BeverlyFlow — Clean Your AI Images in Seconds</title>
+    <meta name="color-scheme" content="light" />
+    <title>BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata</title>
     <meta
       name="description"
-      content="Strip C2PA, EXIF, and XMP AI metadata, remove visible Gemini & Nano Banana sparkle watermarks, and run light AI regeneration to disrupt invisible watermarks. 100% private with 24h auto-delete."
+      content="Inspect files in your browser, strip C2PA Content Credentials and XMP/EXIF metadata, remove corner sparkles, and run diffusion regeneration to disrupt SynthID-class signals."
     />
     <link rel="canonical" href="https://beverlyflow.xyz/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#6c47ff" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BeverlyFlow" />
-    <meta property="og:title" content="BeverlyFlow — Clean Your AI Images in Seconds" />
+    <meta property="og:title" content="BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata" />
     <meta
       property="og:description"
-      content="Strip C2PA/EXIF/XMP AI metadata, remove visible sparkle watermarks, disrupt invisible watermarks with light AI regeneration, and rewrite AI text naturally."
+      content="Strip C2PA Content Credentials in your browser and run diffusion regeneration to disrupt invisible AI watermarks like SynthID."
     />
     <meta property="og:url" content="https://beverlyflow.xyz/" />
     <meta property="og:image" content="https://beverlyflow.xyz/og-image.png" />
@@ -27,25 +31,25 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BeverlyFlow — Clean Your AI Images in Seconds" />
+    <meta name="twitter:title" content="BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata" />
     <meta
       name="twitter:description"
-      content="Strip C2PA/EXIF/XMP AI metadata, remove visible sparkle logos, and run light AI regeneration on Cloudflare."
+      content="Strip C2PA Content Credentials in your browser, remove visible corner marks, and access REST API &amp; MCP."
     />
     <meta name="twitter:image" content="https://beverlyflow.xyz/og-image.png" />
 
-    <!-- Fonts -->
+    <!-- Inter variable font (100-900) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Turnstile (loaded on demand / deferred) -->
+    <!-- Turnstile loaded asynchronously; only rendered when TURNSTILE_SITE_KEY is configured -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   </head>
-  <body class="bg-[#0A0A0A] text-zinc-100 antialiased selection:bg-blue-600/35 selection:text-white">
+  <body class="bg-white text-[#0d0d0d] antialiased selection:bg-[#6c47ff]/15 selection:text-[#0d0d0d]">
     <div id="root"></div>
     <script type="module" src="/src/web/main.tsx"></script>
   </body>

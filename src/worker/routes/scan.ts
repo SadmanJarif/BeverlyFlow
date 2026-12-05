@@ -144,7 +144,7 @@ scanRoutes.post("/metadata-quota", async (c) => {
   if (!quota.allowed) {
     return c.json(
       {
-        error: `You've used all ${LIMITS.metadataStripPerDayPerIp} free anonymous metadata strips for today. Sign in free for unlimited browser metadata stripping plus 5 free AI credits.`,
+        error: `You've used all ${LIMITS.metadataStripPerDayPerIp} free anonymous metadata strips for today. Sign in free for unlimited browser metadata stripping plus 3 free credits.`,
         remaining: 0,
         limit: LIMITS.metadataStripPerDayPerIp,
       },

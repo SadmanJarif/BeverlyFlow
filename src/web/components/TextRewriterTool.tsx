@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, FileText, Loader2, Lock, Sparkles } from "lucide-react";
-import { calculateTextCredits, LIMITS } from "../../shared/config";
+import { BRAND, calculateTextCredits, LIMITS } from "../../shared/config";
 import type { RewriteTone, TextRewriteResponse } from "../../shared/types";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { computeWordDiff } from "../lib/image-processing";
+import { SeoHead } from "./SeoHead";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -60,10 +61,10 @@ export function TextRewriterTool() {
   };
 
   return (
-    <Card className="p-4 sm:p-6 border-white/10 space-y-5">
+    <Card className="p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-zinc-400">Tone:</span>
+          <span className="text-xs font-medium text-[#6b6b73]">Tone:</span>
           {(["natural", "professional", "conversational", "concise"] as RewriteTone[]).map((t) => (
             <Button
               key={t}
@@ -86,7 +87,7 @@ export function TextRewriterTool() {
             setError(null);
           }}
         >
-          <FileText className="h-3.5 w-3.5 text-blue-400" />
+          <FileText className="h-3.5 w-3.5 text-[#6c47ff]" />
           Load Sample Draft
         </Button>
       </div>
@@ -101,11 +102,11 @@ export function TextRewriterTool() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2.5">
-            <span className={overLimit ? "text-red-400 font-semibold" : "text-zinc-400"}>
+            <span className={overLimit ? "text-red-600 font-semibold" : "text-[#6b6b73]"}>
               {wordCount.toLocaleString()} / {LIMITS.maxTextWords.toLocaleString()} words
             </span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-blue-300 font-medium">
+            <span className="text-[#d9d4ee]">·</span>
+            <span className="text-[#6c47ff] font-medium">
               Cost: {estimatedCredits} credit{estimatedCredits === 1 ? "" : "s"} (1 per 500 words)
             </span>
           </div>
@@ -120,101 +121,107 @@ export function TextRewriterTool() {
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Rewrite Naturally ({estimatedCredits} cr)
+              Rewrite Text
             </Button>
           ) : (
-            <Button asChild>
-              <Link to="/login">
-                <Lock className="h-4 w-4" />
-                Sign in (5 Free Credits)
-              </Link>
-            </Button>
+            <Link to="/login">
+              <Button>
+                <Lock className="h-3.5 w-3.5" /> Sign in for 3 free credits
+              </Button>
+            </Link>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-200">
+        <div className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="space-y-3 border-t border-white/10 pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="success">
-                {result.sentenceCount} sentences rewritten
-              </Badge>
-              <Badge variant="secondary">
-                {result.provider === "openrouter"
-                  ? "OpenRouter Nemotron"
-                  : result.provider === "workers_ai"
-                    ? "Workers AI Llama"
-                    : "Local Dev Mock"}
-              </Badge>
-            </div>
-
+        <div className="space-y-3 border-t border-[#ebebeb] pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant={viewMode === "diff" ? "default" : "outline"}
-                onClick={() => setViewMode("diff")}
-              >
-                Diff View
-              </Button>
-              <Button
-                size="sm"
-                variant={viewMode === "clean" ? "default" : "outline"}
-                onClick={() => setViewMode("clean")}
-              >
-                Clean Output
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => void handleCopy()}>
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              <Badge variant="success">Rewritten</Badge>
+              <span className="text-xs text-[#6b6b73]">
+                {result.provider === "openrouter" ? "OpenRouter" : "Cloudflare Workers AI"} ·{" "}
+                {result.creditsCharged} credit{result.creditsCharged === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-[10px] border border-[#ebebeb] bg-[#faf9ff] p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("diff")}
+                  className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
+                    viewMode === "diff" ? "bg-[#6c47ff] text-white" : "text-[#6b6b73]"
+                  }`}
+                >
+                  Diff
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("clean")}
+                  className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
+                    viewMode === "clean" ? "bg-[#6c47ff] text-white" : "text-[#6b6b73]"
+                  }`}
+                >
+                  Clean
+                </button>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => void handleCopy()}>
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
           </div>
 
-          {viewMode === "clean" ? (
-            <div className="rounded-xl border border-white/10 bg-zinc-950/90 p-4 text-sm leading-7 text-zinc-100 whitespace-pre-wrap">
-              {result.rewrittenText}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-white/10 bg-zinc-950/90 p-4 text-sm leading-7">
-              {diffTokens.map((tok, idx) => {
-                if (tok.value === "\n\n") return <div key={idx} className="h-3" />;
-                if (tok.type === "added") {
-                  return (
-                    <span
-                      key={idx}
-                      className="rounded bg-emerald-500/20 px-1 text-emerald-200 mr-1"
-                    >
-                      {tok.value}
-                    </span>
-                  );
-                }
-                if (tok.type === "removed") {
-                  return (
-                    <span
-                      key={idx}
-                      className="rounded bg-red-500/15 px-1 text-red-300/80 line-through mr-1"
-                    >
-                      {tok.value}
-                    </span>
-                  );
-                }
-                return (
-                  <span key={idx} className="text-zinc-200 mr-1">
-                    {tok.value}
-                  </span>
-                );
-              })}
-            </div>
-          )}
+          <div className="rounded-[14px] border border-[#ebebeb] bg-[#faf9ff] p-4 text-[14px] leading-[1.75] text-[#0d0d0d] whitespace-pre-wrap">
+            {viewMode === "clean" ? (
+              result.rewrittenText
+            ) : (
+              <>
+                {diffTokens.map((tok, i) =>
+                  tok.type === "equal" ? (
+                    <span key={i}>{tok.value} </span>
+                  ) : tok.type === "added" ? (
+                    <ins key={i} className="rounded bg-emerald-100 px-0.5 text-emerald-900 no-underline">
+                      {tok.value}{" "}
+                    </ins>
+                  ) : (
+                    <del key={i} className="rounded bg-red-100 px-0.5 text-red-700">
+                      {tok.value}{" "}
+                    </del>
+                  ),
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </Card>
+  );
+}
+
+export function TextRewriterPage() {
+  return (
+    <div className="bg-white text-[#0d0d0d]">
+      <SeoHead
+        title={`AI Text Rewriter | ${BRAND.name}`}
+        description="Rewrite stiff AI-assisted prose into natural, human-sounding drafts with side-by-side word diff."
+        path="/ai-text-rewriter"
+      />
+      <section className="mx-auto max-w-[820px] px-5 pt-14 pb-20">
+        <div className="text-center mb-8">
+          <span className="bf-eyebrow">Text Humanizer</span>
+          <h1 className="bf-display mt-3">AI Text Rewriter</h1>
+          <p className="bf-lead mx-auto mt-4 max-w-[600px]">
+            Rewrite robotic AI drafts into clear, natural prose powered by OpenRouter with automatic Cloudflare Workers AI fallback.
+          </p>
+        </div>
+        <TextRewriterTool />
+      </section>
+    </div>
   );
 }

@@ -25,7 +25,6 @@ export function AdminPage() {
       hasFiles: boolean;
     }[]
   >([]);
-  const [waitlist, setWaitlist] = useState<{ email: string; createdAt: string }[]>([]);
   const [fetching, setFetching] = useState(true);
   const [grantAmounts, setGrantAmounts] = useState<Record<string, string>>({});
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -33,18 +32,16 @@ export function AdminPage() {
   const loadAll = useCallback(async () => {
     setFetching(true);
     try {
-      const [s, u, j, p, w] = await Promise.all([
+      const [s, u, j, p] = await Promise.all([
         api.adminStats(),
         api.adminUsers(),
         api.adminJobs(),
         api.adminPayments(),
-        api.adminWaitlist(),
       ]);
       setStats(s.stats);
       setUsers(u.users);
       setJobs(j.jobs);
       setPayments(p.payments);
-      setWaitlist(w.waitlist);
     } finally {
       setFetching(false);
     }
@@ -68,8 +65,8 @@ export function AdminPage() {
 
   if (loading || fetching) {
     return (
-      <div className="flex justify-center py-28">
-        <Loader2 className="h-6 w-6 animate-spin text-[#3B82F6]" />
+      <div className="flex justify-center py-28 bg-white">
+        <Loader2 className="h-6 w-6 animate-spin text-[#6c47ff]" />
       </div>
     );
   }
@@ -77,9 +74,9 @@ export function AdminPage() {
   if (!me?.isAdmin) {
     return (
       <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <Card>
-          <h1 className="text-xl font-bold text-white">403 — Admin Only</h1>
-          <p className="mt-2 text-sm text-zinc-400">
+        <Card className="p-8">
+          <h1 className="text-xl font-bold text-[#0d0d0d]">403 — Admin Only</h1>
+          <p className="mt-2 text-sm text-[#6b6b73]">
             This console is restricted to the email configured in <code>ADMIN_EMAIL</code>.
           </p>
         </Card>
@@ -88,13 +85,13 @@ export function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-8">
-      <SeoHead title="Admin Console — BeverlyFlow" description="BeverlyFlow Admin" path="/admin" />
+    <div className="mx-auto max-w-6xl px-5 py-10 space-y-8 bg-white text-[#0d0d0d]">
+      <SeoHead title="Admin Console | BeverlyFlow" description="BeverlyFlow Admin" path="/admin" />
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="h-6 w-6 text-[#3B82F6]" />
-          <h1 className="text-2xl font-bold text-white">Admin Console</h1>
+          <ShieldCheck className="h-6 w-6 text-[#6c47ff]" />
+          <h1 className="text-2xl font-bold text-[#0d0d0d]">Admin Console</h1>
         </div>
         {statusMsg && <Badge variant="success">{statusMsg}</Badge>}
       </div>
@@ -102,70 +99,65 @@ export function AdminPage() {
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4">
-            <p className="text-xs text-zinc-400">Total Users</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.totalUsers}</p>
+            <p className="text-xs text-[#6b6b73]">Total Users</p>
+            <p className="mt-1 text-2xl font-bold text-[#0d0d0d]">{stats.totalUsers}</p>
           </Card>
           <Card className="p-4">
-            <p className="text-xs text-zinc-400">Jobs (24h / Total)</p>
-            <p className="mt-1 text-2xl font-bold text-white">
+            <p className="text-xs text-[#6b6b73]">Jobs (24h / Total)</p>
+            <p className="mt-1 text-2xl font-bold text-[#0d0d0d]">
               {stats.jobsLast24h} / {stats.totalJobs}
             </p>
           </Card>
           <Card className="p-4">
-            <p className="text-xs text-zinc-400">Credits Spent</p>
-            <p className="mt-1 text-2xl font-bold text-blue-300">{stats.totalCreditsSpent}</p>
+            <p className="text-xs text-[#6b6b73]">Credits Spent</p>
+            <p className="mt-1 text-2xl font-bold text-[#6c47ff]">{stats.totalCreditsSpent}</p>
           </Card>
           <Card className="p-4">
-            <p className="text-xs text-zinc-400">Completed Revenue</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-400">
+            <p className="text-xs text-[#6b6b73]">Completed Revenue</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-600">
               ${stats.completedPaymentsUsd.toFixed(2)}
             </p>
           </Card>
         </div>
       )}
 
-      {/* Users & Credit Grants */}
-      <Card>
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="h-4 w-4 text-[#3B82F6]" />
-          <h2 className="text-base font-semibold text-white">Users &amp; Credit Grants</h2>
+      {/* Users */}
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-[#6c47ff]" />
+          <h2 className="text-base font-semibold text-[#0d0d0d]">Users ({users.length})</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-zinc-400">
+              <tr className="border-b border-[#ebebeb] text-[#6b6b73]">
                 <th className="py-2 pr-4">Email</th>
                 <th className="py-2 pr-4">Credits</th>
                 <th className="py-2 pr-4">Jobs</th>
-                <th className="py-2 pr-4">Tier</th>
-                <th className="py-2 text-right">Grant Credits</th>
+                <th className="py-2 pr-4">Grant credits</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-[#ebebeb]">
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td className="py-2.5 pr-4 text-zinc-200">{u.email}</td>
-                  <td className="py-2.5 pr-4 font-mono text-blue-300">{u.credits}</td>
-                  <td className="py-2.5 pr-4 text-zinc-400">{u.jobCount}</td>
-                  <td className="py-2.5 pr-4">
-                    <Badge variant={u.isPaid ? "success" : "secondary"}>
-                      {u.isPaid ? "Paid" : "Free"}
-                    </Badge>
+                  <td className="py-2.5 pr-4 font-medium text-[#0d0d0d]">{u.email}</td>
+                  <td className="py-2.5 pr-4 font-mono text-[#6c47ff] font-semibold">
+                    {u.credits}
                   </td>
-                  <td className="py-2.5 text-right">
-                    <div className="inline-flex items-center gap-1.5">
+                  <td className="py-2.5 pr-4 text-[#6b6b73]">{u.jobCount}</td>
+                  <td className="py-2.5 pr-4">
+                    <div className="flex items-center gap-2">
                       <Input
                         type="number"
-                        className="h-8 w-20 text-xs"
+                        className="h-8 w-24 text-xs"
                         placeholder="50"
-                        value={grantAmounts[u.id] ?? "50"}
+                        value={grantAmounts[u.id] ?? ""}
                         onChange={(e) =>
                           setGrantAmounts((prev) => ({ ...prev, [u.id]: e.target.value }))
                         }
                       />
                       <Button size="sm" onClick={() => void handleGrant(u.id)}>
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        Grant
+                        <PlusCircle className="h-3.5 w-3.5" /> Grant
                       </Button>
                     </div>
                   </td>
@@ -177,38 +169,36 @@ export function AdminPage() {
       </Card>
 
       {/* Payments */}
-      <Card>
-        <div className="flex items-center gap-2 mb-4">
-          <CreditCard className="h-4 w-4 text-[#3B82F6]" />
-          <h2 className="text-base font-semibold text-white">Payments ({payments.length})</h2>
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <CreditCard className="h-4 w-4 text-[#6c47ff]" />
+          <h2 className="text-base font-semibold text-[#0d0d0d]">Payments ({payments.length})</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-zinc-400">
+              <tr className="border-b border-[#ebebeb] text-[#6b6b73]">
+                <th className="py-2 pr-4">Provider Ref</th>
                 <th className="py-2 pr-4">User</th>
-                <th className="py-2 pr-4">Provider</th>
-                <th className="py-2 pr-4">Amount</th>
+                <th className="py-2 pr-4">USD</th>
                 <th className="py-2 pr-4">Credits</th>
                 <th className="py-2 pr-4">Status</th>
                 <th className="py-2">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-[#ebebeb]">
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td className="py-2 pr-4 text-zinc-200">{p.userEmail}</td>
-                  <td className="py-2 pr-4 capitalize text-zinc-300">{p.provider}</td>
-                  <td className="py-2 pr-4 text-white">${(p.amount / 100).toFixed(2)}</td>
-                  <td className="py-2 pr-4 text-blue-300">+{p.credits}</td>
+                  <td className="py-2 pr-4 font-mono text-[#0d0d0d]">{p.providerRef}</td>
+                  <td className="py-2 pr-4 text-[#6b6b73]">{p.userEmail || p.userId}</td>
+                  <td className="py-2 pr-4 font-medium">${p.amount.toFixed(2)}</td>
+                  <td className="py-2 pr-4">{p.credits}</td>
                   <td className="py-2 pr-4">
-                    <Badge variant={p.status === "completed" ? "success" : "secondary"}>
+                    <Badge variant={p.status === "finished" || p.status === "confirmed" ? "success" : "default"}>
                       {p.status}
                     </Badge>
                   </td>
-                  <td className="py-2 text-zinc-500">
-                    {new Date(p.createdAt).toLocaleString()}
-                  </td>
+                  <td className="py-2 text-[#8a8a93]">{new Date(p.createdAt).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -216,13 +206,13 @@ export function AdminPage() {
         </div>
       </Card>
 
-      {/* Recent Jobs */}
-      <Card>
-        <h2 className="text-base font-semibold text-white mb-4">Recent Jobs</h2>
+      {/* Recent jobs */}
+      <Card className="p-5 space-y-4">
+        <h2 className="text-base font-semibold text-[#0d0d0d]">Recent Jobs ({jobs.length})</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-zinc-400">
+              <tr className="border-b border-[#ebebeb] text-[#6b6b73]">
                 <th className="py-2 pr-4">User</th>
                 <th className="py-2 pr-4">Type</th>
                 <th className="py-2 pr-4">Status</th>
@@ -230,41 +220,20 @@ export function AdminPage() {
                 <th className="py-2">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
-              {jobs.map((j) => (
+            <tbody className="divide-y divide-[#ebebeb]">
+              {jobs.slice(0, 30).map((j) => (
                 <tr key={j.id}>
-                  <td className="py-2 pr-4 text-zinc-300">{j.userEmail}</td>
-                  <td className="py-2 pr-4 text-zinc-300">{j.type}</td>
+                  <td className="py-2 pr-4 text-[#0d0d0d]">{j.userEmail}</td>
+                  <td className="py-2 pr-4 text-[#6b6b73]">{j.type}</td>
                   <td className="py-2 pr-4">
-                    <Badge variant={j.status === "completed" ? "success" : "secondary"}>
-                      {j.status}
-                    </Badge>
+                    <Badge variant={j.status === "completed" ? "success" : "default"}>{j.status}</Badge>
                   </td>
-                  <td className="py-2 pr-4 text-zinc-400">{j.cost} cr</td>
-                  <td className="py-2 text-zinc-500">
-                    {new Date(j.createdAt).toLocaleString()}
-                  </td>
+                  <td className="py-2 pr-4">{j.cost}</td>
+                  <td className="py-2 text-[#8a8a93]">{new Date(j.createdAt).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </Card>
-
-      {/* Waitlist */}
-      <Card>
-        <h2 className="text-base font-semibold text-white mb-3">
-          Waitlist ({waitlist.length})
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {waitlist.map((w) => (
-            <Badge key={w.email} variant="secondary">
-              {w.email}
-            </Badge>
-          ))}
-          {waitlist.length === 0 && (
-            <p className="text-xs text-zinc-500">No waitlist signups yet.</p>
-          )}
         </div>
       </Card>
     </div>
