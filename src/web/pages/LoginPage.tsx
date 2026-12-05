@@ -10,15 +10,7 @@ import { AuthBrandPanel } from "../components/ui/pro-sign-in-animation";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 
-/** Allow only single-slash relative in-app paths (blocks //evil.com and protocols) */
-function sanitizeRedirect(raw: string | null): string {
-  if (!raw) return "/dashboard";
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("://") || trimmed.includes("\\")) {
-    return "/dashboard";
-  }
-  return trimmed;
-}
+import { sanitizeRedirect } from "../lib/safe-redirect";
 
 export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" | "forgot" }) {
   const { me, loading, refresh } = useAuth();

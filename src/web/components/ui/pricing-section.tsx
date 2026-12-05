@@ -12,8 +12,8 @@ import {
   Zap,
 } from "lucide-react";
 import { motion, type Variants } from "motion/react";
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PLANS,
   type BillingInterval,
@@ -123,11 +123,16 @@ const PricingSwitch = ({
 }) => {
   return (
     <div className="flex justify-center">
-      <div className="relative z-30 mx-auto flex w-fit rounded-full bg-white border border-[#e7e1ff] p-1 shadow-hairline">
+      <div
+        role="group"
+        aria-label="Billing interval"
+        className="relative z-30 mx-auto flex w-fit rounded-full bg-white border border-[#e7e1ff] p-1 shadow-hairline"
+      >
         <button
           type="button"
+          aria-pressed={!isYearly}
           onClick={() => onSwitch(false)}
-          className={`relative z-10 w-fit sm:h-12 h-10 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer ${
+          className={`relative z-10 w-fit sm:h-12 h-10 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
             !isYearly ? "text-white" : "text-[#6b6b73] hover:text-[#0d0d0d]"
           }`}
         >
@@ -143,8 +148,9 @@ const PricingSwitch = ({
 
         <button
           type="button"
+          aria-pressed={isYearly}
           onClick={() => onSwitch(true)}
-          className={`relative z-10 w-fit sm:h-12 h-10 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer ${
+          className={`relative z-10 w-fit sm:h-12 h-10 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
             isYearly ? "text-white" : "text-[#6b6b73] hover:text-[#0d0d0d]"
           }`}
         >
@@ -170,20 +176,27 @@ const PricingSwitch = ({
 interface PricingSectionProps {
   /** Compact mode for embedding on the homepage */
   compact?: boolean;
-  /** Redirect path after login when unauthenticated */
+  /** Optional anchor id (e.g. "pricing") */
+  id?: string;
+  /** Redirect path after login/signup when unauthenticated */
   redirectAfterLogin?: string;
 }
 
+const VALID_PLAN_IDS = new Set<string>(PLANS.map((p) => p.id));
+
 export default function PricingSection({
   compact = false,
+  id = "pricing",
   redirectAfterLogin = "/pricing",
 }: PricingSectionProps) {
   const { me } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isYearly, setIsYearly] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pricingRef = useRef<HTMLDivElement>(null);
+  const autoCheckoutRanRef = useRef(false);
 
   const revealVariants: Variants = {
     visible: (i: number) => ({
@@ -202,31 +215,81 @@ export default function PricingSection({
     },
   };
 
+  const startCheckout = useCallback(
+    async (planId: PlanId, interval: BillingInterval, trial: boolean) => {
+      const key = `${planId}:${trial ? "trial" : interval}`;
+      setBusyKey(key);
+      setError(null);
+      try {
+        const res = await api.startNowPaymentsCheckout(planId, interval, trial);
+        window.location.href = res.checkoutUrl;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not create NOWPayments invoice.");
+        setBusyKey(null);
+      }
+    },
+    [],
+  );
+
+  // Resume pending ?checkout=<planId>.<monthly|yearly>.<0|1> once after auth
+  useEffect(() => {
+    if (!me?.authenticated || autoCheckoutRanRef.current) return;
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("checkout");
+    if (!raw) return;
+
+    // Strip ?checkout= immediately so a refresh cannot create a second invoice
+    params.delete("checkout");
+    const nextSearch = params.toString();
+    const cleanUrl = `${location.pathname}${nextSearch ? `?${nextSearch}` : ""}${location.hash}`;
+    window.history.replaceState(null, "", cleanUrl);
+
+    const [planId, interval, trialFlag] = raw.split(".");
+    if (!planId || !VALID_PLAN_IDS.has(planId)) return;
+    if (interval !== "monthly" && interval !== "yearly") return;
+
+    autoCheckoutRanRef.current = true;
+    setIsYearly(interval === "yearly");
+    void startCheckout(planId as PlanId, interval, trialFlag === "1");
+  }, [me?.authenticated, location.pathname, location.search, location.hash, startCheckout]);
+
   const handleCheckout = async (planId: PlanId, trial: boolean) => {
+    const interval: BillingInterval = isYearly ? "yearly" : "monthly";
     if (!me?.authenticated) {
-      navigate(`/login?redirect_uri=${encodeURIComponent(redirectAfterLogin)}`);
+      const basePath = redirectAfterLogin || location.pathname || "/";
+      const returnTo = `${basePath}?checkout=${planId}.${interval}.${trial ? "1" : "0"}#${id}`;
+      navigate(`/signup?redirect_uri=${encodeURIComponent(returnTo)}`);
       return;
     }
-    const interval: BillingInterval = isYearly ? "yearly" : "monthly";
-    const key = `${planId}:${trial ? "trial" : interval}`;
-    setBusyKey(key);
-    setError(null);
-    try {
-      const res = await api.startNowPaymentsCheckout(planId, interval, trial);
-      window.location.href = res.checkoutUrl;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create NOWPayments invoice.");
-      setBusyKey(null);
-    }
+    await startCheckout(planId, interval, trial);
   };
 
   return (
     <section
+      id={id}
       className={`relative overflow-hidden px-4 sm:px-6 ${
-        compact ? "py-16 sm:py-24" : "pt-16 pb-16 sm:pt-20 sm:pb-20"
+        compact ? "py-20 sm:py-24" : "pt-16 pb-16 sm:pt-20 sm:pb-20"
       } bg-[#faf9ff] border-y border-[#ebebeb]`}
       ref={pricingRef}
     >
+      {/* 1px top highlight + 80px top/bottom fades so the light band transitions cleanly on the dark void */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
+      />
+      {compact && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#070a14]/35 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-[#070a14]/35 to-transparent"
+          />
+        </>
+      )}
+
       {/* Subtle brand-violet radial glow matching the reference design */}
       <div
         aria-hidden="true"
@@ -240,7 +303,7 @@ export default function PricingSection({
         {/* Heading */}
         <div className="text-center mb-8 max-w-3xl mx-auto">
           <TimelineContent
-            as="h2"
+            as={compact ? "h2" : "h1"}
             animationNum={0}
             timelineRef={pricingRef}
             customVariants={revealVariants}
@@ -282,7 +345,11 @@ export default function PricingSection({
         </TimelineContent>
 
         {error && (
-          <div className="mt-5 mx-auto max-w-md rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-center text-[13px] text-[#b91c1c]">
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-5 mx-auto max-w-md rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-center text-[13px] text-[#b91c1c]"
+          >
             {error}
           </div>
         )}
@@ -305,10 +372,10 @@ export default function PricingSection({
                 className="flex"
               >
                 <Card
-                  className={`relative flex flex-col w-full rounded-2xl border p-6 transition-shadow ${
+                  className={`relative flex flex-col w-full rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
                     plan.popular
-                      ? "border-[#6c47ff] ring-2 ring-[#6c47ff] bg-[#f6f3ff] shadow-[0_24px_60px_-32px_rgba(108,71,255,0.45)]"
-                      : "border-[#ebebeb] bg-white shadow-hairline"
+                      ? "border-[#6c47ff] ring-2 ring-[#6c47ff] bg-[#f6f3ff] shadow-[0_24px_60px_-24px_rgba(108,71,255,0.5)] hover:shadow-[0_28px_72px_-20px_rgba(108,71,255,0.62)]"
+                      : "border-[#ebebeb] bg-white shadow-hairline hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.22)]"
                   }`}
                 >
                   <CardHeader className="text-left p-0 mb-5">
@@ -344,8 +411,9 @@ export default function PricingSection({
                     <button
                       type="button"
                       disabled={anyBusy}
+                      aria-busy={mainBusy}
                       onClick={() => void handleCheckout(plan.id, false)}
-                      className={`w-full mb-2.5 py-3.5 px-4 text-[16px] font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+                      className={`w-full mb-2.5 py-3.5 px-4 text-[16px] font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
                         plan.popular
                           ? "bg-gradient-to-t from-[#5a36e6] to-[#6c47ff] hover:from-[#4f2dd4] hover:to-[#5a36e6] shadow-lg shadow-[#6c47ff]/35 border border-[#9e7aff]/60 text-white"
                           : "bg-gradient-to-t from-[#0d0d0d] to-[#2e2e36] hover:from-[#000000] hover:to-[#1f1f26] shadow-md shadow-black/20 border border-[#3a3a44] text-white"
@@ -358,8 +426,9 @@ export default function PricingSection({
                     <button
                       type="button"
                       disabled={anyBusy}
+                      aria-busy={trialBusy}
                       onClick={() => void handleCheckout(plan.id, true)}
-                      className="w-full mb-4 py-1.5 text-[12.5px] font-medium text-[#6c47ff] hover:text-[#5a36e6] hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="w-full mb-4 py-1.5 text-[12.5px] font-medium text-[#6c47ff] hover:text-[#5a36e6] hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
                     >
                       {trialBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Or try 1 day for $1 via NOWPayments
@@ -402,7 +471,7 @@ export default function PricingSection({
           animationNum={7}
           timelineRef={pricingRef}
           customVariants={revealVariants}
-          className="mt-2 rounded-2xl border border-[#e7e1ff] bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-hairline"
+          className="mt-2 rounded-2xl border border-[#e7e1ff] bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-hairline transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
         >
           <div className="flex items-start gap-3.5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2efff] text-[#6c47ff]">
@@ -427,8 +496,9 @@ export default function PricingSection({
             <button
               type="button"
               disabled={busyKey !== null}
+              aria-busy={busyKey === `pro:${isYearly ? "yearly" : "monthly"}`}
               onClick={() => void handleCheckout(proCfg.id, false)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-[13.5px] font-semibold text-white hover:bg-[#5a36e6] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-[13.5px] font-semibold text-white hover:bg-[#5a36e6] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
             >
               {busyKey === `pro:${isYearly ? "yearly" : "monthly"}` && (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -438,14 +508,26 @@ export default function PricingSection({
             <button
               type="button"
               disabled={busyKey !== null}
+              aria-busy={busyKey === "pro:trial"}
               onClick={() => void handleCheckout(proCfg.id, true)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e7e1ff] bg-[#faf9ff] px-4 text-[13px] font-semibold text-[#5a36e6] hover:border-[#6c47ff] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e7e1ff] bg-[#faf9ff] px-4 text-[13px] font-semibold text-[#5a36e6] hover:border-[#6c47ff] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
             >
               {busyKey === "pro:trial" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               $1 1-day trial
             </button>
           </div>
         </TimelineContent>
+
+        {compact && (
+          <div className="mt-8 text-center">
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5a36e6] hover:text-[#4524c7] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 rounded"
+            >
+              Compare plans in detail →
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

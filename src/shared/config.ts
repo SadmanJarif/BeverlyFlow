@@ -15,6 +15,9 @@ export const BRAND = {
     "BeverlyFlow uses diffusion-based regeneration and real C2PA/XMP stripping to disrupt SynthID-class signals; removal is not guaranteed across every detector. Keep your original file.",
 } as const;
 
+/** Real social handles only — leave empty until supplied by the owner. */
+export const SOCIALS: readonly { label: string; href: string }[] = [];
+
 export const AI_MODELS = {
   /** Image-to-image regeneration pass for Deep Clean */
   img2img: "@cf/runwayml/stable-diffusion-v1-5-img2img",

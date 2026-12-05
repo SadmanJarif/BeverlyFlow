@@ -881,3 +881,55 @@
   animation: bf-marquee-r 38s linear infinite;
 }
 
+/* HeyDots-style dark glass card, BeverlyFlow palette. Use on dark/void pages. */
+.bf-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    to bottom,
+    rgba(19, 20, 27, 0.95),
+    rgba(14, 15, 20, 0.98) 50%,
+    rgba(9, 10, 14, 0.98)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bf-card:hover,
+.bf-card:focus-within {
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 44px rgba(91, 61, 245, 0.2),
+    0 10px 28px rgba(0, 0, 0, 0.62);
+  transform: translateY(-2px);
+}
+
+.bf-card--highlight {
+  border-color: rgba(139, 92, 246, 0.5);
+  background: linear-gradient(to bottom, #070814 0%, #1d1654 38%, #5b3df5 78%, #a78bfa 100%);
+  box-shadow: 0 24px 65px rgba(109, 40, 217, 0.35);
+}
+
+.bf-card--highlight:hover,
+.bf-card--highlight:focus-within {
+  box-shadow: 0 28px 75px rgba(124, 58, 237, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-card,
+  .bf-card:hover,
+  .bf-card:focus-within {
+    transition: none;
+    transform: none;
+  }
+}
+
+

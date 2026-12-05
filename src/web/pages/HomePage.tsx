@@ -23,6 +23,7 @@ import ShaderBackground from "../components/ShaderBackground";
 import { Starfield } from "../components/Starfield";
 import { ToolCard } from "../components/ToolCard";
 import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
+import PricingSection from "../components/ui/pricing-section";
 
 const CODE_SNIPPETS: Record<"curl" | "js" | "python", string> = {
   curl: `# 1. Check account & credits
@@ -390,7 +391,7 @@ export function HomePage() {
             ].map((s) => (
               <div
                 key={s.step}
-                className="rounded-2xl border border-white/10 bg-[#090f24] p-6 space-y-3"
+                className="bf-card p-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6c47ff]/20 text-[#c4b5fd]">
@@ -622,72 +623,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 7. PRICING TEASER — 3 Real Plans from Config */}
-      <section className="border-t border-white/10 bg-transparent py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
-              Pricing
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Start free with 3 credits. Scale when you need volume.
-            </h2>
-            <p className="mt-3 text-sm text-slate-400">
-              Transparent monthly and yearly plans via NOWPayments crypto, with a $1 1-day trial on every tier.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {PLANS.slice(0, 3).map((plan) => (
-              <div
-                key={plan.id}
-                className={`rounded-2xl border p-6 flex flex-col justify-between ${
-                  plan.featured
-                    ? "border-[#6c47ff] bg-[#0e1534] shadow-[0_20px_50px_-24px_rgba(108,71,255,0.45)]"
-                    : "border-white/10 bg-[#090f24]"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                    {plan.featured && (
-                      <span className="rounded-full bg-[#6c47ff] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                        Popular
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">{plan.description}</p>
-                  <div className="mt-4 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-bold text-white">${plan.monthlyUsd}</span>
-                    <span className="text-xs text-slate-400">/month (${plan.yearlyTotalUsd}/yr)</span>
-                  </div>
-                  <p className="mt-1 text-xs font-mono text-[#c4b5fd]">
-                    {plan.credits.toLocaleString()} credits / month
-                  </p>
-                  <ul className="mt-5 space-y-2 text-xs text-slate-300">
-                    {plan.features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#38bdf8] shrink-0" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link
-                  to="/pricing"
-                  className={`mt-6 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    plan.featured
-                      ? "bg-[#6c47ff] text-white hover:bg-[#5a36e6]"
-                      : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
-                  }`}
-                >
-                  Choose {plan.name} <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 7. PRICING — Unified PricingSection with live NOWPayments checkout */}
+      <PricingSection compact id="pricing" redirectAfterLogin="/" />
 
       {/* 8. FAQ ACCORDION */}
       <section className="border-t border-white/10 bg-transparent py-20">
