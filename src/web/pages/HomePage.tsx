@@ -203,24 +203,29 @@ export function HomePage() {
         {/* Forensic Engine Asymmetric Proof Studio */}
         <div className="mx-auto mt-14 sm:mt-16 max-w-[1280px] px-4 sm:px-6">
           {/* Editorial Section Header */}
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
-            <div className="max-w-2xl space-y-2.5">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c4b5fd]">
-                Forensic Pipeline · Verified Output
-              </p>
-              <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-[-0.03em] leading-[1.1] text-white text-balance">
-                Precision watermark removal.
-                <span className="text-slate-300 font-medium"> Zero visual compromise.</span>
+          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between mb-9">
+            <div className="max-w-2xl space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1 backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-violet-200">
+                  Forensic Pipeline · Verified Output
+                </span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-white text-balance">
+                Precision watermark removal.{" "}
+                <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+                  Zero visual compromise.
+                </span>
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/tools"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/[0.1] backdrop-blur-md"
+                className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4.5 py-2 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 hover:bg-white/[0.12] hover:shadow-[0_10px_30px_-10px_rgba(139,92,246,0.6)] backdrop-blur-md"
               >
                 Explore all tools ({LIVE_TOOLS.length})
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -228,31 +233,35 @@ export function HomePage() {
           {/* 12-Column Architectural Bento */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* LEFT (7 cols): Interactive Pipeline Comparison Studio */}
-            <div className="lg:col-span-7 relative overflow-hidden rounded-[24px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-4 sm:p-6 flex flex-col justify-between shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)]">
-              {/* Subtle top specular hairline */}
+            <div className="lg:col-span-7 relative overflow-hidden rounded-[26px] border border-white/15 bg-white/[0.045] backdrop-blur-xl p-4 sm:p-6 flex flex-col justify-between shadow-[0_28px_80px_-24px_rgba(0,0,0,0.75)]">
+              {/* Top specular hairline + ambient violet aura */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-violet-300/60 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-96 rounded-full bg-violet-500/15 blur-3xl"
               />
 
               {/* Studio chrome bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.08] mb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                  <span className="text-xs sm:text-[13px] font-semibold text-white">
+                  <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+                  <span className="text-xs sm:text-[13.5px] font-semibold text-white tracking-tight">
                     Live Pipeline Verification
                   </span>
-                  <span className="hidden sm:inline text-xs text-slate-400">
-                    / Original vs. Cleaned
+                  <span className="hidden sm:inline rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] text-slate-300">
+                    Original → Cleaned
                   </span>
                 </div>
-                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10.5px] text-slate-300">
+                <span className="rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 font-mono text-[10.5px] font-medium text-violet-200">
                   Drag · Zoom 3× · ← →
                 </span>
               </div>
 
               {/* Interactive Before/After Slider */}
-              <div className="my-auto">
+              <div className="relative z-10 my-auto">
                 <BeforeAfterSlider
                   beforeSrc="/demo-before.webp"
                   afterSrc="/demo-after.webp"
@@ -262,29 +271,32 @@ export function HomePage() {
               </div>
 
               {/* Clean bottom telemetry strip */}
-              <div className="mt-4 space-y-2.5">
-                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
-                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="relative z-10 mt-5 space-y-3">
+                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/12 bg-white/[0.035] backdrop-blur-md">
+                  <div className="px-3 py-3 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400 flex items-center justify-center sm:justify-start gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
                       Resolution
                     </p>
-                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                    <p className="mt-1 text-xs sm:text-[13.5px] font-semibold text-white">
                       100% Native
                     </p>
                   </div>
-                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  <div className="px-3 py-3 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400 flex items-center justify-center sm:justify-start gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                       Verification
                     </p>
-                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                    <p className="mt-1 text-xs sm:text-[13.5px] font-semibold text-white">
                       PSNR &amp; SSIM
                     </p>
                   </div>
-                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  <div className="px-3 py-3 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400 flex items-center justify-center sm:justify-start gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                       Retention
                     </p>
-                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                    <p className="mt-1 text-xs sm:text-[13.5px] font-semibold text-white">
                       24h Auto-Purge
                     </p>
                   </div>
@@ -295,17 +307,24 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* RIGHT (5 cols): Three Architectural Technical Capability Cards */}
+            {/* RIGHT (5 cols): Three Vibrant Gradient-Accent Technical Capability Cards */}
             <div className="lg:col-span-5 flex flex-col gap-4">
-              {/* 01: Pixel Pass */}
-              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
-                <div className="flex items-start justify-between gap-3">
+              {/* 01: Pixel Pass (Violet / Fuchsia Accent) */}
+              <Link
+                to="/tools/synthid-remover"
+                className="group relative flex-1 overflow-hidden rounded-[22px] border border-violet-400/25 bg-white/[0.045] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-violet-400/60 hover:bg-white/[0.07] hover:shadow-[0_20px_50px_-20px_rgba(139,92,246,0.55)]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-fuchsia-500/20 blur-2xl transition-opacity duration-200 group-hover:opacity-100 opacity-70"
+                />
+                <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#c4b5fd]">
-                      <Layers className="h-4 w-4" />
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/35 bg-gradient-to-br from-violet-500/25 to-fuchsia-500/20 text-violet-200 transition-transform duration-200 group-hover:scale-110">
+                      <Layers className="h-4.5 w-4.5" />
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-violet-300/90">
                         01 / Pixel Pass
                       </p>
                       <h3 className="text-[15.5px] font-semibold text-white">
@@ -313,32 +332,39 @@ export function HomePage() {
                       </h3>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                  <span className="shrink-0 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                     Active
                   </span>
                 </div>
-                <p className="text-[13px] leading-relaxed text-slate-300">
+                <p className="relative z-10 text-[13px] leading-relaxed text-slate-300">
                   Controlled diffusion disruption removes invisible watermark signals and repairs visible corner logos while keeping fine edges, grain, and texture intact.
                 </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[10.5px] text-slate-300">
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+                <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1 font-mono text-[10.5px] text-violet-100">
+                  <span className="rounded-lg border border-violet-400/25 bg-violet-500/10 px-2.5 py-1">
                     Low → X-High pass
                   </span>
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+                  <span className="rounded-lg border border-fuchsia-400/25 bg-fuchsia-500/10 px-2.5 py-1">
                     Manual brush mask
                   </span>
                 </div>
-              </div>
+              </Link>
 
-              {/* 02: Local Binary Parser */}
-              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
-                <div className="flex items-start justify-between gap-3">
+              {/* 02: Local Binary Parser (Cyan / Emerald Accent) */}
+              <Link
+                to="/tools/metadata-remover"
+                className="group relative flex-1 overflow-hidden rounded-[22px] border border-cyan-400/25 bg-white/[0.045] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-white/[0.07] hover:shadow-[0_20px_50px_-20px_rgba(34,211,238,0.45)]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-cyan-500/20 blur-2xl transition-opacity duration-200 group-hover:opacity-100 opacity-70"
+                />
+                <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#7dd3fc]">
-                      <FileSearch className="h-4 w-4" />
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/35 bg-gradient-to-br from-cyan-500/25 to-emerald-500/20 text-cyan-200 transition-transform duration-200 group-hover:scale-110">
+                      <FileSearch className="h-4.5 w-4.5" />
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-cyan-300/90">
                         02 / Local Parser
                       </p>
                       <h3 className="text-[15.5px] font-semibold text-white">
@@ -346,15 +372,15 @@ export function HomePage() {
                       </h3>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-[#a78bfa]/35 bg-[#6c47ff]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#e9d5ff]">
+                  <span className="shrink-0 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
                     Free
                   </span>
                 </div>
-                <p className="text-[13px] leading-relaxed text-slate-300">
+                <p className="relative z-10 text-[13px] leading-relaxed text-slate-300">
                   Parses binary headers directly in your browser and strips provenance manifests, generation prompts, and camera metadata before anything is uploaded.
                 </p>
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-[11px]">
-                  <span className="text-slate-200 tracking-wide">
+                <div className="relative z-10 flex items-center justify-between gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.07] px-3 py-2 font-mono text-[11px]">
+                  <span className="text-slate-100 tracking-wide">
                     caBX · JUMBF · XMP · EXIF
                   </span>
                   <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold shrink-0">
@@ -362,17 +388,24 @@ export function HomePage() {
                     Stripped
                   </span>
                 </div>
-              </div>
+              </Link>
 
-              {/* 03: Format Fidelity & Scale */}
-              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
-                <div className="flex items-start justify-between gap-3">
+              {/* 03: Format Fidelity & Scale (Sky / Indigo Accent) */}
+              <Link
+                to="/tools/batch"
+                className="group relative flex-1 overflow-hidden rounded-[22px] border border-sky-400/25 bg-white/[0.045] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-sky-400/60 hover:bg-white/[0.07] hover:shadow-[0_20px_50px_-20px_rgba(56,189,248,0.45)]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-sky-500/20 blur-2xl transition-opacity duration-200 group-hover:opacity-100 opacity-70"
+                />
+                <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-sky-300">
-                      <Cpu className="h-4 w-4" />
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/35 bg-gradient-to-br from-sky-500/25 to-indigo-500/20 text-sky-200 transition-transform duration-200 group-hover:scale-110">
+                      <Cpu className="h-4.5 w-4.5" />
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-sky-300/90">
                         03 / Format &amp; Scale
                       </p>
                       <h3 className="text-[15.5px] font-semibold text-white">
@@ -380,25 +413,25 @@ export function HomePage() {
                       </h3>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-200">
+                  <span className="shrink-0 rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-200">
                     Lossless
                   </span>
                 </div>
-                <p className="text-[13px] leading-relaxed text-slate-300">
+                <p className="relative z-10 text-[13px] leading-relaxed text-slate-300">
                   Original alpha channels and dimensions stay untouched. Export PNG, JPG, or WebP, clean up to 20 images as a ZIP batch, or automate via REST API &amp; MCP.
                 </p>
-                <div className="grid grid-cols-3 gap-2 pt-0.5 font-mono text-[10.5px] text-slate-200">
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                <div className="relative z-10 grid grid-cols-3 gap-2 pt-0.5 font-mono text-[10.5px] text-sky-100">
+                  <span className="rounded-lg border border-sky-400/20 bg-sky-500/[0.08] px-2 py-1 text-center">
                     PNG · JPG · WebP
                   </span>
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                  <span className="rounded-lg border border-indigo-400/20 bg-indigo-500/[0.08] px-2 py-1 text-center">
                     20× Batch ZIP
                   </span>
-                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                  <span className="rounded-lg border border-violet-400/20 bg-violet-500/[0.08] px-2 py-1 text-center">
                     REST + MCP
                   </span>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
         </div>
