@@ -1,0 +1,154 @@
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+/** Better Auth: users */
+export const users = sqliteTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
+  image: text("image"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+/** Better Auth: sessions */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("sessions_user_id_idx").on(table.userId)]
+);
+
+/** Better Auth: accounts */
+export const accounts = sqliteTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp" }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp" }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("accounts_user_id_idx").on(table.userId)]
+);
+
+/** Better Auth: verification (magic links & tokens) */
+export const verification = sqliteTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }),
+    updatedAt: integer("updated_at", { mode: "timestamp" }),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)]
+);
+
+/** Credits Ledger: append-only transaction history for every credit balance change */
+export const creditsLedger = sqliteTable(
+  "credits_ledger",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    delta: integer("delta").notNull(),
+    reason: text("reason").notNull(),
+    ref: text("ref"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("credits_ledger_user_idx").on(table.userId, table.createdAt),
+    uniqueIndex("credits_ledger_ref_unique").on(table.ref),
+  ]
+);
+
+/** Processing Jobs: image & text jobs with R2 keys and 24h file expiry */
+export const jobs = sqliteTable(
+  "jobs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    type: text("type").notNull(), // metadata | logo_remove | deep_clean | text_rewrite
+    status: text("status").notNull(), // queued | processing | completed | failed | deleted
+    inputKey: text("input_key"),
+    outputKey: text("output_key"),
+    params: text("params").notNull().default("{}"), // JSON string
+    cost: integer("cost").notNull().default(0),
+    error: text("error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("jobs_user_created_idx").on(table.userId, table.createdAt),
+    index("jobs_expires_idx").on(table.expiresAt),
+  ]
+);
+
+/** Daily Usage Counters: D1-backed per-IP and per-user rate limiting */
+export const dailyUsage = sqliteTable(
+  "daily_usage",
+  {
+    key: text("key").notNull(),
+    date: text("date").notNull(), // YYYY-MM-DD (UTC)
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.key, table.date] })]
+);
+
+/** Waitlist: saved emails when PAYMENTS_ENABLED=false */
+export const waitlist = sqliteTable("waitlist", {
+  email: text("email").primaryKey(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
+/** Payments: Creem and NOWPayments checkouts + webhook completions */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: text("id").primaryKey(),
+    provider: text("provider").notNull(), // creem | nowpayments
+    providerRef: text("provider_ref").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(), // USD cents
+    credits: integer("credits").notNull(),
+    status: text("status").notNull(), // pending | completed | failed | refunded
+    raw: text("raw").notNull().default("{}"), // JSON string
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("payments_provider_ref_unique").on(table.provider, table.providerRef),
+    index("payments_user_idx").on(table.userId, table.createdAt),
+  ]
+);

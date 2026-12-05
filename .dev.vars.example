@@ -1,0 +1,52 @@
+# Copy this file to .dev.vars for local development with Wrangler.
+# Never commit .dev.vars. In production, set secrets via `wrangler secret put <NAME>`.
+
+# Required: Better Auth secret (generate with: openssl rand -hex 32)
+BETTER_AUTH_SECRET=dev-replace-with-openssl-rand-hex-32-min-32-chars
+
+# Required: Signed URL HMAC secret for private R2 file delivery (generate with: openssl rand -hex 32)
+FILE_SIGNING_SECRET=dev-file-signing-secret-replace-with-32-byte-hex
+
+# Admin email allowed to access /admin and /api/admin/*
+ADMIN_EMAIL=admin@beverlyflow.xyz
+
+# Base URL of the app (http://localhost:8787 locally, https://beverlyflow.xyz in prod)
+APP_URL=http://localhost:8787
+
+# Payments toggle (keep false until Creem / NOWPayments products & webhooks are configured)
+PAYMENTS_ENABLED=false
+
+# Local development helper: set to "true" to run deterministic local mocks when Workers AI isn't logged in remotely.
+# Always keep "false" or unset in production.
+AI_LOCAL_MOCK=true
+
+# Google OAuth (create at https://console.cloud.google.com/apis/credentials)
+# Authorized redirect URI: https://beverlyflow.xyz/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Resend (for magic-link login emails: https://resend.com/api-keys)
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=BeverlyFlow <noreply@beverlyflow.xyz>
+
+# Cloudflare Turnstile (https://dash.cloudflare.com -> Turnstile)
+# Cloudflare official always-pass test keys for local dev:
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# OpenRouter (optional — NVIDIA Nemotron free text model; falls back to Workers AI Llama if omitted or 429)
+OPENROUTER_API_KEY=
+
+# Creem payments (optional — keep PAYMENTS_ENABLED=false until ready)
+CREEM_API_KEY=
+CREEM_WEBHOOK_SECRET=
+CREEM_API_BASE=https://api.creem.io
+CREEM_PRODUCT_STARTER=
+CREEM_PRODUCT_PRO=
+CREEM_PRODUCT_STUDIO=
+CREEM_PRODUCT_MONTHLY=
+
+# NOWPayments crypto payments (optional — keep PAYMENTS_ENABLED=false until ready)
+NOWPAYMENTS_API_KEY=
+NOWPAYMENTS_IPN_SECRET=
+NOWPAYMENTS_API_BASE=https://api.nowpayments.io
