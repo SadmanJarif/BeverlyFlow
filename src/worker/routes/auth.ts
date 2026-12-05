@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { getPlanById } from "../../shared/config";
+import { isAdminPanelRole, isOwnerEmail } from "../../shared/rbac";
 import type { AuthMeResponse, JobParams } from "../../shared/types";
 import { getDb } from "../db";
 import { jobs, userPlans, users } from "../db/schema";
@@ -65,8 +66,7 @@ authRoutes.get("/me", async (c) => {
     db.select().from(userPlans).where(eq(userPlans.userId, user.id)).get(),
   ]);
 
-  const adminEmail = (c.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const isAdmin = Boolean(adminEmail && user.email.toLowerCase() === adminEmail);
+  const isAdmin = isAdminPanelRole(user.role);
 
   const planMeta = planRow ? getPlanById(planRow.planId) : undefined;
   const plan: AuthMeResponse["plan"] = planMeta && planRow
@@ -113,6 +113,9 @@ authRoutes.get("/me", async (c) => {
 authRoutes.delete("/account", async (c) => {
   const user = c.get("user");
   if (!user) return c.json({ error: "Unauthorized" }, 401);
+  if (user.role === "owner" || isOwnerEmail(user.email)) {
+    return c.json({ error: "The owner account cannot be deleted." }, 403);
+  }
 
   const db = getDb(c.env.DB);
   const userJobs = await db.select().from(jobs).where(eq(jobs.userId, user.id));

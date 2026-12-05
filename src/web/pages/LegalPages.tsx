@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BRAND } from "../../shared/config";
 import { SEO_PAGES } from "../../shared/seo";
 import { SeoHead } from "../components/SeoHead";
+import { TurnstileWidget } from "../components/TurnstileWidget";
+import { useAuth } from "../lib/auth-context";
 
 function LegalShell({
   title,
@@ -203,6 +206,46 @@ export function FulfillmentPage() {
 }
 
 export function ContactPage() {
+  const { me } = useAuth();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          body,
+          turnstileToken: turnstileToken || undefined,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(json.error || "Could not send message.");
+      setSent(true);
+      setName("");
+      setEmail("");
+      setSubject("");
+      setBody("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send message.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <LegalShell
       title="Contact BeverlyFlow"
@@ -210,15 +253,80 @@ export function ContactPage() {
       path="/contact"
     >
       <p>
-        For support, billing questions, API/MCP feedback, or legal inquiries, email us directly at{" "}
+        Send us a message below or email{" "}
         <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-[#6c47ff] hover:underline">
           {BRAND.supportEmail}
-        </a>
-        .
+        </a>{" "}
+        directly. Include your account email (and NOWPayments order ID for billing inquiries).
       </p>
-      <p>
-        Include your account email (and NOWPayments order ID for billing inquiries) so we can resolve your request quickly.
-      </p>
+
+      {sent ? (
+        <div className="rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] p-5 text-[14px] text-[#15803d]">
+          Thanks! Your message has been received. We&apos;ll reply by email soon.
+        </div>
+      ) : (
+        <form onSubmit={submit} className="mt-4 space-y-4 rounded-2xl border border-[#ebebeb] bg-[#faf9ff] p-5 sm:p-6">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Name</label>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Subject</label>
+            <input
+              required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Billing, API/MCP, or support question"
+              className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Message</label>
+            <textarea
+              required
+              rows={4}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="How can we help?"
+              className="mt-1 w-full rounded-[10px] border border-[#e7e1ff] bg-white p-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+            />
+          </div>
+          {me?.turnstileSiteKey && (
+            <TurnstileWidget siteKey={me.turnstileSiteKey} onToken={setTurnstileToken} />
+          )}
+          {error && (
+            <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2 text-[13px] text-[#b91c1c]">
+              {error}
+            </div>
+          )}
+          <button
+            type="submit"
+            disabled={busy}
+            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#6c47ff] px-6 text-[14px] font-semibold text-white hover:bg-[#5a36e6] disabled:opacity-60 cursor-pointer"
+          >
+            {busy ? "Sending..." : "Send message"}
+          </button>
+        </form>
+      )}
     </LegalShell>
   );
 }

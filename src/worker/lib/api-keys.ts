@@ -95,6 +95,8 @@ export async function authenticateBearerApiKey(
       revokedAt: apiKeys.revokedAt,
       email: users.email,
       name: users.name,
+      banned: users.banned,
+      role: users.role,
     })
     .from(apiKeys)
     .innerJoin(users, eq(apiKeys.userId, users.id))
@@ -102,6 +104,7 @@ export async function authenticateBearerApiKey(
     .get();
 
   if (!row || row.revokedAt) return null;
+  if (row.banned && row.role !== "owner") return null;
 
   // Update last_used_at asynchronously
   await db

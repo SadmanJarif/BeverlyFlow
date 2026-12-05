@@ -39,11 +39,16 @@ export interface WorkerEnv {
   NOWPAYMENTS_PUBLIC_KEY?: string;
 }
 
+import type { UserRole } from "../shared/rbac";
+
 export interface SessionUser {
   id: string;
   name: string;
   email: string;
   image?: string | null;
+  role: UserRole;
+  banned: boolean;
+  banReason?: string | null;
 }
 
 export interface AppVariables {

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../../shared/config";
 import type { CheckoutResponse, PaymentRecord } from "../../shared/types";
 import { getDb } from "../db";
-import { payments, waitlist } from "../db/schema";
+import { couponRedemptions, coupons, payments, waitlist } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
 import { consumeDailyQuota, getClientIp } from "../lib/rate-limit";
 
@@ -128,7 +128,40 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
 
   const interval: BillingInterval = parsed.data.interval;
   const isTrial = parsed.data.trial;
-  const priceUsd = getPlanPriceUsd(plan, interval, isTrial);
+  let priceUsd = getPlanPriceUsd(plan, interval, isTrial);
+  const db = getDb(c.env.DB);
+
+  // Optional checkout coupon discount (percent or fixed cents)
+  let appliedCouponId: string | null = null;
+  let discountCents = 0;
+  const rawCode = typeof (raw as Record<string, unknown>)?.couponCode === "string"
+    ? String((raw as Record<string, unknown>).couponCode).trim().toUpperCase()
+    : "";
+
+  if (rawCode && !isTrial) {
+    const coupon = await db.select().from(coupons).where(eq(coupons.code, rawCode)).get();
+    if (
+      coupon &&
+      coupon.active &&
+      coupon.type !== "credits" &&
+      (!coupon.expiresAt || coupon.expiresAt.getTime() > Date.now()) &&
+      (coupon.maxUses === null || coupon.usedCount < coupon.maxUses)
+    ) {
+      const allowedPlans: string[] = JSON.parse(coupon.appliesToPlans || "[]");
+      if (allowedPlans.length === 0 || allowedPlans.includes(plan.id)) {
+        const baseCents = Math.round(priceUsd * 100);
+        discountCents =
+          coupon.type === "percent"
+            ? Math.round((baseCents * Math.min(100, coupon.value)) / 100)
+            : Math.min(baseCents - 100, coupon.value);
+        if (discountCents > 0) {
+          priceUsd = Math.max(1, Number(((baseCents - discountCents) / 100).toFixed(2)));
+          appliedCouponId = coupon.id;
+        }
+      }
+    }
+  }
+
   const amountCents = Math.round(priceUsd * 100);
   const paymentId = crypto.randomUUID();
   const appUrl = (c.env.APP_URL || "https://beverlyflow.xyz").replace(/\/$/, "");
@@ -136,7 +169,7 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
 
   const orderDescription = isTrial
     ? `BeverlyFlow ${plan.name} $1 Trial (${plan.credits} credits)`
-    : `BeverlyFlow ${plan.name} ${interval} (${plan.credits} credits)`;
+    : `BeverlyFlow ${plan.name} ${interval} (${plan.credits} credits)${rawCode && appliedCouponId ? ` [${rawCode}]` : ""}`;
 
   const res = await fetch(`${apiBase}/v1/invoice`, {
     method: "POST",
@@ -155,6 +188,22 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
     }),
   });
 
+  if (appliedCouponId && res.ok) {
+    await db
+      .update(coupons)
+      .set({ usedCount: sql`${coupons.usedCount} + 1` })
+      .where(eq(coupons.id, appliedCouponId));
+    await db.insert(couponRedemptions).values({
+      id: `crd_${crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`,
+      couponId: appliedCouponId,
+      userId: user.id,
+      paymentId,
+      discountCents,
+      creditsGranted: 0,
+      createdAt: new Date(),
+    });
+  }
+
   const data = (await res.json().catch(() => ({}))) as {
     id?: string | number;
     invoice_url?: string;
@@ -169,7 +218,6 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
     );
   }
 
-  const db = getDb(c.env.DB);
   await db.insert(payments).values({
     id: paymentId,
     provider: "nowpayments",

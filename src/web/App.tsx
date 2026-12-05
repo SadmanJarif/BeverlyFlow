@@ -51,6 +51,7 @@ export function App() {
             <Route path="/contact" element={<ContactPage />} />
 
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/*" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Layout>

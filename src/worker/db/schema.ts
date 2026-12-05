@@ -14,6 +14,12 @@ export const users = sqliteTable("users", {
   email: text("email").notNull().unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
+  role: text("role").notNull().default("user"), // user | staff | admin | owner
+  banned: integer("banned", { mode: "boolean" }).notNull().default(false),
+  banReason: text("ban_reason"),
+  bannedAt: integer("banned_at", { mode: "timestamp" }),
+  lastActiveAt: integer("last_active_at", { mode: "timestamp" }),
+  lastIp: text("last_ip"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
@@ -239,5 +245,85 @@ export const v1Removals = sqliteTable(
   },
   (table) => [index("v1_removals_user_created_idx").on(table.userId, table.createdAt)]
 );
+
+/** Discount & bonus-credit coupons */
+export const coupons = sqliteTable("coupons", {
+  id: text("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  type: text("type").notNull(), // percent | fixed | credits
+  value: integer("value").notNull(),
+  maxUses: integer("max_uses"),
+  perUserLimit: integer("per_user_limit").notNull().default(1),
+  usedCount: integer("used_count").notNull().default(0),
+  appliesToPlans: text("applies_to_plans").notNull().default("[]"),
+  expiresAt: integer("expires_at", { mode: "timestamp" }),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdBy: text("created_by"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
+export const couponRedemptions = sqliteTable(
+  "coupon_redemptions",
+  {
+    id: text("id").primaryKey(),
+    couponId: text("coupon_id")
+      .notNull()
+      .references(() => coupons.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    paymentId: text("payment_id"),
+    discountCents: integer("discount_cents").notNull().default(0),
+    creditsGranted: integer("credits_granted").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("coupon_redemptions_coupon_user_idx").on(table.couponId, table.userId)]
+);
+
+/** Public contact form submissions */
+export const contactMessages = sqliteTable(
+  "contact_messages",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    status: text("status").notNull().default("unread"), // unread | read | archived
+    ipAddress: text("ip_address"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("contact_messages_status_created_idx").on(table.status, table.createdAt)]
+);
+
+/** Immutable admin audit & access log */
+export const adminAuditLog = sqliteTable(
+  "admin_audit_log",
+  {
+    id: text("id").primaryKey(),
+    actorId: text("actor_id"),
+    actorEmail: text("actor_email"),
+    actorRole: text("actor_role"),
+    action: text("action").notNull(),
+    targetType: text("target_type"),
+    targetId: text("target_id"),
+    details: text("details").notNull().default("{}"),
+    ipAddress: text("ip_address"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("admin_audit_log_created_idx").on(table.createdAt),
+    index("admin_audit_log_action_idx").on(table.action, table.createdAt),
+  ]
+);
+
+/** Runtime application settings */
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedBy: text("updated_by"),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
 
 

@@ -1,9 +1,18 @@
+import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
+import { z } from "zod";
 import { BRAND } from "../shared/config";
+import { isAdminPanelRole } from "../shared/rbac";
 import { buildFaqJsonLd, SEO_PAGES, TOOL_LANDING_PATHS } from "../shared/seo";
+import { getDb } from "./db";
+import { contactMessages, couponRedemptions, coupons } from "./db/schema";
 import type { AppVariables, WorkerEnv } from "./env";
+import { recordAuditLog, resolveDbUserAuth } from "./lib/audit";
 import { createAuth } from "./lib/auth";
 import { purgeExpiredFiles } from "./lib/cleanup";
+import { appendLedgerEntry } from "./lib/credits";
+import { getClientIp } from "./lib/rate-limit";
+import { verifyTurnstileToken } from "./lib/turnstile";
 import { adminRoutes } from "./routes/admin";
 import { apiKeysRoutes } from "./routes/api-keys";
 import { authRoutes } from "./routes/auth";
@@ -26,7 +35,7 @@ app.use("/api/*", async (c, next) => {
   c.header("Referrer-Policy", "strict-origin-when-cross-origin");
 });
 
-/** Attach Better Auth session for browser API routes (skip public/bearer-only routes) */
+/** Attach Better Auth session + D1-verified role & ban status */
 app.use("/api/*", async (c, next) => {
   const path = c.req.path;
   if (
@@ -45,13 +54,35 @@ app.use("/api/*", async (c, next) => {
     const auth = createAuth(c.env, c.req.url);
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
     if (session?.user) {
+      const db = getDb(c.env.DB);
+      const ip = getClientIp(c.req.raw);
+      const authState = await resolveDbUserAuth(db, session.user.id, session.user.email, ip);
       c.set("user", {
         id: session.user.id,
         name: session.user.name,
         email: session.user.email,
         image: session.user.image,
+        role: authState.role,
+        banned: authState.banned,
+        banReason: authState.banReason,
       });
       c.set("sessionId", session.session.id);
+
+      // Block banned non-owner accounts from API usage (still allow sign-out)
+      if (
+        authState.banned &&
+        authState.role !== "owner" &&
+        !path.startsWith("/api/auth/sign-out")
+      ) {
+        return c.json(
+          {
+            error: authState.banReason
+              ? `Account suspended: ${authState.banReason}`
+              : "Account suspended.",
+          },
+          403
+        );
+      }
     } else {
       c.set("user", null);
       c.set("sessionId", null);
@@ -68,6 +99,99 @@ app.get("/api/health", (c) => {
   return c.json({ ok: true, service: BRAND.name, timestamp: new Date().toISOString() });
 });
 
+/** Public contact form submission (with Turnstile when configured) */
+const contactSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(200),
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(5).max(4000),
+  turnstileToken: z.string().optional(),
+});
+
+app.post("/api/contact", async (c) => {
+  const raw = await c.req.json().catch(() => null);
+  const parsed = contactSchema.safeParse(raw);
+  if (!parsed.success) {
+    return c.json({ error: "Please fill in all fields cleanly." }, 400);
+  }
+  const ip = getClientIp(c.req.raw);
+  if (c.env.TURNSTILE_SECRET_KEY) {
+    const ok = await verifyTurnstileToken(c.env, parsed.data.turnstileToken, ip);
+    if (!ok) {
+      return c.json({ error: "Bot verification failed. Please retry." }, 400);
+    }
+  }
+  const db = getDb(c.env.DB);
+  const id = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`;
+  await db.insert(contactMessages).values({
+    id,
+    name: parsed.data.name,
+    email: parsed.data.email,
+    subject: parsed.data.subject,
+    body: parsed.data.body,
+    status: "unread",
+    ipAddress: ip,
+    createdAt: new Date(),
+  });
+  return c.json({ ok: true, id }, 201);
+});
+
+/** Redeem a bonus-credit coupon */
+app.post("/api/coupons/redeem", async (c) => {
+  const user = c.get("user");
+  if (!user) return c.json({ error: "Sign in to redeem a coupon." }, 401);
+
+  const raw = await c.req.json().catch(() => null);
+  const code = typeof raw?.code === "string" ? raw.code.trim().toUpperCase() : "";
+  if (!code) return c.json({ error: "Coupon code is required." }, 400);
+
+  const db = getDb(c.env.DB);
+  const coupon = await db.select().from(coupons).where(eq(coupons.code, code)).get();
+  if (!coupon || !coupon.active) {
+    return c.json({ error: "Invalid or inactive coupon code." }, 404);
+  }
+  if (coupon.type !== "credits") {
+    return c.json({ error: "This coupon applies as a checkout discount on Pricing." }, 400);
+  }
+  if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) {
+    return c.json({ error: "This coupon has expired." }, 400);
+  }
+  if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+    return c.json({ error: "This coupon has reached its usage limit." }, 400);
+  }
+
+  const userCountRow = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(couponRedemptions)
+    .where(and(eq(couponRedemptions.couponId, coupon.id), eq(couponRedemptions.userId, user.id)))
+    .get();
+  if (Number(userCountRow?.count ?? 0) >= coupon.perUserLimit) {
+    return c.json({ error: "You have already redeemed this coupon." }, 409);
+  }
+
+  const redemptionId = `crd_${crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`;
+  await db.insert(couponRedemptions).values({
+    id: redemptionId,
+    couponId: coupon.id,
+    userId: user.id,
+    discountCents: 0,
+    creditsGranted: coupon.value,
+    createdAt: new Date(),
+  });
+  await db
+    .update(coupons)
+    .set({ usedCount: sql`${coupons.usedCount} + 1` })
+    .where(eq(coupons.id, coupon.id));
+  await appendLedgerEntry(db, {
+    userId: user.id,
+    delta: coupon.value,
+    reason: `coupon:${coupon.code}`,
+    ref: `coupon_${redemptionId}`,
+  });
+
+  return c.json({ ok: true, creditsGranted: coupon.value, code: coupon.code });
+});
+
 app.route("/api/auth", authRoutes);
 app.route("/api/keys", apiKeysRoutes);
 app.route("/api/v1", v1Routes);
@@ -82,6 +206,51 @@ app.route("/api/webhooks", webhooksRoutes);
 app.route("/api/admin", adminRoutes);
 
 app.all("/api/*", (c) => c.json({ error: "API route not found" }, 404));
+
+/** Hard server-side 404 gate for /admin and /admin/* (invisible to non-admins & logged-out users) */
+app.get("/admin", async (c) => gateAdminHtml(c));
+app.get("/admin/*", async (c) => gateAdminHtml(c));
+
+async function gateAdminHtml(c: import("hono").Context<{ Bindings: WorkerEnv; Variables: AppVariables }>) {
+  const ip = getClientIp(c.req.raw);
+  const db = getDb(c.env.DB);
+  let allowed = false;
+  let actorId: string | null = null;
+  let actorEmail: string | null = null;
+  let actorRole: string | null = null;
+
+  try {
+    const auth = createAuth(c.env, c.req.url);
+    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    if (session?.user) {
+      actorId = session.user.id;
+      actorEmail = session.user.email;
+      const state = await resolveDbUserAuth(db, session.user.id, session.user.email, ip);
+      actorRole = state.role;
+      if (!state.banned && isAdminPanelRole(state.role)) {
+        allowed = true;
+      }
+    }
+  } catch {
+    allowed = false;
+  }
+
+  if (!allowed) {
+    await recordAuditLog(db, {
+      actorId,
+      actorEmail,
+      actorRole: actorRole ?? "anonymous",
+      action: "admin.html_access_denied",
+      targetType: "route",
+      targetId: c.req.path,
+      details: { path: c.req.path, result: 404 },
+      ipAddress: ip,
+    });
+    return c.text("404 Not Found", 404);
+  }
+
+  return c.env.ASSETS.fetch(c.req.raw);
+}
 
 /** Interactive Scalar API Reference at /docs with #6c47ff accent */
 app.get("/docs", (c) => {

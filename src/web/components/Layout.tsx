@@ -41,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
   const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
 
-  if (location.pathname === "/login") {
+  if (location.pathname === "/login" || location.pathname === "/admin" || location.pathname.startsWith("/admin/")) {
     return <>{children}</>;
   }
 
