@@ -22,24 +22,44 @@ import { ToolCard } from "../components/ToolCard";
 
 function HeroPlatformIcons() {
   return (
-    <span className="inline-flex items-center align-middle mx-1.5 -space-x-[0.22em]">
-      <span className="inline-flex h-[0.9em] w-[0.9em] items-center justify-center rounded-full bg-[#FF0000] text-white text-[0.38em] font-bold shadow-outline-white">
-        ▶
-      </span>
-      <span className="inline-flex h-[0.9em] w-[0.9em] items-center justify-center rounded-full bg-[#1877F2] text-white text-[0.44em] font-extrabold shadow-outline-white">
-        f
-      </span>
-      <span className="inline-flex h-[0.9em] w-[0.9em] items-center justify-center rounded-full bg-[#010101] text-white text-[0.4em] font-bold shadow-outline-white">
-        ♪
+    <span className="inline-flex items-center align-middle mx-2 -space-x-2.5 translate-y-[-2px]">
+      <span
+        aria-hidden="true"
+        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#FF0000] text-white ring-[3px] ring-white shadow-sm"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+          <path d="M10 8.5v7l6-3.5-6-3.5z" />
+        </svg>
       </span>
       <span
-        className="inline-flex h-[0.9em] w-[0.9em] items-center justify-center rounded-full text-white text-[0.38em] font-bold shadow-outline-white"
+        aria-hidden="true"
+        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#1877F2] text-white ring-[3px] ring-white shadow-sm"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+          <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.5V21h3.3z" />
+        </svg>
+      </span>
+      <span
+        aria-hidden="true"
+        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#010101] text-white ring-[3px] ring-white shadow-sm"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+          <path d="M16.6 5.8A4.1 4.1 0 0 1 15 2.5h-2.6v11.7a2.4 2.4 0 1 1-1.7-2.3V9.2a5 5 0 1 0 4.3 5V8.6a6.7 6.7 0 0 0 3.9 1.3V7.3a4.1 4.1 0 0 1-2.3-1.5z" />
+        </svg>
+      </span>
+      <span
+        aria-hidden="true"
+        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full text-white ring-[3px] ring-white shadow-sm"
         style={{
           background:
             "linear-gradient(45deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf 80%,#4f5bd5)",
         }}
       >
-        ◎
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2">
+          <rect x="4" y="4" width="16" height="16" rx="5" />
+          <circle cx="12" cy="12" r="3.5" />
+          <circle cx="17.2" cy="6.8" r="0.9" className="fill-current stroke-none" />
+        </svg>
       </span>
     </span>
   );
@@ -98,7 +118,7 @@ export function HomePage() {
             {seo.eyebrow}
           </p>
 
-          <h1 className="mt-3 mx-auto max-w-[820px] text-display text-[#0d0d0d]">
+          <h1 className="mt-3 mx-auto max-w-[900px] text-display text-[#0d0d0d]">
             Stop Platforms <HeroPlatformIcons /> Flagging Your AI Images &amp; Videos
           </h1>
 
@@ -377,8 +397,8 @@ export function HomePage() {
                   <div className="max-w-[85%] rounded-2xl rounded-tl-sm border border-[#ebebeb] bg-white px-4 py-3 text-[13px] text-[#0d0d0d] shadow-hairline">
                     Parsing PNG caBX, iTXt XML:com.adobe.xmp, and JPEG APP11 JUMBF…
                   </div>
-                  <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#6c47ff] px-4 py-3 text-[13px] text-white shadow-hairline">
-                    Credentials stripped cleanly. Ready to run optional diffusion pass. ✓
+                  <div className="ml-auto inline-flex items-center gap-1.5 rounded-2xl rounded-tr-sm bg-[#6c47ff] px-4 py-2.5 text-[13px] font-medium text-white shadow-hairline">
+                    Metadata stripped · pixel pass ready ✓
                   </div>
                 </div>
               </div>
@@ -558,7 +578,7 @@ export function HomePage() {
             {/* Paid card */}
             <div className="relative flex flex-col justify-between rounded-2xl border border-[#6c47ff] bg-white p-6 shadow-brand-glow">
               <span className="absolute -top-3 left-6 rounded-full bg-[#6c47ff] px-3 py-0.5 text-[11px] font-semibold text-white">
-                $1 1-day trial
+                $1 · 1-day trial
               </span>
               <div>
                 <p className="text-[13px] font-semibold text-[#6c47ff]">Paid Plans</p>

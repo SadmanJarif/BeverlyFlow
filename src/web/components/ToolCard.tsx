@@ -436,26 +436,33 @@ export function ToolCard({
       {/* Media tabs (only on idle and when >1 tab configured) */}
       {phase === "idle" && mediaTabs.length > 1 && !bareDropzone && (
         <div className="mb-4 flex justify-center">
-          <div className="inline-flex items-center gap-1 rounded-[14px] border border-[#ebebeb] bg-white p-[5px]">
+          <div
+            role="tablist"
+            aria-label="Media type"
+            className="inline-flex items-center gap-1 rounded-[14px] border border-[#ebebeb] bg-white p-[5px]"
+          >
             {mediaTabs.map((tab) => {
               const active = mediaTab === tab;
               const Icon = tab === "image" ? ImageIcon : tab === "video" ? Video : Music;
+              const label = tab === "image" ? "Image" : tab === "video" ? "Video" : "Audio";
               return (
                 <button
                   key={tab}
+                  role="tab"
+                  aria-selected={active}
                   type="button"
                   onClick={() => {
                     setMediaTab(tab);
                     setError(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-semibold capitalize transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#f2efff] text-[#6c47ff]"
+                      ? "bg-[#f2efff] text-[#6c47ff] ring-1 ring-[#e7e1ff]"
                       : "text-[#6b6b73] hover:text-[#0d0d0d]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  {tab}
+                  {label}
                 </button>
               );
             })}

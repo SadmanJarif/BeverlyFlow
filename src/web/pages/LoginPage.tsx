@@ -85,14 +85,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="bg-white py-14 sm:py-24">
+    <div className="min-h-screen flex items-center justify-center bg-[#f9f9fb] py-12">
       <SeoHead
         title="Sign in | BeverlyFlow"
         description="Sign in to BeverlyFlow with a 6-digit email verification code. Every new account receives 3 free credits."
         path="/login"
       />
 
-      <div className="mx-auto max-w-[1040px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div className="mx-auto w-full max-w-[1040px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left column: purple H1 + 3 checklist items (NO fake avatars) */}
         <div className="lg:col-span-6 space-y-6">
           <h1 className="text-[38px] sm:text-[48px] font-bold leading-[1.06] tracking-[-1.2px] text-[#6c47ff]">
@@ -197,7 +197,7 @@ export function LoginPage() {
 
                 <button
                   type="submit"
-                  disabled={busy || !acceptedTerms}
+                  disabled={busy}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#6c47ff] text-[14px] font-semibold text-white hover:bg-[#5a36e6] disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -213,9 +213,8 @@ export function LoginPage() {
                     </div>
                     <button
                       type="button"
-                      disabled={!acceptedTerms}
                       onClick={() => void handleGoogle()}
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[#ebebeb] bg-white text-[14px] font-semibold text-[#0d0d0d] hover:bg-[#faf9ff] disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[#ebebeb] bg-white text-[14px] font-semibold text-[#0d0d0d] hover:bg-[#faf9ff] transition-colors cursor-pointer"
                     >
                       Continue with Google
                     </button>

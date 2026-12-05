@@ -41,6 +41,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
   const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
 
+  if (location.pathname === "/login") {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0d0d0d]">
       {/* Exact 56/64px light header, bottom border #ebebeb, not sticky-blurred */}

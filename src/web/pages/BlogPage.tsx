@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { SEO_PAGES } from "../../shared/seo";
 import { SeoHead } from "../components/SeoHead";
@@ -14,36 +14,40 @@ export function BlogIndexPage() {
     <div className="bg-white text-[#0d0d0d]">
       <SeoHead title={seo.title} description={seo.description} path="/blog" seoConfig={seo} />
 
-      <section className="mx-auto max-w-[820px] px-5 pt-14 pb-20">
-        <div className="text-center">
-          <span className="bf-eyebrow">Blog</span>
-          <h1 className="bf-display mt-3">Engineering notes &amp; guides</h1>
-          <p className="bf-lead mx-auto mt-4 max-w-[580px]">
+      <section className="mx-auto max-w-[1040px] px-5 pt-14 pb-20">
+        <div className="max-w-[640px]">
+          <span className="bf-eyebrow">BeverlyFlow Blog</span>
+          <h1 className="bf-display mt-3 text-left">Engineering notes &amp; guides</h1>
+          <p className="bf-lead mt-4 text-left">
             Practical technical explainers on C2PA Content Credentials, XMP metadata, invisible pixel watermarks, and honest media workflows.
           </p>
         </div>
 
-        <div className="mt-12 space-y-5">
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
           <Link
             to={`/blog/${BLOG_SLUG}`}
-            className="group block rounded-[20px] border border-[#ebebeb] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(13,13,13,0.04)] hover:border-[#6c47ff] transition-colors"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ebebeb] bg-white p-6 sm:p-7 shadow-hairline hover:border-[#6c47ff] transition-colors"
           >
-            <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#8a8a93]">
-              <span className="rounded-full bg-[#f2efff] px-2.5 py-0.5 font-semibold text-[#6c47ff]">
-                Technical Guide
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" /> December 5, 2026
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> 5 min read
-              </span>
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#f2efff] text-[#6c47ff]">
+                  <BookOpen className="h-5 w-5" />
+                </span>
+                <div className="flex items-center gap-3 text-[12px] text-[#8a8a93]">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" /> Dec 5, 2026
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> 5 min read
+                  </span>
+                </div>
+              </div>
+              <h2 className="mt-5 text-[22px] font-bold leading-[1.25] tracking-tight text-[#0d0d0d] group-hover:text-[#6c47ff] transition-colors">
+                {post.h1}
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-[1.68] text-[#6b6b73]">{post.description}</p>
             </div>
-            <h2 className="mt-4 text-[22px] sm:text-[26px] font-bold tracking-tight text-[#0d0d0d] group-hover:text-[#6c47ff] transition-colors">
-              {post.h1}
-            </h2>
-            <p className="mt-3 text-[15px] leading-[1.7] text-[#6b6b73]">{post.description}</p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6c47ff]">
+            <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6c47ff]">
               Read article <ArrowRight className="h-4 w-4" />
             </span>
           </Link>

@@ -177,16 +177,57 @@ export function ToolLandingPage({ path }: ToolLandingPageProps) {
         </section>
       )}
 
-      {/* Related tools */}
-      <section className="mx-auto max-w-[1000px] px-5 pt-6 pb-20">
+      {/* Before & After signal table */}
+      <section className="mx-auto max-w-[920px] px-5 py-10">
+        <div className="text-center mb-6">
+          <span className="bf-eyebrow">Before &amp; After</span>
+          <h2 className="bf-title mt-2">What changes between original and export</h2>
+        </div>
+        <div className="overflow-hidden rounded-[18px] border border-[#ebebeb] bg-white shadow-hairline">
+          <table className="w-full text-left text-[13.5px]">
+            <thead className="border-b border-[#ebebeb] bg-[#faf9ff] text-[11.5px] uppercase tracking-wider text-[#6b6b73]">
+              <tr>
+                <th className="py-3 px-5">Signal</th>
+                <th className="py-3 px-5">Original export</th>
+                <th className="py-3 px-5">After BeverlyFlow</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#ebebeb]">
+              <tr>
+                <td className="py-3.5 px-5 font-medium text-[#0d0d0d]">C2PA Content Credentials</td>
+                <td className="py-3.5 px-5 text-[#b91c1c]">Signed JUMBF present</td>
+                <td className="py-3.5 px-5 font-semibold text-[#15803d]">✓ Removed in browser</td>
+              </tr>
+              <tr>
+                <td className="py-3.5 px-5 font-medium text-[#0d0d0d]">XMP / EXIF / PNG chunks</td>
+                <td className="py-3.5 px-5 text-[#b91c1c]">Generator tags present</td>
+                <td className="py-3.5 px-5 font-semibold text-[#15803d]">✓ Stripped cleanly</td>
+              </tr>
+              <tr>
+                <td className="py-3.5 px-5 font-medium text-[#0d0d0d]">Visible corner badge</td>
+                <td className="py-3.5 px-5 text-[#b91c1c]">Visible in bottom-right</td>
+                <td className="py-3.5 px-5 font-semibold text-[#15803d]">✓ Mask-composited fix</td>
+              </tr>
+              <tr>
+                <td className="py-3.5 px-5 font-medium text-[#0d0d0d]">SynthID-class pixel signal</td>
+                <td className="py-3.5 px-5 text-[#b91c1c]">Embedded in pixels</td>
+                <td className="py-3.5 px-5 font-semibold text-[#15803d]">✓ Disrupted via diffusion*</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Related tools (balanced 2x2 grid) */}
+      <section className="mx-auto max-w-[920px] px-5 pt-6 pb-20">
         <div className="text-center">
           <span className="bf-eyebrow">More tools</span>
           <h2 className="bf-title mt-2">Explore related BeverlyFlow workflows</h2>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {related
             .filter((r) => r.path !== seo.path)
-            .slice(0, 6)
+            .slice(0, 4)
             .map((r) => (
               <Link
                 key={r.path}

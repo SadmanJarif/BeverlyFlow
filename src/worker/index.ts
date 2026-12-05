@@ -97,32 +97,9 @@ app.get("/docs", (c) => {
     <style>
       body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #ffffff; }
       :root { --scalar-color-accent: #6c47ff; }
-      .bf-docs-bar {
-        display: flex; align-items: center; justify-content: space-between;
-        height: 56px; padding: 0 24px; border-bottom: 1px solid #ebebeb; background: #ffffff;
-      }
-      .bf-docs-bar a { text-decoration: none; color: #0d0d0d; font-size: 14px; font-weight: 600; }
-      .bf-docs-brand { display: inline-flex; align-items: center; gap: 10px; }
-      .bf-docs-links { display: inline-flex; align-items: center; gap: 18px; }
-      .bf-docs-links a { color: #6b6b73; font-weight: 500; }
-      .bf-docs-links a:hover { color: #0d0d0d; }
-      .bf-docs-cta {
-        background: #6c47ff; color: #ffffff !important; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600 !important;
-      }
     </style>
   </head>
   <body>
-    <header class="bf-docs-bar">
-      <a class="bf-docs-brand" href="/">
-        <img src="/favicon-32.png" alt="BeverlyFlow" width="28" height="28" style="border-radius:7px;" />
-        <span>BeverlyFlow <span style="color:#6c47ff;font-weight:500;">API Docs</span></span>
-      </a>
-      <nav class="bf-docs-links">
-        <a href="/mcp">MCP &amp; API</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/dashboard#api-keys" class="bf-docs-cta">Get API key</a>
-      </nav>
-    </header>
     <script id="api-reference" data-url="/api/v1/openapi.json"></script>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   </body>
