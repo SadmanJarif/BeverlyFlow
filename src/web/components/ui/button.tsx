@@ -9,6 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-[#6c47ff] text-white hover:bg-[#5a36e6]",
+        gradient: "btn-gradient",
         secondary: "bg-white text-[#0d0d0d] border border-[#ebebeb] hover:bg-[#f4f4f6]",
         outline: "bg-white text-[#0d0d0d] border border-[#ebebeb] hover:bg-[#faf9ff] hover:border-[#e7e1ff]",
         ghost: "text-[#6b6b73] hover:bg-[#faf9ff] hover:text-[#0d0d0d]",
@@ -19,6 +20,7 @@ const buttonVariants = cva(
         sm: "h-9 px-3.5 text-[13px]",
         lg: "h-12 px-5 text-[15px]",
         icon: "h-9 w-9",
+        auto: "",
       },
     },
     defaultVariants: {

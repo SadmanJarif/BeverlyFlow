@@ -77,16 +77,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Floating Glass Pill Navbar */}
       <div className="sticky top-3 sm:top-4 z-40 px-3 sm:px-5 pointer-events-none">
         <header
-          className={`pointer-events-auto mx-auto flex items-center justify-between rounded-full border transition-all duration-200 ${
+          className={`pointer-events-auto mx-auto flex items-center justify-between gap-2 rounded-full border transition-all duration-200 ${
             scrolled
-              ? "max-w-4xl h-13 px-4 bg-[#070b18]/90 border-white/15 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.75)] backdrop-blur-xl"
-              : "max-w-5xl h-14 px-5 bg-[#0a1024]/78 border-white/12 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              ? "max-w-4xl min-h-[60px] py-1.5 px-4 bg-[#070b18]/92 border-white/15 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+              : "max-w-5xl min-h-[64px] py-2 px-5 bg-[#0a1024]/80 border-white/12 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl"
           }`}
         >
           <Link
             to="/"
             aria-label="BeverlyFlow Home"
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e7aff]"
+            className="rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
           >
             <BrandLogo size="sm" />
           </Link>
@@ -103,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 aria-expanded={toolsOpen}
                 aria-haspopup="menu"
                 onClick={() => setToolsOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e7aff]"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
               >
                 Tools
                 <ChevronDown
@@ -126,7 +126,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       >
                         <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-white">
                           <span className="inline-flex items-center gap-1.5 truncate">
-                            <Sparkles className="h-3.5 w-3.5 text-[#9e7aff] shrink-0" />
+                            <Sparkles className="h-3.5 w-3.5 text-[#38bdf8] shrink-0" />
                             {t.name}
                           </span>
                           {t.status === "coming_soon" && (
@@ -147,7 +147,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     </span>
                     <Link
                       to="/tools"
-                      className="text-[12px] font-semibold text-[#a5b4fc] hover:text-white"
+                      className="text-[12px] font-semibold text-[#7dd3fc] hover:text-white"
                     >
                       View all tools →
                     </Link>
@@ -183,19 +183,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {me?.authenticated && me.user ? (
               <div className="flex items-center gap-2">
                 <Link
-                  to="/dashboard#subscription"
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors ${
-                    zeroCredits
-                      ? "bg-red-500/20 text-red-200 border border-red-400/30"
-                      : "bg-[#6c47ff]/25 text-[#c4b5fd] border border-[#9e7aff]/35"
-                  }`}
+                  to="/dashboard"
+                  className="btn-gradient !py-2.5 !px-4 !text-[13.5px]"
                 >
                   <Gem className="h-3.5 w-3.5" />
-                  <span>{zeroCredits ? "0 credits" : `${me.credits} cr`}</span>
+                  <span>{zeroCredits ? "Dashboard · 0 cr" : `Dashboard · ${me.credits} cr`}</span>
                 </Link>
 
                 <div className="relative" ref={menuRef}>
@@ -203,7 +199,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     type="button"
                     aria-label="Account menu"
                     onClick={() => setMenuOpen((v) => !v)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[12px] font-semibold text-white hover:bg-white/25 transition-colors cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[13px] font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
                   >
                     {initial}
                   </button>
@@ -222,7 +218,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Link
                           to="/admin"
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#c4b5fd] hover:bg-white/10"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#7dd3fc] hover:bg-white/10"
                         >
                           <ShieldCheck className="h-4 w-4" />
                           Admin Panel
@@ -245,17 +241,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-2">
-                <Link
-                  to="/login"
-                  className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-slate-200 hover:text-white transition-colors"
-                >
+                <Link to="/login" className="btn-gradient-ghost">
                   Sign in
                 </Link>
                 <Link
                   to="/signup"
-                  className="inline-flex h-9 items-center rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-4 text-[13px] font-semibold text-white shadow-md shadow-[#6c47ff]/30 hover:opacity-95 transition-opacity"
+                  className="btn-gradient !py-2.5 !px-4 !text-[14px]"
                 >
-                  Get started
+                  Try free
                 </Link>
               </div>
             )}
@@ -265,7 +258,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white cursor-pointer"
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -332,22 +325,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ))}
             </div>
 
-            {!me?.authenticated && (
-              <div className="mt-6 pt-4 border-t border-white/10 flex flex-col gap-2">
-                <Link
-                  to="/login"
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 text-sm font-medium text-white"
-                >
-                  Sign in
+            <div className="mt-6 pt-4 border-t border-white/10 flex flex-col gap-2.5">
+              {me?.authenticated ? (
+                <Link to="/dashboard" className="btn-gradient w-full !text-[14px]">
+                  Dashboard
                 </Link>
-                <Link
-                  to="/signup"
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#6c47ff] text-sm font-semibold text-white"
-                >
-                  Get started free
-                </Link>
-              </div>
-            )}
+              ) : (
+                <>
+                  <Link to="/login" className="btn-gradient-ghost w-full">
+                    Sign in
+                  </Link>
+                  <Link to="/signup" className="btn-gradient w-full !text-[14px]">
+                    Try free
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
