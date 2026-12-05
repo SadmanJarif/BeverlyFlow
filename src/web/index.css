@@ -932,4 +932,43 @@
   }
 }
 
+@keyframes bf-hero-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bf-hero-card-animate {
+  animation: bf-hero-card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bf-auth-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.bf-auth-breathe {
+  animation: bf-auth-breathe 24s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-hero-card-animate,
+  .bf-auth-breathe {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
 
