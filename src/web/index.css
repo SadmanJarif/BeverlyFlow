@@ -44,17 +44,21 @@
 
 @layer base {
   html {
-    background-color: #ffffff;
-    color: #0d0d0d;
+    background-color: #0a0d14;
+    color: #edf0f5;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #ffffff;
-    color: #0d0d0d;
+    background-color: #0a0d14;
+    color: #edf0f5;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(102, 188, 211, 0.3);
   }
 
   * {

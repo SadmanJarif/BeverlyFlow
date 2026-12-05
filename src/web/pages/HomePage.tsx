@@ -19,6 +19,7 @@ import { TOOLS_REGISTRY } from "../../shared/tools";
 import { AiLogoMarquee } from "../components/AiLogoMarquee";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { SeoHead } from "../components/SeoHead";
+import ShaderBackground from "../components/ShaderBackground";
 import { Starfield } from "../components/Starfield";
 import { ToolCard } from "../components/ToolCard";
 import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
@@ -170,7 +171,7 @@ export function HomePage() {
   }, []);
 
   return (
-    <div className="bg-[#050814] text-slate-100">
+    <div className="bg-transparent text-[#edf0f5]">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
       {/* 1. HERO — Emperor Dither Art + Starfield + 2-Col Structure + AI Logo Marquee + 4-Tile Row */}
@@ -349,7 +350,7 @@ export function HomePage() {
       )}
 
       {/* 2. HOW IT WORKS — 4 Steps */}
-      <section className="border-t border-white/10 bg-[#050814] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
@@ -406,7 +407,7 @@ export function HomePage() {
       </section>
 
       {/* 3. TOOLS GRID — GlowCards */}
-      <section className="border-t border-white/10 bg-gradient-to-b from-[#070d20] to-[#050814] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
@@ -443,7 +444,7 @@ export function HomePage() {
       </section>
 
       {/* 4. USE CASES — GlowCards */}
-      <section className="border-t border-white/10 bg-[#050814] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
@@ -470,7 +471,7 @@ export function HomePage() {
       </section>
 
       {/* 5. DEVELOPERS — API + MCP Tabbed Snippet */}
-      <section className="border-t border-white/10 bg-[#070c1e] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-4">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
@@ -531,7 +532,7 @@ export function HomePage() {
       </section>
 
       {/* 6. FACTUAL COMPARISON TABLE */}
-      <section className="border-t border-white/10 bg-[#050814] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-5xl px-5">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
@@ -578,8 +579,51 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* 6B. CONTAINED GRADIENT BLINDS CTA BANNER */}
+      <section className="py-12 bg-transparent">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="relative overflow-hidden rounded-[24px] border border-white/12 px-7 py-12 sm:px-12 sm:py-16 shadow-2xl">
+            <ShaderBackground variant="blinds" mode="fill" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(105deg, rgba(7,10,20,0.86) 0%, rgba(7,10,20,0.56) 44%, rgba(7,10,20,0.22) 100%)",
+              }}
+            />
+            <div className="relative z-10 max-w-xl space-y-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-sky-200 backdrop-blur-sm">
+                Instant Browser &amp; API Pipeline
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                Strip metadata locally or regenerate via edge diffusion
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-slate-200">
+                Inspect C2PA manifests and scrub EXIF/XMP headers free in your browser—or run
+                full diffusion regeneration and batch ZIP exports with 3 free starter credits.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/signup"
+                  className="btn-gradient inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white"
+                >
+                  Start cleaning free <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/developers"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 bg-black/30 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/45 transition-colors"
+                >
+                  Explore API &amp; MCP
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 7. PRICING TEASER — 3 Real Plans from Config */}
-      <section className="border-t border-white/10 bg-[#070c1e] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
@@ -646,7 +690,7 @@ export function HomePage() {
       </section>
 
       {/* 8. FAQ ACCORDION */}
-      <section className="border-t border-white/10 bg-[#050814] py-20">
+      <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-3xl px-5">
           <div className="text-center mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
@@ -657,7 +701,7 @@ export function HomePage() {
             </h2>
           </div>
 
-          <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#090f24]">
+          <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#090f24]/85 backdrop-blur-sm">
             {HOME_FAQS.slice(0, 10).map((faq, i) => {
               const open = openFaq === i;
               return (
@@ -686,26 +730,39 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 9. FINAL CTA */}
-      <section className="border-t border-white/10 bg-gradient-to-b from-[#070d22] to-[#050814] py-20">
-        <div className="mx-auto max-w-4xl px-5 text-center">
+      {/* 9. FINAL CTA — Torn Moon Finale */}
+      <section className="relative overflow-hidden border-t border-white/10 bg-[#070a14] py-24 sm:py-28">
+        <picture aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <source media="(min-width: 768px)" srcSet="/torn-moon-1600.webp" type="image/webp" />
+          <img
+            src="/torn-moon-960.webp"
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover object-center opacity-45"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070a14]/85 via-[#070a14]/55 to-[#070a14]/90"
+        />
+        <div className="relative z-10 mx-auto max-w-4xl px-5 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             Ready to clean your next export?
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+          <p className="mt-3 text-sm sm:text-base text-slate-200 max-w-xl mx-auto">
             Inspect C2PA headers free in your browser or create an account for 3 free credits—no
             credit card required.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/signup"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-7 text-sm font-semibold text-white shadow-lg shadow-[#6c47ff]/30 hover:opacity-95"
+              className="btn-gradient inline-flex min-h-[48px] items-center gap-2 rounded-full px-7 text-sm font-semibold text-white"
             >
               Get started free <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/tools"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 text-sm font-semibold text-white hover:bg-white/10"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/20 bg-black/35 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/50 transition-colors"
             >
               Browse all tools
             </Link>

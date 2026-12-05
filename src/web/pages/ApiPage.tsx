@@ -44,7 +44,7 @@ export function ApiPage() {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#050814] text-slate-100 pt-10 pb-24">
+    <div className="min-h-screen bg-transparent text-slate-100 pt-10 pb-24">
       <SeoHead
         title={`REST API v1 | ${BRAND.name}`}
         description="Idempotent REST API v1 for metadata stripping, Gemini sparkle cleanup, and SynthID disruption with scoped bf_ API keys."

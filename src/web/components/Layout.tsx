@@ -14,6 +14,7 @@ import { BRAND } from "../../shared/config";
 import { TOOLS_REGISTRY } from "../../shared/tools";
 import { useAuth } from "../lib/auth-context";
 import { BrandLogo } from "./BrandLogo";
+import ShaderBackground from "./ShaderBackground";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { me, signOut } = useAuth();
@@ -53,6 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const isStandalone =
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
+    location.pathname === "/forgot-password" ||
     location.pathname === "/admin" ||
     location.pathname.startsWith("/admin/");
 
@@ -62,18 +64,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
   const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
-  const isDarkPage =
-    location.pathname === "/" ||
-    location.pathname === "/tools" ||
-    location.pathname.startsWith("/tools/") ||
-    location.pathname === "/api";
+  const isLightInnerPage =
+    location.pathname === "/pricing" ||
+    location.pathname === "/mcp" ||
+    location.pathname === "/blog" ||
+    location.pathname.startsWith("/blog/") ||
+    location.pathname === "/dashboard" ||
+    location.pathname.startsWith("/dashboard/");
 
   return (
     <div
-      className={`min-h-screen flex flex-col ${
-        isDarkPage ? "bg-[#050814] text-slate-100" : "bg-white text-[#0d0d0d]"
+      className={`relative min-h-screen flex flex-col bg-[#0a0d14] ${
+        isLightInnerPage ? "text-[#0d0d0d]" : "text-[#edf0f5]"
       }`}
     >
+      {/* Site-wide fixed HeyDots CSS void (#000 -> #0523cc -> #0c38ff) */}
+      <ShaderBackground variant="void" mode="fixed" />
       {/* Floating Glass Pill Navbar */}
       <div className="sticky top-3 sm:top-4 z-40 px-3 sm:px-5 pointer-events-none">
         <header
@@ -346,10 +352,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      <main className="relative z-10 flex-1">{children}</main>
 
-      {/* Rich Multi-Column Dark Navy Footer */}
-      <footer className="border-t border-white/10 bg-[#050814] text-slate-300">
+      {/* Rich Multi-Column Footer sitting over the fixed HeyDots void */}
+      <footer className="relative z-10 border-t border-white/10 bg-[#070a14]/75 backdrop-blur-md text-slate-300">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
             {/* Brand */}

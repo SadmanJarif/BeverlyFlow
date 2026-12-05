@@ -431,7 +431,7 @@ function QualityReportWidget() {
 
 export function ToolsIndexPage() {
   return (
-    <div className="min-h-screen bg-[#050814] text-slate-100 pt-10 pb-24">
+    <div className="min-h-screen bg-transparent text-slate-100 pt-10 pb-24">
       <SeoHead
         title={`All AI Image Cleaning Tools | ${BRAND.name}`}
         description="Explore all BeverlyFlow image tools: metadata remover, C2PA/EXIF inspector, Gemini sparkle remover, SynthID remover, AI-detection cleaner, resizer, PSNR/SSIM report, and batch ZIP."
@@ -479,7 +479,7 @@ export function ToolWorkspacePage() {
   if (!tool) return <NotFoundPage />;
 
   return (
-    <div className="min-h-screen bg-[#050814] text-slate-100 pt-10 pb-24">
+    <div className="min-h-screen bg-transparent text-slate-100 pt-10 pb-24">
       <SeoHead
         title={tool.seoTitle}
         description={tool.seoDescription}
