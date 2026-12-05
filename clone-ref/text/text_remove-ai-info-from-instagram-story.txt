@@ -1,0 +1,167 @@
+How to Remove AI Info From an Instagram Story (2026) 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+Instagram Story AI Info remover · image & video 
+# Remove AI Info from an Instagram Story before sharing 
+Instagram can read hidden AI signals before a story goes live. Process owned story images and videos before upload when Content Credentials, C2PA data, or AI metadata could create a confusing AI Info label. 
+Image 
+Video [input type=file placeholder=None]
+Drop an image We check for C2PA Content Credentials and strip them, pixel for pixel. click to choose or paste · PNG · JPG · WebP 
+C2PA removal runs in your browser · image & video 
+Why stories get AI info 
+## Why your story gets an AI label 
+Meta says AI info can appear when its systems detect industry-standard indicators, or when a creator discloses AI-generated content. Stories disappear in a day, but the file still gets read on the way in. 
+### Fast format, same checks 
+A 24-hour story passes through the same upload scan as a feed post. Nothing about the shorter shelf life exempts it. 
+### C2PA and XMP 
+Story templates, upscalers, and background removers attach a signed credential plus an XMP block on export. Those XMP fields often survive a re-save that clears the rest. 
+### Resharing needs a new file 
+If a live story already carries the tag, prepare a fresh copy from the source and share that one instead. 
+### PNG text chunks 
+Stable Diffusion and ComfyUI write the workflow into a PNG's text chunks: prompt, model, sampler, seed. Plain text inside the file, and a scanner reads it without effort. 
+The same file signals drive TikTok's AI-generated media disclosure, Pinterest's GenAI labels, and Threads, so a story asset you clean once travels cleanly across all of them. 
+6 
+accepted image and video formats 
+50 MB 
+maximum file size per run 
+1 
+final story asset at a time 
+Common causes 
+## What triggers a story label 
+A story edit takes two minutes, and it still passes the same file checks as a feed post. These are the tools we see behind a mislabelled story: 
+CapCut exports. Story edits leave CapCut with their own metadata attached. 
+Background removers and upscalers. Both are AI now, and both sign the export. 
+Generative Fill in Photoshop. One fill on one corner signs the whole file. 
+Lightroom AI Denoise. A raw staple that writes an AI edit marker into the output. 
+Canva. Templates and magic tools can pass credentials into the download. 
+Gemini and Veo edits. These add a SynthID watermark on top of the provenance record. 
+Speed is what catches people out. Nobody inspects a story the way they’d inspect a campaign asset, so the export goes up untouched and the tag arrives with it. 
+Setting the record straight 
+## There is no toggle 
+No setting in the app turns the AI info label off while the markers are still in the file. The label is produced from file contents at upload, so there’s nothing to switch. Guides describing a three-dots menu that hides it are describing a screen that doesn’t exist. 
+A live story can’t be edited either. Instagram gives you no way to swap the media on a story that’s already published, so the fix is delete it, clean the source file, and post the clean version again. 
+You lose the views and the replies when you do that. Since a story only runs for 24 hours, most of its reach is gone before you notice the tag. That’s the real argument for checking the file before the first upload rather than after. 
+The upstream fix 
+## Stop it at export 
+Photoshop and Lightroom both let you disable Content Credentials in export settings, before the story asset is generated. In Photoshop it’s the Content Credentials panel; in Lightroom it’s a checkbox in the export dialog. Turn it off once and your story exports stop carrying the record. 
+Our tool handles the other case: the file exists, the credential is already inside it, and re-exporting from the original isn’t practical. 
+What we clean 
+## Remove AI info from an Instagram story 
+Work from the final export, not a screenshot of it. We check the file for a C2PA Content Credential, a SynthID watermark, and the AI metadata fields we support, then take them off and re-scan the result so you can see what changed. Resolution, duration, and frame rate stay as they were. 
+One asset at a time is deliberate. A story set is a sequence of separate files, and each one carries its own history, so each one needs its own pass. 
+Before you share 
+## How to hide AI info on story 
+Sequence is the whole trick. Clean the file last, because every re-export can write a fresh credential. 
+01 
+### Finish the edit first 
+Stickers, text, colour, crop to 9:16. Get all of it done, then export a single copy. 
+02 
+### Take the signals off 
+Drop that export above. Credentials, watermark, and supported metadata come off in one pass. 
+03 
+### Share the cleaned copy 
+Post the file we give back, and keep the original in case you need its provenance record later. 
+After it’s live 
+## Removing the AI tag after posting 
+A published story can’t be relabelled. Instagram doesn’t reprocess media that’s already up, and no file tool reaches into a live story to rewrite what’s stored on Meta’s side. So to remove AI info from an Instagram story after posting, you delete it, clean the source file, and share the clean version again. 
+Stories expire in 24 hours anyway, which makes this cheaper than it sounds. Highlights are the exception: they keep the labelled story alive, so replace the entry rather than waiting it out. And if the story is generated, or altered enough that Instagram asks you to say so, leave the label alone. 
+Workflow 
+## C2PA first, then SynthID 
+Use the exact image or video you plan to share. This page removes and verifies C2PA Content Credentials in your browser, then passes the cleaned file to the homepage SynthID workflow. 
+### 1. Upload and inspect the story asset 
+Choose the final story image or video. The browser checks it for embedded C2PA Content Credentials and removable metadata. 
+### 2. Remove and verify C2PA 
+Create a C2PA-clean copy and confirm the credential is no longer embedded before continuing. 
+### 3. Continue to SynthID 
+Open Remove SynthID with the C2PA-clean file selected, and finish in the existing SynthID workflow. 
+How it works 
+## Three steps, nothing uploaded 
+### Inspect 
+We show what’s in the file: credentials, watermark, metadata fields. You see the cause before anything changes. 
+### Strip 
+Supported signals come off in one pass, on a still or across every frame of a story clip. 
+### Verify and download 
+A second scan confirms the output came back clean, then you download it. Your file never left the browser. 
+Who uses it 
+## Story uploads worth cleaning 
+Use the tool for media you own or are authorised to process when the file history doesn’t describe the visible story. 
+### Creators 
+Quick story edits that go up in front of followers and vanish from the feed a day later. 
+### Brands 
+Launch stories, sale graphics, event assets, and campaign clips prepared before publishing. 
+### Photographers 
+Authorised retouched images where an export added AI edit markers that don’t match the final photo. 
+Platform guidance 
+## AI info is context, not a verdict 
+Meta uses AI info language for signals that can come from creator disclosure or from industry provenance records attached to media. 
+We process accidental file-level noise on content you own. Keep the disclosure when a story is generated, or materially altered in a way Instagram asks viewers to understand. 
+[→https://about.fb.com/news/2024/07/making-ai-labels-more-useful/] Meta AI info update [→https://about.fb.com/news/2024/02/labeling-ai-generated-images-on-facebook-instagram-and-threads/] Meta AI image labelling [→https://c2pa.org/specifications/specifications/1.3/specs/C2PA_Specification.html] C2PA specification 
+FAQ 
+## Instagram story AI info questions 
+### 
+Why does my Instagram story say AI info? 
+Because the file carries a signal Instagram can read: a SynthID watermark, a C2PA Content Credential, generator metadata, or your own disclosure. The scan runs at upload, so a normal-looking story can still be tagged. 
+### 
+Does AI info show on an Instagram story? 
+Yes. Stories go through the same upload checks as feed posts, and the label can appear even though the story disappears after 24 hours. 
+### 
+What does AI info mean on an Instagram story? 
+It means Instagram found an AI-related signal in the file, or a creator disclosed AI-generated content. It describes the file's history, not everything visible in the story. 
+### 
+How do I turn off AI info on an Instagram story? 
+There’s no switch inside the app. What you control is the file: take the watermark, Content Credentials, and AI metadata off the export, then share that copy. 
+### 
+How do I avoid AI info on a story? 
+Export once you’re finished editing, clean that export last, and share it without re-saving through another tool. Each extra export can write a fresh credential. 
+### 
+Do story highlights keep the AI info label? 
+Yes. A highlight is a story you already published, so the label stays with it for as long as the highlight is up. Waiting it out won’t work here the way it does with a 24-hour story. Clean the source file, post a fresh story, and add that one to the highlight instead. 
+### 
+Which story file types can I upload? 
+PNG, JPG, and WebP images up to 50 MB, and MP4 and MOV videos up to 100 MB, one story asset at a time. 
+### 
+Does this remove required AI disclosure? 
+No. We handle file-level noise on content you own. If a story is generated or materially altered in a way Instagram asks viewers to understand, keep the disclosure in place. 
+Related tools 
+## Choose the tool for your next upload 
+Open the remover page that matches the platform and format you plan to publish. 
+[→/#tool] 
+### SynthID remover 
+Remove hidden SynthID signals from images and videos. [→/humanize-ai-image] 
+### AI Image Humanizer 
+Clear the invisible SynthID watermark and C2PA tags from any AI render. [→/remove-ai-info-from-instagram-post] 
+### Remove AI Info from Instagram Post 
+Prepare Instagram post images and videos before upload. [→/remove-ai-info-from-instagram-reels] 
+### Remove AI Info from Instagram Reels 
+Check reel videos and cover images before posting. [→/remove-ai-generated-content-from-tiktok] 
+### Remove AI Generated Content from TikTok 
+Prepare TikTok videos, images, and thumbnails for upload. 
+Before you share 
+## Prepare the story file first 
+Run the final image or video through the tool, then publish that copy to Instagram Stories. [→#tool] Start with a story file 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#2c5f595c5c435e586c5e4941435a495f554258444548024543] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+

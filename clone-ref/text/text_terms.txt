@@ -1,0 +1,59 @@
+Terms & Conditions 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+# Terms & Conditions 
+Welcome to RemoveSynthID, an AI-powered text refinement and humanization service ("Company," "we," "our," "us"). By accessing or using our website or tools (the "Service"), you agree to these Terms of Service ("Terms") and our Privacy Policy. If you do not agree, please discontinue use of the Service. 
+## Communications 
+By using the Service, you agree to receive emails or messages related to your account and Service activity. You may opt out at any time by following unsubscribe links or contacting us at: [→/cdn-cgi/l/email-protection#0d7e787d7d627f794d7f6860627b687e746379656469236462] [email protected] . 
+## Purchases 
+To make a purchase, you may be required to provide payment information. You must have the legal right to use the payment method provided. We use third-party services (such as Stripe) to process payments and may share necessary payment details with them solely for that purpose. 
+## Fair Usage Policy 
+Our plans are designed based on typical user needs. If your usage significantly exceeds standard levels, you may be asked to upgrade or modify your plan. 
+Our AI does not support generating or enhancing explicit, hate-based, extremist, or other prohibited content. Attempts to produce such material may result in restricted access. 
+## Analytics & Service Usage Logs 
+We use third-party services to help analyze usage of the Service. We may collect metadata such as login history, feature interactions, and session timestamps to monitor performance, address technical issues, and improve functionality. 
+## Google Analytics and Mixpanel 
+We may use Google Analytics and Mixpanel to understand site and app usage. 
+You can opt out of data collection via your browser settings or Mixpanel's opt-out features. By using the Service, you consent to the analytics practices described in our Privacy Policy. 
+## Changes to These Terms 
+We reserve the right to update or modify these Terms at any time. If significant changes are made, we will notify users by updating the "Last Updated" date at the top of this page or by other reasonable means. Continued use of the Service after an update means you accept the revised Terms. 
+## Accounts 
+You agree to provide accurate account information and are responsible for maintaining the confidentiality of your login credentials. Notify us immediately of any unauthorized account activity. We reserve the right to suspend or terminate accounts for misuse. 
+## Intellectual Property 
+All platform content, design, trademarks, and technology are owned by RemoveSynthID and/or its licensors. You may not copy, resell, or distribute any part of the Service without written permission. 
+## Copyright Policy 
+If you believe copyrighted material has been misused on the Service, contact us with the subject line "Copyright Infringement" and include relevant evidence: [→/cdn-cgi/l/email-protection#d1a2a4a1a1bea3a591a3b4bcbea7b4a2a8bfa5b9b8b5ffb8be] [email protected] . 
+## DMCA Procedure 
+For DMCA-compliant copyright claims, send a notification to: [→/cdn-cgi/l/email-protection#added8ddddc2dfd9eddfc8c0c2dbc8ded4c3d9c5c4c983c4c2] [email protected] . 
+Include your contact information, a description of the infringing content, and proof of ownership. 
+## Error Reporting & Feedback 
+You may provide product-related feedback to help us improve the Service. By submitting feedback, you grant us permission to use it without restriction. 
+## Contact Us 
+For terms-related questions or support, contact us at: [→/cdn-cgi/l/email-protection#2a595f5a5a45585e6a584f47455c4f5953445e42434e044345] [email protected] . 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-story] Remove AI Info from Instagram Story 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#681b1d1818071a1c281a0d05071e0d1b11061c00010c460107] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+

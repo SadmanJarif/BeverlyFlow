@@ -1,0 +1,43 @@
+Cancel Your RemoveSynthID Subscription | Cancellation Policy 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+# RemoveSynthID Cancellation Policy 
+This policy covers subscriptions purchased on removesynthid.io for image and video processing. You can stop your subscription from your RemoveSynthID account at any time. Cancellation stops renewal at the end of your current billing period. Canceling a trial before it ends means you are not charged for the plan. 
+## Cancel from your RemoveSynthID dashboard 
+[img src=/icons/checkbox.svg alt=]
+1. Open your account: Sign in with the email you used for your RemoveSynthID subscription. Open the account menu and select Subscription, or go to your [→/dashboard#subscription] RemoveSynthID subscription . 
+[img src=/icons/checkbox.svg alt=]
+2. Cancel: Select Cancel trial or Cancel subscription. A paid plan may show an offer first; select No thanks, continue canceling. Choosing a reason is optional. Select Cancel trial or Cancel subscription to confirm. 
+[img src=/icons/checkbox.svg alt=]
+3. Check your access end date: After cancellation succeeds, your subscription card shows Ends with a date. Your subscription or trial stays active until that date, and RemoveSynthID will not charge you again. If a payment has failed, canceling ends the subscription right away and stops retrying the payment. 
+## Cancellation and refund requests 
+You manage your RemoveSynthID subscription through your dashboard. Canceling renewal does not automatically refund a payment for the current billing period. For eligibility and instructions, read the [→/refund-policy] RemoveSynthID Refund Policy . 
+## Get help with your RemoveSynthID subscription 
+If you cannot access your dashboard or complete cancellation, email [→/cdn-cgi/l/email-protection#87f4f2f7f7e8f5f3c7f5e2eae8f1e2f4fee9f3efeee3a9eee8] [email protected] . Include your RemoveSynthID account email and describe the step where you need help. Never send your password or full payment card details. 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-story] Remove AI Info from Instagram Story 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#2b585e5b5b44595f6b594e46445d4e5852455f43424f054244] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+

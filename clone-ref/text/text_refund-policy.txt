@@ -1,0 +1,54 @@
+Refund Policy 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+# Refund Policy 
+At RemoveSynthID, we're committed to transparency and great user experience. Please review our refund policy to understand how refunds, trials, and credits work. 
+## Free Credits and Premium Access 
+[img src=/icons/checkbox.svg alt=]
+Free Credits 
+When you sign up, we provide free credits so you can explore premium features before purchasing. This helps you fully experience what RemoveSynthID can do at no cost. 
+[img src=/icons/checkbox.svg alt=]
+Premium Feature Access 
+These credits allow you to test advanced tools such as text humanization, content optimization, rewriting, and more, giving you a clear sense of the platform’s value. 
+## Trial and Refund Policy 
+[img src=/icons/checkbox.svg alt=]
+1-Day Trial for $1 
+Every plan can start with a 1-day trial for $1. The plan starts when the trial ends unless you cancel before then. 
+[img src=/icons/checkbox.svg alt=]
+3-Day Refund Guarantee 
+If you make a purchase after the trial and decide the service isn’t right for you, you may request a full refund within 3 days of payment. 
+[img src=/icons/checkbox.svg alt=]
+Refund Procedure 
+To request a refund, contact our support team at [→/cdn-cgi/l/email-protection#2a595f5a5a45585e6a584f47455c4f5953445e42434e044345] [email protected] or use the contact form on our website. Refunds are issued to the original payment method within 5-7 business days. 
+[img src=/icons/checkbox.svg alt=]
+User Responsibility 
+We recommend using the trial to evaluate the service before committing. After the 3-day refund period ends, all payments are considered final. 
+## Contact Us 
+If you have questions about this policy or need assistance, contact us at: [→/cdn-cgi/l/email-protection#88fbfdf8f8e7fafcc8faede5e7feedfbf1e6fce0e1eca6e1e7] [email protected] We are here to help and ensure a smooth and transparent experience. 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-story] Remove AI Info from Instagram Story 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#0c7f797c7c637e784c7e6961637a697f756278646568226563] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+

@@ -1,0 +1,63 @@
+Privacy Policy 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+# Privacy Policy 
+Welcome to RemoveSynthID. Your privacy is important to us. This policy explains how we collect, use, and protect your information when you interact with our services. 
+## Information We Collect 
+[img src=/icons/checkbox.svg alt=]
+Personal Information: We may collect data such as your email address and profile details to create and manage your account. 
+[img src=/icons/checkbox.svg alt=]
+Payment Information: We use Stripe to securely process your subscription or purchase details. 
+[img src=/icons/checkbox.svg alt=]
+Usage Data: We collect anonymized usage insights (like feature interactions) to enhance performance and improve the overall experience. 
+## Why We Collect Your Data 
+[img src=/icons/checkbox.svg alt=]
+Account Management: Helps us maintain your account, deliver support, and notify you about important updates. 
+[img src=/icons/checkbox.svg alt=]
+Secure Payments: Allows us to process payments and manage billing safely via Stripe. 
+[img src=/icons/checkbox.svg alt=]
+Product Improvement: Enables us to refine features and tailor recommendations based on how you use the platform. 
+## How Your Information Is Used 
+We use your data to deliver and support the service, improve content suggestions, analyze feature performance, and communicate updates relevant to your account. Your activity helps us better understand user needs and enhance our offerings. 
+## Security & Data Protection 
+We use security measures to protect your data from unauthorized access, modifications, or loss. All sensitive data is stored securely and encrypted where applicable. 
+## Sharing Your Information 
+We only share payment-related information with Stripe for the purpose of processing transactions. We do not sell, rent, or share your personal data with any third parties for marketing or unrelated purposes. 
+## Your Rights 
+You retain full ownership of your content and may request access, edits, or deletion of your personal data at any time by contacting us. 
+## Cookies & Tracking 
+We use cookies and similar tracking technologies to analyze usage patterns and improve performance. This data is anonymous and helps us understand how users interact with our platform. 
+## Data Retention 
+We retain your information only for as long as necessary to provide our services. If your data is no longer needed, we delete or anonymize it securely. 
+## Policy Updates 
+This policy may be updated periodically to reflect service improvements or legal requirements. Any changes will be announced on this page. 
+## Contact Us 
+If you have any questions regarding this privacy policy or your data, please contact us at: [→/cdn-cgi/l/email-protection#4a393f3a3a25383e0a382f27253c2f3933243e22232e642325] [email protected] . 
+Thank you for choosing RemoveSynthID. We are committed to protecting your privacy and providing a secure experience. 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-story] Remove AI Info from Instagram Story 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#790a0c0909160b0d390b1c14160f1c0a00170d11101d571016] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+

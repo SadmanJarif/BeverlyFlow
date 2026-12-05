@@ -1,0 +1,134 @@
+Remove the SynthID watermark from images, audio and video from your own code, or from an AI agent through the MCP server. Both use the same credits, checks and refunds as the website, and their removals appear in your history there.
+
+## Authentication
+
+Create an API key on your [account page](https://removesynthid.io/dashboard) and send it with every request:
+
+```
+Authorization: Bearer rsid_...
+```
+
+A key is shown once, when you create it. If one leaks, delete it there and create another.
+
+## Quick start
+
+1. **Create an upload** with the file's type, size and name. You get an `id`, an `uploadUrl` with `headers`, and a `receipt`.
+2. **PUT the file** to `uploadUrl` with those headers, within 15 minutes.
+3. **Start the removal** with `{ "upload": receipt }` and the header `Idempotency-Key: <id>`. This charges the credits.
+4. **Poll the removal** every few seconds until `status` is `succeeded` or `failed`.
+5. **Download the result.**
+
+```bash
+KEY=rsid_...
+up=$(curl -s https://removesynthid.io/api/v1/uploads -H "Authorization: Bearer $KEY" \
+  -H 'content-type: application/json' \
+  -d "{\"contentType\":\"image/png\",\"size\":$(wc -c < in.png),\"name\":\"in.png\"}")
+id=$(echo "$up" | jq -r .data.id)
+curl -sf -X PUT -H 'Content-Type: image/png' --data-binary @in.png "$(echo "$up" | jq -r .data.uploadUrl)"
+curl -s https://removesynthid.io/api/v1/removals -H "Authorization: Bearer $KEY" \
+  -H "Idempotency-Key: $id" -H 'content-type: application/json' \
+  -d "{\"upload\":\"$(echo "$up" | jq -r .data.receipt)\"}"
+until curl -s https://removesynthid.io/api/v1/removals/$id -H "Authorization: Bearer $KEY" \
+  | jq -e '.data.status == "succeeded" or .data.status == "failed"' > /dev/null; do sleep 5; done
+curl -s -o out.png https://removesynthid.io/api/v1/removals/$id/result -H "Authorization: Bearer $KEY"
+```
+
+## Prices and limits
+
+| Media | Limits | Credits |
+| --- | --- | --- |
+| Image: JPEG, PNG, WebP | Up to 50 MB | 5 |
+| Audio: MP3, WAV, M4A | Up to 30 MB, 1 s to 5 min | 5 per started minute |
+| Video: MP4, MOV | Up to 100 MB, 1 to 30 s | 15 per started second |
+
+API and MCP removals are paid in credits; the website's free removal does not apply. A removal that fails returns its credits, and its `fundingState` says `refunded`. An account can create 60 uploads per 10 minutes. Results stay available for 7 days.
+
+## Responses and errors
+
+Every JSON response has the same envelope: `{ "success": true, "data": ... }`, or on failure:
+
+```json
+{
+  "success": false,
+  "message": "Insufficient credits. Please upgrade your plan or purchase more credits.",
+  "code": "INSUFFICIENT_CREDITS"
+}
+```
+
+`message` is written for people and may change; branch on `code`. Each endpoint lists its codes. A response that asks you to wait carries `Retry-After` in seconds. A method a path does not accept gets 405 `METHOD_NOT_ALLOWED` with an `Allow` header.
+
+## MCP server
+
+AI agents connect to `https://removesynthid.io/api/mcp` and sign in with a RemoveSynthID account. No key is needed.
+
+- **Claude Code:** `claude mcp add --transport http --scope user removesynthid https://removesynthid.io/api/mcp`, then run `/mcp`, pick removesynthid and sign in.
+- **Codex:** `codex mcp add removesynthid --url https://removesynthid.io/api/mcp`, then sign in in the browser it opens. If none opens, run `codex mcp login removesynthid`.
+- **Cursor:** add `"removesynthid": { "url": "https://removesynthid.io/api/mcp" }` under `mcpServers` in `~/.cursor/mcp.json`, then turn it on under Customize and sign in.
+
+Scripts and CI that cannot open a browser can send an API key instead, as `Authorization: Bearer rsid_...`.
+
+The tools:
+
+- `get_account`: email, plan and credits.
+- `create_upload`: a presigned upload for one file, with the curl command that sends it. It accepts `image/jpg` and other common aliases.
+- `remove_watermark`: starts the removal and charges its credits.
+- `get_removal`: status, and for a finished removal a download link that works for one hour.
+- `list_removals`: your removals, newest first.
+
+The agent uploads the file with a shell command, so the MCP server works in Claude Code, Codex and Cursor. claude.ai and ChatGPT cannot pass a chat attachment to a tool yet.
+
+
+=== SERVERS/SECURITY
+[{"url": "https://removesynthid.io"}] {"apiKey": {"type": "http", "scheme": "bearer", "description": "An API key from https://removesynthid.io/dashboard, starting with `rsid_`."}}
+
+### GET /api/v1/account - Get the account
+Who the key belongs to and how many credits it can spend. A cheap way to check a key.
+resp 200 {"description": "OK", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/Account"}}}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+
+### POST /api/v1/uploads - Create an upload
+Reserves a slot for one file and returns a presigned URL. PUT the file's bytes to `uploadUrl` with `headers` within 15 minutes, then start the removal with `receipt` and `id`. Uploading costs nothing; the account must still hold enough credits for the file.
+body: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UploadRequest"}, "example": {"contentType": "image/png", "size": 482113, "name": "portrait.png"}}}}
+resp 200 {"description": "OK", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/Upload"}}}}}}
+resp 400 {"description": "Unsupported type (`UNSUPPORTED_FORMAT`), a size that is not a whole number of bytes (`INVALID_REQUEST`), or an empty file (`FILE_EMPTY`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 402 {"description": "The account cannot pay for this file (`INSUFFICIENT_CREDITS`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 413 {"description": "The file is larger than its type allows.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 429 {"description": "60 uploads in this 10-minute window (`UPLOAD_RATE_LIMITED`). `Retry-After` gives the seconds until the next one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+
+### POST /api/v1/removals - Start a removal
+Checks the uploaded file, charges its credits and starts the removal. Send the upload's `id` as `Idempotency-Key`: a retry with the same key returns the same removal and never charges twice.
+params: [{"name": "Idempotency-Key", "in": "header", "required": true, "description": "The `id` from Create an upload.", "schema": {"type": "string", "format": "uuid"}}]
+body: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["upload"], "properties": {"upload": {"type": "string", "description": "The `receipt` from Create an upload."}}}}}}
+resp 200 {"description": "A retry of a removal that already settled.", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/Removal"}}}}}}
+resp 202 {"description": "Started; poll it until it settles.", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/Removal"}}}}}}
+resp 400 {"description": "No `Idempotency-Key` (`INVALID_REQUEST`), a receipt this server did not issue (`UPLOAD_INVALID`), a file its type cannot read (`INVALID_MEDIA`, `IMAGE_UNREADABLE`), or audio or video outside its length limits.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 402 {"description": "The account cannot pay for this file (`INSUFFICIENT_CREDITS`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 403 {"description": "The receipt belongs to another upload's `id` (`UPLOAD_FORBIDDEN`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 409 {"description": "The file was not PUT yet (`UPLOAD_MISSING`), its bytes do not match the declared size or type (`UPLOAD_MISMATCH`), or another request with this `Idempotency-Key` is starting the removal right now (`REMOVAL_STARTING`). For `REMOVAL_STARTING`, get the removal by `id` after `Retry-After` seconds; do not upload again.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 410 {"description": "The upload is older than 15 minutes (`UPLOAD_EXPIRED`). Create a new one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 429 {"description": "This receipt was checked three times without starting a removal (`UPLOAD_REUSE_LIMITED`). Create a new upload.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 503 {"description": "Removals are paused (`REMOVAL_UNAVAILABLE`); nothing was charged.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+
+### GET /api/v1/removals - List removals
+The account's removals, newest first, 30 per page, including those started on the website.
+params: [{"name": "cursor", "in": "query", "description": "`nextCursor` from the previous page.", "schema": {"type": "string"}}]
+resp 200 {"description": "OK", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/RemovalPage"}}}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+
+### GET /api/v1/removals/{id} - Get a removal
+One removal's status. Poll every few seconds until `status` is `succeeded` or `failed`. Audio takes seconds, images up to two minutes, videos several.
+params: [{"name": "id", "in": "path", "required": true, "description": "The removal's id, the same as its upload's.", "schema": {"type": "string", "format": "uuid"}}]
+resp 200 {"description": "OK", "content": {"application/json": {"schema": {"type": "object", "required": ["success", "data"], "properties": {"success": {"type": "boolean", "const": true}, "data": {"$ref": "#/components/schemas/Removal"}}}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 404 {"description": "No removal with this id on this account.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+
+### GET /api/v1/removals/{id}/result - Download the result
+The finished file, available for 7 days. `Content-Type` says its format, which can differ from the upload's: audio comes back as WAV and MOV as MP4. `Content-Disposition` names it, so `curl -OJ` saves it under that name.
+params: [{"name": "id", "in": "path", "required": true, "description": "The removal's id, the same as its upload's.", "schema": {"type": "string", "format": "uuid"}}]
+resp 200 {"description": "The file.", "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}
+resp 401 {"description": "No key, or an unknown one.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 404 {"description": "No removal with this id on this account.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 409 {"description": "Not finished yet (`RESULT_NOT_READY`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+resp 410 {"description": "Older than 7 days (`RESULT_EXPIRED`).", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}

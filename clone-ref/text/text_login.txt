@@ -1,0 +1,18 @@
+Login | RemoveSynthID 
+# Remove SynthID watermarks 
+Remove the hidden SynthID watermark and C2PA data that mark your images and videos as AI. 
+Your first premium removal is free 
+An image uses 5 credits, audio 5 credits per minute, and video 15 credits per second. Your first image, or audio up to a minute, is free. 
+Premium processing 
+Choose a plan for additional removals and batch processing. 
+Review your result 
+Download the processed file and check the result. 
+[img src=/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FmultipleUsersImg.b4dab23c.png&w=640 alt=RemoveSynthID users]
+Every account gets one free removal. Paid plans add credits for more. 
+[img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+Email Address [input type=email placeholder=Type your email]
+[input type=checkbox placeholder=None]I accept the [→/terms] terms & conditions 
+Continue with Email 
+or 
+Continue with Google 
+

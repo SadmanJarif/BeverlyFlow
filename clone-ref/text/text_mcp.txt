@@ -1,0 +1,83 @@
+MCP server and API | RemoveSynthID 
+[→/] [img src=/_next/image?url=%2Flogo.png&w=384&q=75 alt=RemoveSynthID logo]
+[→/blog] Blog [→/pricing] Pricing [→/mcp] MCP & API [→/login] Login Sign up 
+Claude Code 
+Codex 
+Cursor 
+REST API 
+# Remove SynthID 
+from inside Claude Code. 
+Ask Claude Code to remove SynthID from an image, video or audio file. The clean copy lands in your project. 
+claude mcp add --transport http --scope user removesynthid https://removesynthid.io/api/mcp 
+Then run /mcp in Claude Code, pick removesynthid, and sign in. 
+[→/login] Create an account [→/docs] API docs 
+## What to ask 
+Name the files. Your agent works out the uploads, and asks you before each removal spends credits. 
+Remove SynthID from hero.png 
+1 image · 5 credits 
+Clean every PNG in ./renders and save them in ./clean 
+24 images · 120 credits 
+Remove the watermark from launch.mp4, keep the filename 
+8 s video · 120 credits 
+## What happens 
+Five tools. Only remove_watermark costs credits, and it waits for your yes every time. 
+get_account Plan and credits left. 
+create_upload A one-time upload link for one file. 
+remove_watermark asks you Starts the removal and charges credits. Retrying the same upload charges once. 
+get_removal Status. A download link once it succeeds. 
+list_removals Every removal on your account, website ones included. 
+~/launch · claude > Remove SynthID from renders/launch.mp4 ● removesynthid · get_account Pro plan · 1,240 credits ● removesynthid · create_upload video/mp4 · 8.4 MB ● Bash (curl -X PUT --data-binary @renders/launch.mp4 …) Allow removesynthid · remove_watermark? 8 s video, 120 credits › Yes      No ● removesynthid · remove_watermark running · 120 credits reserved ● removesynthid · get_removal succeeded ● Bash (curl -o renders/launch.clean.mp4 …) Saved renders/launch.clean.mp4 . 120 credits used, 1,120 left. Claude Code removing SynthID from an 8 second video for 120 credits, after asking for approval. 
+## No agent? Use the REST API. 
+Create a key on your dashboard and send it as a bearer token. Upload, remove, download. 
+[→/dashboard#api-keys] Create an API key [→/docs] Read the docs 
+# 1. Get an upload link, then PUT the file to it
+curl https://removesynthid.io/api/v1/uploads \
+  -H "Authorization: Bearer rsid_..." \
+  -d '{"contentType":"image/png","size":482113,"name":"in.png"}'
+# 2. Start the removal
+curl https://removesynthid.io/api/v1/removals \
+  -H "Authorization: Bearer rsid_..." \
+  -H "Idempotency-Key: <upload id>" -d '{"upload":"<receipt>"}'
+# 3. Poll until it succeeds, then download
+curl -o out.png https://removesynthid.io/api/v1/removals/<upload id>/result \
+  -H "Authorization: Bearer rsid_..." 
+## Same prices as the website 
+5 credits per image 
+5 credits per started minute of audio, up to 5 minutes 
+15 credits per second of video, up to 30 s 
+If a removal fails, you get the credits back. The website's free removal doesn't count here. 
+## Questions 
+Which assistants work? Claude Code, Codex and Cursor, plus any MCP host that can run shell commands, because the agent uploads the file with curl. Claude.ai and ChatGPT can't pass a chat attachment to a tool yet. 
+Can my agent spend credits without asking? No. Your host asks before every removal. You can let the free tools, like checking credits, run without a prompt. 
+Do I need an API key? Not for MCP. You sign in with your account in the browser. Keys are for scripts and CI, where no browser opens. 
+How long do you keep results? Seven days. A download link from the MCP server expires after an hour; ask the agent for a new one. 
+## Add the server once. 
+Then just ask. 
+https://removesynthid.io/api/mcp 
+[→/] [img src=/_next/image?url=%2Fmark.png&w=640&q=75 alt=removesynthid.io logo]removesynthid .io 
+Strip SynthID and C2PA from any Gemini, Veo or Imagen image and video. Clean, private, pixel-perfect. 
+## Tools 
+[→/#tool] SynthID remover 
+[→/humanize-ai-image] AI Image Humanizer 
+[→/remove-ai-info-from-instagram-post] Remove AI Info from Instagram Post 
+[→/remove-ai-info-from-instagram-story] Remove AI Info from Instagram Story 
+[→/remove-ai-info-from-instagram-reels] Remove AI Info from Instagram Reels 
+[→/remove-ai-generated-content-from-tiktok] Remove AI Generated Content from TikTok 
+## Learn 
+[→/blog] Blog 
+[→/#what] What is SynthID 
+[→/#how] How it works 
+[→/pricing] Pricing 
+[→/#faq] FAQ 
+## Developers 
+[→/mcp] MCP server 
+[→/mcp#rest-api] REST API 
+[→/docs] API docs 
+[→/dashboard#api-keys] API keys 
+## Company 
+[→/privacy-policy] Privacy Policy 
+[→/terms] Terms & Conditions 
+[→/cancellation-policy] Cancellation Policy 
+[→/cdn-cgi/l/email-protection#afdcdadfdfc0dddbefddcac2c0d9cadcd6c1dbc7c6cb81c6c0] Contact 
+© 2026 removesynthid.io · Not affiliated with Google. Use on content you own or have the rights to. 
+
