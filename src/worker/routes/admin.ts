@@ -97,6 +97,227 @@ adminRoutes.get("/me", async (c) => {
   });
 });
 
+/** GET /api/admin/kpis?period=Weekly|Monthly|Yearly (default Monthly) */
+adminRoutes.get("/kpis", async (c) => {
+  const denied = requirePerm(c, "overview:read");
+  if (denied) return denied;
+
+  const rawPeriod = c.req.query("period") || "Monthly";
+  const period: "Weekly" | "Monthly" | "Yearly" =
+    rawPeriod === "Weekly" || rawPeriod === "Monthly" || rawPeriod === "Yearly"
+      ? rawPeriod
+      : "Monthly";
+
+  const db = getDb(c.env.DB);
+  const [allUsers, allPayments, allJobs, allV1] = await Promise.all([
+    db.select({ id: users.id, createdAt: users.createdAt }).from(users),
+    db
+      .select({
+        userId: payments.userId,
+        provider: payments.provider,
+        status: payments.status,
+        amount: payments.amount,
+        createdAt: payments.createdAt,
+      })
+      .from(payments),
+    db.select({ id: jobs.id, createdAt: jobs.createdAt }).from(jobs),
+    db.select({ id: v1Removals.id, createdAt: v1Removals.createdAt }).from(v1Removals),
+  ]);
+
+  const isPaidNowPayments = (p: { provider: string; status: string }) =>
+    p.provider === "nowpayments" &&
+    (p.status === "completed" || p.status === "finished" || p.status === "confirmed");
+
+  const paidInvoices = allPayments.filter(isPaidNowPayments);
+
+  const now = new Date();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // Build ordered buckets (oldest first) + previous-window bounds of identical length
+  const buckets: { label: string; startMs: number; endMs: number }[] = [];
+  let prevStartMs = 0;
+  let prevEndMs = 0;
+  let caption = "vs previous 30 days";
+
+  if (period === "Weekly") {
+    caption = "vs previous week";
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const startUtc = todayUtc - 6 * DAY_MS;
+    prevStartMs = startUtc - 7 * DAY_MS;
+    prevEndMs = startUtc;
+    for (let i = 0; i < 7; i++) {
+      const s = startUtc + i * DAY_MS;
+      const d = new Date(s);
+      buckets.push({ label: WEEKDAYS[d.getUTCDay()], startMs: s, endMs: s + DAY_MS });
+    }
+  } else if (period === "Yearly") {
+    caption = "vs previous year";
+    const curY = now.getUTCFullYear();
+    const curM = now.getUTCMonth();
+    const firstStart = Date.UTC(curY, curM - 11, 1);
+    prevStartMs = Date.UTC(curY, curM - 23, 1);
+    prevEndMs = firstStart;
+    for (let i = 0; i < 12; i++) {
+      const s = Date.UTC(curY, curM - 11 + i, 1);
+      const e = Date.UTC(curY, curM - 11 + i + 1, 1);
+      const d = new Date(s);
+      buckets.push({ label: MONTHS[d.getUTCMonth()], startMs: s, endMs: e });
+    }
+  } else {
+    caption = "vs previous 30 days";
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const startUtc = todayUtc - 29 * DAY_MS;
+    prevStartMs = startUtc - 30 * DAY_MS;
+    prevEndMs = startUtc;
+    for (let i = 0; i < 30; i++) {
+      const s = startUtc + i * DAY_MS;
+      const d = new Date(s);
+      buckets.push({
+        label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`,
+        startMs: s,
+        endMs: s + DAY_MS,
+      });
+    }
+  }
+
+  const winStartMs = buckets[0].startMs;
+  const winEndMs = buckets[buckets.length - 1].endMs;
+
+  const toMs = (d: Date | string | number) => new Date(d).getTime();
+  const bucketIdx = (ms: number) => {
+    if (ms < winStartMs || ms >= winEndMs) return -1;
+    for (let i = 0; i < buckets.length; i++) {
+      if (ms >= buckets[i].startMs && ms < buckets[i].endMs) return i;
+    }
+    return -1;
+  };
+
+  const n = buckets.length;
+  const revSeries = new Array<number>(n).fill(0);
+  const signupSeries = new Array<number>(n).fill(0);
+  const imgSeries = new Array<number>(n).fill(0);
+  const payingUsersByBucket = Array.from({ length: n }, () => new Set<string>());
+
+  let revTotal = 0;
+  let revPrev = 0;
+  const payingUsersCur = new Set<string>();
+  const payingUsersPrev = new Set<string>();
+
+  for (const p of paidInvoices) {
+    const ms = toMs(p.createdAt);
+    const usd = Number(p.amount ?? 0) / 100;
+    const idx = bucketIdx(ms);
+    if (idx >= 0) {
+      revSeries[idx] += usd;
+      revTotal += usd;
+      payingUsersByBucket[idx].add(p.userId);
+      payingUsersCur.add(p.userId);
+    } else if (ms >= prevStartMs && ms < prevEndMs) {
+      revPrev += usd;
+      payingUsersPrev.add(p.userId);
+    }
+  }
+
+  let signupsCur = 0;
+  let signupsPrev = 0;
+  for (const u of allUsers) {
+    const ms = toMs(u.createdAt);
+    const idx = bucketIdx(ms);
+    if (idx >= 0) {
+      signupSeries[idx] += 1;
+      signupsCur += 1;
+    } else if (ms >= prevStartMs && ms < prevEndMs) {
+      signupsPrev += 1;
+    }
+  }
+
+  let imgsCur = 0;
+  let imgsPrev = 0;
+  for (const row of [...allJobs, ...allV1]) {
+    const ms = toMs(row.createdAt);
+    const idx = bucketIdx(ms);
+    if (idx >= 0) {
+      imgSeries[idx] += 1;
+      imgsCur += 1;
+    } else if (ms >= prevStartMs && ms < prevEndMs) {
+      imgsPrev += 1;
+    }
+  }
+
+  const convSeries = buckets.map((_, i) =>
+    signupSeries[i] > 0
+      ? Number(((payingUsersByBucket[i].size / signupSeries[i]) * 100).toFixed(1))
+      : 0,
+  );
+  const convCur = signupsCur > 0 ? Number(((payingUsersCur.size / signupsCur) * 100).toFixed(1)) : 0;
+  const convPrev = signupsPrev > 0 ? Number(((payingUsersPrev.size / signupsPrev) * 100).toFixed(1)) : 0;
+
+  const trendOf = (cur: number, prev: number): "up" | "down" | "none" => {
+    if (cur > prev) return "up";
+    if (cur < prev) return "down";
+    return "none";
+  };
+
+  const labels = buckets.map((b) => b.label);
+  const updatedText = "Updated just now";
+
+  return c.json({
+    period,
+    cards: [
+      {
+        key: "revenue",
+        title: "Revenue (USD)",
+        data: revSeries.map((v) => Number(v.toFixed(2))),
+        labels,
+        value: Number(revTotal.toFixed(2)),
+        valueSuffix: " USD",
+        decimals: 2,
+        caption,
+        updatedText,
+        trend: trendOf(revTotal, revPrev),
+      },
+      {
+        key: "signups",
+        title: "New sign-ups",
+        data: signupSeries,
+        labels,
+        value: signupsCur,
+        valueSuffix: "",
+        decimals: 0,
+        caption,
+        updatedText,
+        trend: trendOf(signupsCur, signupsPrev),
+      },
+      {
+        key: "images",
+        title: "Images processed",
+        data: imgSeries,
+        labels,
+        value: imgsCur,
+        valueSuffix: "",
+        decimals: 0,
+        caption,
+        updatedText,
+        trend: trendOf(imgsCur, imgsPrev),
+      },
+      {
+        key: "conversion",
+        title: "Paid conversion rate",
+        data: convSeries,
+        labels,
+        value: convCur,
+        valueSuffix: "%",
+        decimals: 1,
+        caption,
+        updatedText,
+        trend: trendOf(convCur, convPrev),
+      },
+    ],
+  });
+});
+
 /** GET /api/admin/stats?period=24h|7d|30d|all */
 adminRoutes.get("/stats", async (c) => {
   const denied = requirePerm(c, "overview:read");

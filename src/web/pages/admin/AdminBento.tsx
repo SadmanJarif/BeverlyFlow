@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   CreditCard,
@@ -9,8 +9,116 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { PeakChart } from "../../components/ui/peak-chart";
 
 type Period = "24h" | "7d" | "30d" | "all";
+type KpiPeriod = "Weekly" | "Monthly" | "Yearly";
+
+interface KpiCardPayload {
+  key: string;
+  title: string;
+  data: number[];
+  labels: string[];
+  value: number;
+  valueSuffix: string;
+  decimals: number;
+  caption: string;
+  updatedText: string;
+  trend: "up" | "down" | "none";
+}
+
+interface AdminKpisResponse {
+  period: KpiPeriod;
+  cards: KpiCardPayload[];
+}
+
+const KPI_PERIODS: KpiPeriod[] = ["Weekly", "Monthly", "Yearly"];
+
+function PeakChartCell({
+  card,
+  period,
+  onPeriodChange,
+}: {
+  card: KpiCardPayload;
+  period: KpiPeriod;
+  onPeriodChange: (next: string) => void;
+}) {
+  const cellRef = useRef<HTMLDivElement | null>(null);
+  const [cellWidth, setCellWidth] = useState(420);
+
+  useEffect(() => {
+    const el = cellRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const w = Math.floor(el.getBoundingClientRect().width);
+      if (w > 0) setCellWidth(Math.max(280, Math.min(540, w)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const isAllZero = card.data.length === 0 || card.data.every((v) => v === 0);
+
+  return (
+    <div ref={cellRef} className="w-full flex justify-center">
+      {isAllZero ? (
+        <div
+          className="bf-card flex flex-col justify-between p-6 w-full"
+          style={{ maxWidth: cellWidth, aspectRatio: "540 / 696" }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              {card.updatedText}
+            </span>
+            <select
+              aria-label={`${card.title} period`}
+              value={period}
+              onChange={(e) => onPeriodChange(e.target.value)}
+              className="rounded-lg border border-white/15 bg-black/50 px-2.5 py-1 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#6633ee]"
+            >
+              {KPI_PERIODS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="my-auto text-center space-y-2 py-8">
+            <p className="text-sm font-medium text-zinc-300">{card.title}</p>
+            <p className="text-4xl font-semibold text-white">
+              {card.decimals > 0 ? (0).toFixed(card.decimals) : "0"}
+              {card.valueSuffix}
+            </p>
+            <p className="text-xs text-zinc-400">
+              No {card.title.toLowerCase()} recorded in this {period.toLowerCase()} window yet.
+            </p>
+          </div>
+          <div className="text-xs text-zinc-500 text-center">{card.caption}</div>
+        </div>
+      ) : (
+        <PeakChart
+          data={card.data}
+          labels={card.labels}
+          value={card.value}
+          valueSuffix={card.valueSuffix}
+          decimals={card.decimals}
+          title={card.title}
+          caption={card.caption}
+          updatedText={card.updatedText}
+          trend={card.trend}
+          periods={KPI_PERIODS}
+          period={period}
+          onPeriodChange={onPeriodChange}
+          accent="#6633ee"
+          loop={0}
+          width={cellWidth}
+        />
+      )}
+    </div>
+  );
+}
 
 export interface AdminStatsPayload {
   period: string;
@@ -152,6 +260,10 @@ export function AdminBento({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [kpiPeriod, setKpiPeriod] = useState<KpiPeriod>("Monthly");
+  const [kpis, setKpis] = useState<KpiCardPayload[] | null>(null);
+  const [kpisLoading, setKpisLoading] = useState(true);
+
   const load = useCallback(
     async (p: Period) => {
       setLoading(true);
@@ -171,16 +283,42 @@ export function AdminBento({
     [onBadgeSync]
   );
 
+  const loadKpis = useCallback(async (p: KpiPeriod) => {
+    setKpisLoading(true);
+    try {
+      const res = await fetch(`/api/admin/kpis?period=${encodeURIComponent(p)}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as AdminKpisResponse;
+      setKpis(json.cards);
+    } catch {
+      // Keep existing error banner or fallback gracefully
+    } finally {
+      setKpisLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void load(period);
   }, [period, load]);
+
+  useEffect(() => {
+    void loadKpis(kpiPeriod);
+  }, [kpiPeriod, loadKpis]);
+
+  const handleKpiPeriodChange = useCallback((next: string) => {
+    if (next === "Weekly" || next === "Monthly" || next === "Yearly") {
+      setKpiPeriod(next);
+    }
+  }, []);
 
   const totalPlanSubs = data ? data.planMix.reduce((s, p) => s + p.count, 0) : 0;
   const toolEntries = data ? Object.entries(data.generationsByTool).sort((a, b) => b[1] - a[1]) : [];
   const maxToolCount = Math.max(1, ...toolEntries.map(([, c]) => c));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Top header + period toggles (USD only, no EUR, no credit badge) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -208,14 +346,65 @@ export function AdminBento({
           </div>
           <button
             type="button"
-            onClick={() => void load(period)}
+            onClick={() => {
+              void load(period);
+              void loadKpis(kpiPeriod);
+            }}
             aria-label="Refresh stats"
             className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-[#121216] text-zinc-400 hover:text-white cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading || kpisLoading ? "animate-spin" : ""}`} />
           </button>
         </div>
       </div>
+
+      {/* PeakChart 2x2 KPI Hero */}
+      <section aria-label="Key performance metrics" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+            KPI Trends ({kpiPeriod})
+          </p>
+          <div className="inline-flex rounded-xl border border-white/10 bg-[#121216] p-1 text-xs">
+            {KPI_PERIODS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setKpiPeriod(p)}
+                className={`rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                  kpiPeriod === p
+                    ? "bg-[#6633ee] text-white"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {kpisLoading && !kpis ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="w-full max-w-[420px] mx-auto rounded-[28px] border border-white/10 bg-[#121216]/80 animate-pulse"
+                style={{ aspectRatio: "540 / 696" }}
+              />
+            ))}
+          </div>
+        ) : kpis ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {kpis.map((card) => (
+              <PeakChartCell
+                key={card.key}
+                card={card}
+                period={kpiPeriod}
+                onPeriodChange={handleKpiPeriodChange}
+              />
+            ))}
+          </div>
+        ) : null}
+      </section>
 
       {error && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
