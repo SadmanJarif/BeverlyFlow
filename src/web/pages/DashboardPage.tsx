@@ -31,9 +31,103 @@ import { TOOLS_REGISTRY } from "../../shared/tools";
 import type { ApiKeyRow, BillingOverviewResponse, JobRecord } from "../../shared/types";
 import { BrandLogo } from "../components/BrandLogo";
 import { SeoHead } from "../components/SeoHead";
+import {
+  Sidebar,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarNav,
+  SidebarSection,
+  SidebarToggle,
+  useSidebar,
+} from "../components/ui/sidebar";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { BillingView } from "./dashboard/BillingView";
+
+function DashboardBrandMark() {
+  const { collapsed } = useSidebar();
+  return (
+    <Link
+      to="/"
+      aria-label="BeverlyFlow home"
+      className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
+    >
+      {collapsed ? (
+        <img
+          src="/logo-128.png"
+          srcSet="/logo-64.png 1x, /logo-128.png 2x"
+          width={28}
+          height={28}
+          alt="BeverlyFlow"
+          className="size-7 shrink-0 rounded-xl object-contain"
+        />
+      ) : (
+        <BrandLogo size="sm" />
+      )}
+    </Link>
+  );
+}
+
+function DashboardUserFooter({
+  user,
+  onSignOut,
+}: {
+  user: { name: string; email: string };
+  onSignOut: () => void;
+}) {
+  const { collapsed } = useSidebar();
+  const initial = (user.name || user.email || "U").charAt(0).toUpperCase();
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <Link
+        to="/"
+        title="Back to homepage"
+        className={`flex items-center rounded-xl text-xs font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors ${
+          collapsed ? "justify-center p-2" : "gap-2.5 px-2.5 py-2"
+        }`}
+      >
+        <Home className="h-4 w-4 shrink-0 text-slate-400" />
+        {!collapsed && <span className="truncate">Back to homepage</span>}
+      </Link>
+      {collapsed ? (
+        <div className="flex flex-col items-center gap-2 pt-1">
+          <span
+            title={user.email}
+            className="flex size-7 items-center justify-center rounded-full bg-violet-500/25 text-xs font-semibold text-violet-200"
+          >
+            {initial}
+          </span>
+          <button
+            type="button"
+            title="Sign out"
+            aria-label="Sign out"
+            onClick={onSignOut}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-300 cursor-pointer"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-white truncate">{user.name}</p>
+            <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            title="Sign out"
+            aria-label="Sign out"
+            onClick={onSignOut}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-300 cursor-pointer shrink-0"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 type DashTab = "overview" | "tools" | "jobs" | "billing" | "api" | "referrals";
 type CodeTab = "curl" | "js" | "python";
@@ -104,6 +198,9 @@ export function DashboardPage() {
 
   // Renewal quick action
   const [renewBusy, setRenewBusy] = useState(false);
+
+  // Desktop collapsible sidebar state (matches Admin panel)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const notify = useCallback((msg: string, tone: "success" | "error" = "success") => {
     setToast({ msg, tone });
@@ -312,78 +409,72 @@ bearer_token_env_var = "BEVERLYFLOW_API_KEY"`,
         path="/dashboard"
       />
 
-      {/* Desktop Left Glass Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 flex-col justify-between border-r border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 sticky top-0 h-screen">
-        <div className="space-y-6">
-          <Link
-            to="/"
-            aria-label="BeverlyFlow home"
-            className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
-          >
-            <BrandLogo size="sm" />
-          </Link>
+      {/* Desktop Collapsible Glass Sidebar (matches Admin panel) */}
+      <div
+        className="dark hidden lg:flex shrink-0 border-r border-white/10 bg-white/[0.04] backdrop-blur-xl"
+        style={
+          {
+            "--background": "transparent",
+            "--foreground": "#fafafa",
+            "--muted-foreground": "#c4c4d0",
+            "--border": "rgba(255,255,255,0.1)",
+            "--primary": "#6c47ff",
+            "--primary-foreground": "#ffffff",
+          } as React.CSSProperties
+        }
+      >
+        <Sidebar
+          variant="collapsible"
+          collapsed={sidebarCollapsed}
+          onCollapsedChange={setSidebarCollapsed}
+          className="h-screen sticky top-0 bg-transparent"
+          aria-label="Dashboard navigation"
+        >
+          <SidebarHeader>
+            <DashboardBrandMark />
+            <SidebarToggle />
+          </SidebarHeader>
+          <SidebarNav>
+            <SidebarSection label="Workspace">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <SidebarItem
+                    key={item.id}
+                    icon={
+                      <Icon
+                        className={`h-4 w-4 ${active ? "text-violet-300" : "text-slate-400"}`}
+                      />
+                    }
+                    active={active}
+                    onClick={() => navigate(getTabPath(item.id))}
+                  >
+                    {item.label}
+                  </SidebarItem>
+                );
+              })}
+            </SidebarSection>
 
-          <nav aria-label="Dashboard navigation" className="space-y-1.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(getTabPath(item.id))}
-                  className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] ${
-                    active
-                      ? "bg-gradient-to-r from-[#6c47ff]/35 to-fuchsia-500/20 text-white border border-violet-400/40 shadow-[0_8px_24px_-12px_rgba(108,71,255,0.75)]"
-                      : "text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent"
-                  }`}
+            {me.isAdmin && (
+              <SidebarSection label="Admin">
+                <SidebarItem
+                  icon={<Shield className="h-4 w-4 text-amber-300" />}
+                  onClick={() => navigate("/admin")}
                 >
-                  <Icon
-                    className={`h-4 w-4 transition-transform duration-150 group-hover:scale-110 ${
-                      active ? "text-violet-300" : "text-slate-400 group-hover:text-white"
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {me.isAdmin && (
-            <Link
-              to="/admin"
-              className="flex items-center gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors"
-            >
-              <Shield className="h-4 w-4" />
-              Open Admin Panel
-            </Link>
-          )}
-        </div>
-
-        <div className="space-y-3 border-t border-white/10 pt-4">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors"
-          >
-            <Home className="h-4 w-4 text-slate-400" />
-            Back to homepage
-          </Link>
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-white truncate">{me.user.name}</p>
-              <p className="text-[11px] text-slate-400 truncate">{me.user.email}</p>
-            </div>
-            <button
-              type="button"
-              aria-label="Sign out"
-              onClick={() => void signOut().then(() => navigate("/"))}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-300 cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </aside>
+                  Open Admin Panel
+                </SidebarItem>
+              </SidebarSection>
+            )}
+          </SidebarNav>
+          <SidebarFooter>
+            <DashboardUserFooter
+              user={{ name: me.user.name || firstName, email: me.user.email }}
+              onSignOut={() => void signOut().then(() => navigate("/"))}
+            />
+          </SidebarFooter>
+        </Sidebar>
+      </div>
 
       {/* Mobile Top Glass Strip (minimal, transparent glass, no solid black) */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-white/5 backdrop-blur-xl px-4 py-3">
@@ -408,6 +499,19 @@ bearer_token_env_var = "BEVERLYFLOW_API_KEY"`,
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 pb-28 lg:pb-12 max-w-[1280px] mx-auto w-full space-y-6">
+        {/* Show BeverlyFlow logo on the main page right before Workspace Overview once the desktop sidebar collapses */}
+        {sidebarCollapsed && (
+          <div className="hidden lg:flex items-center justify-between">
+            <Link
+              to="/"
+              aria-label="BeverlyFlow home"
+              className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
+            >
+              <BrandLogo size="sm" />
+            </Link>
+          </div>
+        )}
+
         {/* Checkout Notification Banner */}
         {checkoutNotice === "success" && (
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3.5 text-sm text-emerald-100 backdrop-blur-xl">

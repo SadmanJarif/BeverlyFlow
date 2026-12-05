@@ -504,7 +504,11 @@ export function ToolWorkspacePage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold text-[#c4b5fd]">
             <span>{tool.creditLabel}</span>
             <span>·</span>
-            <span>PNG / JPG / WebP · 15 MB max</span>
+            <span>
+              {tool.slug === "video-watermark-remover"
+                ? "MP4 / MOV / WebM · 100 MB max"
+                : "PNG / JPG / WebP · 50 MB max"}
+            </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
             {tool.name}

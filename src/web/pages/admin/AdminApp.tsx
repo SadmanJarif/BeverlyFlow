@@ -7,6 +7,7 @@ import {
   IconInbox,
   IconKey,
   IconLayoutDashboard,
+  IconLogout,
   IconMenu2,
   IconRepeat,
   IconSettings,
@@ -25,6 +26,7 @@ import {
   SidebarToggle,
   useSidebar,
 } from "../../components/ui/sidebar";
+import { useAuth } from "../../lib/auth-context";
 import type { AdminMePayload } from "../AdminPage";
 import { AdminBento } from "./AdminBento";
 import {
@@ -84,11 +86,17 @@ function BeverlyBrandMark() {
   );
 }
 
-function AdminUserFooter({ user }: { user: AdminMePayload["user"] }) {
+function AdminUserFooter({
+  user,
+  onLogout,
+}: {
+  user: AdminMePayload["user"];
+  onLogout: () => void;
+}) {
   const { collapsed } = useSidebar();
   const initial = (user.name || user.email).charAt(0).toUpperCase();
   return (
-    <div className="flex min-w-0 items-center gap-2.5 w-full">
+    <div className={`flex w-full ${collapsed ? "flex-col items-center gap-2" : "items-center gap-2.5 min-w-0"}`}>
       {user.image ? (
         <img src={user.image} alt="" className="size-7 shrink-0 rounded-full object-cover" />
       ) : (
@@ -109,6 +117,15 @@ function AdminUserFooter({ user }: { user: AdminMePayload["user"] }) {
           <div className="truncate text-[11px] text-zinc-400">{user.email}</div>
         </div>
       )}
+      <button
+        type="button"
+        title="Log out"
+        aria-label="Log out"
+        onClick={onLogout}
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-rose-300 transition-colors cursor-pointer"
+      >
+        <IconLogout size={16} />
+      </button>
     </div>
   );
 }
@@ -116,10 +133,16 @@ function AdminUserFooter({ user }: { user: AdminMePayload["user"] }) {
 export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(initialMe.badges.unreadMessages);
   const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
+
+  const handleLogout = useCallback(async () => {
+    await signOut();
+    navigate("/login", { replace: true });
+  }, [signOut, navigate]);
 
   const notify = useCallback((msg: string, type: "success" | "error" = "success") => {
     setToast({ msg, type });
@@ -208,9 +231,20 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
             <span className="text-sm font-semibold text-white">BeverlyFlow Admin</span>
           </Link>
         </div>
-        <span className="rounded-full bg-[#6c47ff]/25 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#e9d5ff]">
-          {initialMe.user.role}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[#6c47ff]/25 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#e9d5ff]">
+            {initialMe.user.role}
+          </span>
+          <button
+            type="button"
+            title="Log out"
+            aria-label="Log out"
+            onClick={() => void handleLogout()}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-rose-300 cursor-pointer"
+          >
+            <IconLogout size={16} />
+          </button>
+        </div>
       </header>
 
       {/* Mobile Off-Canvas Drawer */}
@@ -263,9 +297,19 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
                 );
               })}
             </nav>
-            <div className="mt-4 border-t border-white/[0.08] pt-3">
-              <div className="text-xs font-medium text-white truncate">{initialMe.user.name}</div>
-              <div className="text-[11px] text-zinc-400 truncate">{initialMe.user.email}</div>
+            <div className="mt-4 border-t border-white/[0.08] pt-3 space-y-2.5">
+              <div>
+                <div className="text-xs font-medium text-white truncate">{initialMe.user.name}</div>
+                <div className="text-[11px] text-zinc-400 truncate">{initialMe.user.email}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer"
+              >
+                <IconLogout size={15} />
+                Log out
+              </button>
             </div>
           </aside>
         </div>
@@ -303,7 +347,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
             </SidebarSection>
           </SidebarNav>
           <SidebarFooter>
-            <AdminUserFooter user={initialMe.user} />
+            <AdminUserFooter user={initialMe.user} onLogout={() => void handleLogout()} />
           </SidebarFooter>
         </Sidebar>
       </div>
