@@ -105,12 +105,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [mobileOpen]);
 
-  // Close menus on route change
+  // Close menus & scroll to top on route change (so footer links always open at the top)
   useEffect(() => {
     setToolsOpen(false);
     setMenuOpen(false);
     setMobileOpen(false);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [location.pathname, location.hash]);
 
   // Keyboard trap + Escape for upward mobile sheet
   useEffect(() => {
@@ -170,6 +173,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  const isHomePage = location.pathname === "/";
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
 
   return (
@@ -181,6 +185,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
+
+      {/* Transparent top-middle logo on all non-homepage pages (homepage already has it in Hero) */}
+      {!isHomePage && (
+        <div className="relative z-20 flex justify-center bg-transparent pt-6 sm:pt-7 pb-1">
+          <Link
+            to="/"
+            aria-label="BeverlyFlow home"
+            className="inline-flex items-center rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
+          >
+            <BrandLogo size="sm" />
+          </Link>
+        </div>
+      )}
 
       {/* Main Content */}
       <main id="main-content" className="relative z-10 flex-1">
