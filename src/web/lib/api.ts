@@ -11,7 +11,7 @@ import type {
   ScanReport,
   TextRewriteResponse,
 } from "../../shared/types";
-import type { BillingInterval, PlanId } from "../../shared/config";
+import type { BillingInterval, CreditPackId, PlanId } from "../../shared/config";
 
 export class ApiError extends Error {
   status: number;
@@ -212,6 +212,61 @@ export const api = {
       body: JSON.stringify({ planId, interval, trial }),
     });
     return parseResponse<CheckoutResponse>(res);
+  },
+
+  async startTopupCheckout(topupPackId: CreditPackId): Promise<CheckoutResponse> {
+    const res = await fetch("/api/pay/nowpayments", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topupPackId, trial: false }),
+    });
+    return parseResponse<CheckoutResponse>(res);
+  },
+
+  async getMyReferral(): Promise<{
+    code: string;
+    shareUrl: string;
+    rewardCredits: number;
+    invitedCount: number;
+    earnedCredits: number;
+    hasClaimed: boolean;
+    claimedCode: string | null;
+  }> {
+    const res = await fetch("/api/referrals/me", { credentials: "include" });
+    return parseResponse(res);
+  },
+
+  async claimReferral(code: string): Promise<{ ok: boolean; creditsGranted: number; code: string }> {
+    const res = await fetch("/api/referrals/claim", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    return parseResponse(res);
+  },
+
+  async fetchImageFromUrl(url: string): Promise<File> {
+    const res = await fetch("/api/jobs/fetch-url", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new ApiError(data.error || `Could not fetch image (${res.status})`, res.status);
+    }
+    const blob = await res.blob();
+    const rawName = res.headers.get("X-Filename");
+    const fileName = rawName ? decodeURIComponent(rawName) : "imported-image.png";
+    return new File([blob], fileName, { type: blob.type || "image/png" });
+  },
+
+  async getPublicStats(): Promise<{ imagesProcessed: number; accounts: number }> {
+    const res = await fetch("/api/stats/public");
+    return parseResponse(res);
   },
 
   async adminStats(): Promise<{ stats: AdminStatsResponse }> {

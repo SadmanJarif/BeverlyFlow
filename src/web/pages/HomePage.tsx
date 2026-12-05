@@ -161,7 +161,7 @@ export function HomePage() {
     fetch("/api/stats/public")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { imagesProcessed?: number; accounts?: number } | null) => {
-        if (d && Number(d.imagesProcessed) >= 50) {
+        if (d && typeof d.imagesProcessed === "number") {
           setPublicStats({
             imagesProcessed: Number(d.imagesProcessed),
             accounts: Number(d.accounts ?? 0),
@@ -283,13 +283,13 @@ export function HomePage() {
                 to: "/tools/batch",
                 icon: Code2,
                 title: "Batch ZIP + REST API",
-                desc: "Clean up to 10 images into one ZIP, or automate via /api/v1 and remote MCP.",
+                desc: "Clean up to 20 images into one ZIP with retry queue, or automate via /api/v1 and remote MCP.",
               },
             ].map((tile) => (
               <Link
                 key={tile.title}
                 to={tile.to}
-                className="group rounded-2xl border border-white/12 bg-white/[0.04] p-5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#38bdf8]/50 hover:bg-white/[0.08] hover:shadow-[0_12px_32px_-12px_rgba(56,189,248,0.35)]"
+                className="group bf-card p-5"
               >
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#38bdf8]/15 text-[#7dd3fc] group-hover:bg-[#38bdf8]/25">
                   <tile.icon className="h-4.5 w-4.5" />
@@ -303,14 +303,14 @@ export function HomePage() {
           </div>
 
           {/* Real Sample Before/After Slider */}
-          <div className="mt-14 mx-auto max-w-4xl rounded-3xl border border-white/12 bg-[#090f24]/90 p-5 sm:p-7 shadow-2xl">
+          <div className="mt-14 mx-auto max-w-4xl bf-card p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9e7aff]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a78bfa]">
                   Real Pipeline Sample
                 </p>
                 <h2 className="text-lg font-semibold text-white">
-                  Drag or use arrow keys to inspect Original vs. Cleaned output
+                  Drag, zoom up to 3×, or use arrow keys to inspect Original vs. Cleaned
                 </h2>
               </div>
               <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-mono text-slate-300">
@@ -330,31 +330,35 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Conditional Trust Strip — ONLY rendered if D1 has real volume >= 50 */}
-      {publicStats && (
-        <section className="border-y border-white/10 bg-[#070c1e] py-6">
-          <div className="mx-auto max-w-5xl px-5 flex flex-wrap items-center justify-center gap-10 text-center">
-            <div>
-              <p className="text-2xl font-bold font-mono text-white">
-                {publicStats.imagesProcessed.toLocaleString()}+
-              </p>
-              <p className="text-xs text-slate-400">Real images processed on D1</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold font-mono text-white">
-                {publicStats.accounts.toLocaleString()}+
-              </p>
-              <p className="text-xs text-slate-400">Registered accounts</p>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Privacy, Security & Live D1 Status Trust Bar */}
+      <section className="border-y border-white/10 bg-black/45 backdrop-blur-md py-6">
+        <div className="mx-auto max-w-6xl px-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-[13px] text-slate-200">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            Files auto-deleted after 24h (hourly cron)
+          </span>
+          <span className="inline-flex items-center gap-2 font-medium">
+            <Check className="h-4 w-4 text-[#a78bfa]" />
+            In-browser C2PA scan · PNG preserved
+          </span>
+          <span className="inline-flex items-center gap-2 font-medium">
+            <KeyRound className="h-4 w-4 text-[#38bdf8]" />
+            SHA-256 scoped API keys &amp; HMAC-verified crypto checkout
+          </span>
+          {publicStats && publicStats.imagesProcessed > 0 && (
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11.5px] text-[#e9d5ff]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              {publicStats.imagesProcessed.toLocaleString()} images processed on D1
+            </span>
+          )}
+        </div>
+      </section>
 
       {/* 2. HOW IT WORKS — 4 Steps */}
       <section className="border-t border-white/10 bg-transparent py-20">
         <div className="mx-auto max-w-6xl px-5">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#38bdf8]">
               How It Works
             </span>
             <h2 className="mt-2.5 text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -368,7 +372,7 @@ export function HomePage() {
                 step: "01",
                 icon: Upload,
                 title: "Upload",
-                desc: "Drop, paste, or select PNG, JPG, or WebP up to 15 MB (or up to 10 files in a batch).",
+                desc: "Drop, Ctrl+V paste, import an HTTPS URL, or queue up to 20 PNG/JPG/WebP images.",
               },
               {
                 step: "02",

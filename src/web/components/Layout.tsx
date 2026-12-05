@@ -164,19 +164,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }
 
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
-  const isLightInnerPage =
-    location.pathname === "/mcp" ||
-    location.pathname === "/blog" ||
-    location.pathname.startsWith("/blog/") ||
-    location.pathname === "/dashboard" ||
-    location.pathname.startsWith("/dashboard/");
 
   return (
-    <div
-      className={`relative min-h-screen flex flex-col bg-transparent ${
-        isLightInnerPage ? "text-[#0d0d0d]" : "text-[#edf0f5]"
-      }`}
-    >
+    <div className="relative min-h-screen flex flex-col bg-transparent text-[#edf0f5]">
       {/* Skip link for keyboard navigation */}
       <a
         href="#main-content"

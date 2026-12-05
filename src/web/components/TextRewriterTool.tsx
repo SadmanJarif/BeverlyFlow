@@ -206,7 +206,7 @@ export function TextRewriterTool() {
 
 export function TextRewriterPage() {
   return (
-    <div className="bg-white text-[#0d0d0d]">
+    <div className="bg-transparent text-[#edf0f5]">
       <SeoHead
         title={`AI Text Rewriter | ${BRAND.name}`}
         description="Rewrite stiff AI-assisted prose into natural, human-sounding drafts with side-by-side word diff."
@@ -214,10 +214,13 @@ export function TextRewriterPage() {
       />
       <section className="mx-auto max-w-[820px] px-5 pt-14 pb-20">
         <div className="text-center mb-8">
-          <span className="bf-eyebrow">Text Humanizer</span>
-          <h1 className="bf-display mt-3">AI Text Rewriter</h1>
-          <p className="bf-lead mx-auto mt-4 max-w-[600px]">
-            Rewrite robotic AI drafts into clear, natural prose powered by OpenRouter with automatic Cloudflare Workers AI fallback.
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
+            Text Humanizer
+          </span>
+          <h1 className="bf-display mt-3 text-white">AI Text Rewriter</h1>
+          <p className="mx-auto mt-4 max-w-[600px] text-base leading-relaxed text-slate-300">
+            Rewrite robotic AI drafts into clear, natural prose powered by OpenRouter with automatic
+            Cloudflare Workers AI fallback.
           </p>
         </div>
         <TextRewriterTool />

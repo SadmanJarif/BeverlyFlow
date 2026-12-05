@@ -107,6 +107,17 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
             (isSignup ? "Could not create account." : "Invalid email or password.")
         );
       }
+      if (isSignup) {
+        const refCode = searchParams.get("ref")?.trim() || sessionStorage.getItem("bf_ref_code") || "";
+        if (refCode) {
+          await api.claimReferral(refCode).catch(() => {});
+          try {
+            sessionStorage.removeItem("bf_ref_code");
+          } catch {
+            // ignore
+          }
+        }
+      }
       await refresh();
       navigate(safeRedirect, { replace: true });
     } catch (err) {

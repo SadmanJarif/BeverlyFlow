@@ -232,19 +232,21 @@ export function McpPage() {
   const current = CLIENTS.find((c) => c.id === clientId) ?? CLIENTS[0];
 
   return (
-    <div className="bg-white text-[#0d0d0d]">
+    <div className="bg-transparent text-[#edf0f5]">
       <SeoHead title={seo.title} description={seo.description} path="/mcp" seoConfig={seo} />
 
-      <section className="relative overflow-hidden border-b border-[#ebebeb] bg-white pt-14 pb-16">
-        <div className="pointer-events-none absolute inset-0 bf-hero-grid" />
+      <section className="relative overflow-hidden border-b border-white/10 bg-transparent pt-14 pb-16">
         <div className="relative mx-auto max-w-[980px] px-5 text-center">
-          <span className="bf-eyebrow">Remote Streamable-HTTP MCP Server</span>
-          <h1 className="bf-display mt-3 text-[#0d0d0d]">
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
+            Remote Streamable-HTTP MCP Server
+          </span>
+          <h1 className="bf-display mt-3 text-white">
             Connect BeverlyFlow to {current.name}.
           </h1>
-          <p className="bf-lead mx-auto mt-4 max-w-[660px]">
-            One remote endpoint (<code className="text-[#5a36e6]">https://{BRAND.domain}/api/mcp</code>)
-            authenticated with your personal <code className="text-[#5a36e6]">bf_</code> API key.
+          <p className="mx-auto mt-4 max-w-[660px] text-base leading-relaxed text-slate-300">
+            One remote endpoint (
+            <code className="text-[#e9d5ff]">https://{BRAND.domain}/api/mcp</code>) authenticated
+            with your personal <code className="text-[#e9d5ff]">bf_</code> API key.
           </p>
 
           {/* 9 Client Tabs with SVG Icons */}
@@ -264,8 +266,8 @@ export function McpPage() {
                   onClick={() => setClientId(c.id)}
                   className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all cursor-pointer ${
                     active
-                      ? "border-[#6c47ff] bg-[#f2efff] text-[#5a36e6] shadow-hairline"
-                      : "border-[#ebebeb] bg-white text-[#6b6b73] hover:border-[#d9d4ee] hover:text-[#0d0d0d]"
+                      ? "border-[#a78bfa] bg-[#6c47ff]/25 text-white shadow-md"
+                      : "border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:text-white"
                   }`}
                 >
                   <ClientIcon id={c.id} />
@@ -276,15 +278,15 @@ export function McpPage() {
           </div>
 
           {/* Dark Config Card */}
-          <div className="mx-auto mt-6 max-w-[740px] rounded-[16px] border border-[#23232a] bg-[#0b0b0f] text-left shadow-[0_24px_60px_-34px_rgba(13,13,13,0.45)] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-              <span className="inline-flex items-center gap-2 text-[12px] font-mono text-white/65">
-                <Terminal className="h-3.5 w-3.5 text-[#9e7aff]" />
+          <div className="bf-card mx-auto mt-6 max-w-[740px] text-left overflow-hidden">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 bg-black/50">
+              <span className="inline-flex items-center gap-2 text-[12px] font-mono text-white/75">
+                <Terminal className="h-3.5 w-3.5 text-[#a78bfa]" />
                 {current.configPath}
               </span>
               <CopyBtn text={current.snippet} />
             </div>
-            <pre className="overflow-x-auto p-5 text-[13px] leading-[1.65] font-mono text-[#e8e5ff]">
+            <pre className="overflow-x-auto p-5 text-[13px] leading-[1.65] font-mono text-[#e8e5ff] bg-black/65">
               <code>{current.snippet}</code>
             </pre>
           </div>
@@ -292,13 +294,13 @@ export function McpPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/dashboard#api-keys"
-              className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#6c47ff] px-5 text-[14px] font-semibold text-white hover:bg-[#5a36e6]"
+              className="btn-gradient inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[14px] font-semibold text-white"
             >
               <KeyRound className="h-4 w-4" /> Get your API key
             </Link>
             <a
               href="/docs"
-              className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#ebebeb] bg-white px-5 text-[14px] font-semibold text-[#0d0d0d] hover:border-[#6c47ff] hover:text-[#6c47ff]"
+              className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/5 px-5 text-[14px] font-semibold text-white hover:bg-white/10"
             >
               OpenAPI Docs <ArrowRight className="h-4 w-4" />
             </a>
@@ -308,33 +310,42 @@ export function McpPage() {
 
       {/* MCP Tools + Example Prompt */}
       <section className="mx-auto max-w-[1040px] px-5 py-16 grid lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-7">
-          <span className="bf-eyebrow">MCP Tools</span>
-          <h2 className="bf-title mt-2 text-left">Available over Streamable HTTP</h2>
-          <div className="mt-6 border-y border-[#ebebeb] divide-y divide-[#ebebeb]">
+        <div className="lg:col-span-7 bf-card p-6">
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
+            MCP Tools
+          </span>
+          <h2 className="bf-title mt-2 text-left text-white">Available over Streamable HTTP</h2>
+          <div className="mt-6 border-y border-white/10 divide-y divide-white/10">
             {MCP_TOOLS.map((tool) => (
-              <div key={tool.name} className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 py-4">
+              <div
+                key={tool.name}
+                className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 py-4"
+              >
                 <div className="flex items-center gap-2 shrink-0">
-                  <code className="font-mono text-[13.5px] font-semibold text-[#0d0d0d]">{tool.name}</code>
+                  <code className="font-mono text-[13.5px] font-semibold text-white">
+                    {tool.name}
+                  </code>
                   {tool.asks && (
-                    <span className="rounded-full border border-[#fde68a] bg-[#fef3c7] px-2 py-0.5 text-[11px] font-semibold text-[#92400e]">
+                    <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
                       asks you
                     </span>
                   )}
                 </div>
-                <p className="text-[13.5px] text-[#6b6b73] sm:text-right sm:max-w-[360px]">{tool.desc}</p>
+                <p className="text-[13.5px] text-slate-300 sm:text-right sm:max-w-[360px]">
+                  {tool.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-[18px] border border-[#23232a] bg-[#0b0b0f] p-5 text-[#e8e5ff]">
+          <div className="bf-card p-5 text-[#e8e5ff]">
             <div className="flex items-center gap-1.5 pb-3 border-b border-white/10">
               <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-              <span className="ml-2 text-[11px] font-mono text-white/50">Example prompt</span>
+              <span className="ml-2 text-[11px] font-mono text-white/60">Example prompt</span>
             </div>
             <p className="mt-4 font-mono text-[12.5px] leading-relaxed text-[#c4b5fd]">
               &ldquo;Check my BeverlyFlow balance, upload ./assets/hero.png, run watermark removal at
@@ -342,12 +353,14 @@ export function McpPage() {
             </p>
           </div>
 
-          <div className="rounded-[16px] border border-[#ebebeb] bg-[#faf9ff] p-5 text-[13px] text-[#6b6b73]">
-            <p className="font-semibold text-[#0d0d0d]">Credit rates (API &amp; MCP)</p>
+          <div className="bf-card p-5 text-[13px] text-slate-300">
+            <p className="font-semibold text-white">Credit rates (API &amp; MCP)</p>
             <p className="mt-1">
-              Images: <strong>{CREDIT_COSTS.api_image} credits</strong> · Audio:{" "}
-              <strong>{CREDIT_COSTS.api_audio_per_minute} cr/min</strong> · Video:{" "}
-              <strong>Coming soon</strong>. Failed jobs refund automatically.
+              Images: <strong className="text-white">{CREDIT_COSTS.api_image} credits</strong> ·
+              Audio:{" "}
+              <strong className="text-white">{CREDIT_COSTS.api_audio_per_minute} cr/min</strong> ·
+              Video: <strong className="text-white">Coming soon</strong>. Failed jobs refund
+              automatically.
             </p>
           </div>
         </div>

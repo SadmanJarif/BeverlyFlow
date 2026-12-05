@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { MoveHorizontal, ZoomIn } from "lucide-react";
+import { Hand, MoveHorizontal, RotateCcw, ZoomIn } from "lucide-react";
 import { cn } from "../lib/utils";
 
 interface BeforeAfterSliderProps {
@@ -11,7 +11,7 @@ interface BeforeAfterSliderProps {
   className?: string;
 }
 
-const ZOOM_LEVELS = [1, 1.5, 2] as const;
+const ZOOM_LEVELS = [1, 1.5, 2, 3] as const;
 
 export function BeforeAfterSlider({
   beforeSrc,
@@ -23,8 +23,11 @@ export function BeforeAfterSlider({
 }: BeforeAfterSliderProps) {
   const [percent, setPercent] = useState(50);
   const [zoom, setZoom] = useState<(typeof ZOOM_LEVELS)[number]>(1);
+  const [panMode, setPanMode] = useState(false);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const draggingRef = useRef(false);
+  const draggingRef = useRef<"split" | "pan" | null>(null);
+  const panStartRef = useRef({ clientX: 0, clientY: 0, startX: 0, startY: 0 });
 
   const updateFromClientX = (clientX: number) => {
     const el = containerRef.current;
@@ -36,36 +39,84 @@ export function BeforeAfterSlider({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("[data-zoom-controls]")) return;
-    draggingRef.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
-    updateFromClientX(e.clientX);
+    if (panMode && zoom > 1) {
+      draggingRef.current = "pan";
+      panStartRef.current = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        startX: pan.x,
+        startY: pan.y,
+      };
+    } else {
+      draggingRef.current = "split";
+      updateFromClientX(e.clientX);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
-    updateFromClientX(e.clientX);
+    if (draggingRef.current === "pan") {
+      const dx = e.clientX - panStartRef.current.clientX;
+      const dy = e.clientY - panStartRef.current.clientY;
+      const limit = (zoom - 1) * 180;
+      setPan({
+        x: Math.max(-limit, Math.min(limit, panStartRef.current.startX + dx)),
+        y: Math.max(-limit, Math.min(limit, panStartRef.current.startY + dy)),
+      });
+    } else {
+      updateFromClientX(e.clientX);
+    }
   };
 
   const handlePointerUp = () => {
-    draggingRef.current = false;
+    draggingRef.current = null;
+  };
+
+  const setZoomLevel = (lvl: (typeof ZOOM_LEVELS)[number]) => {
+    setZoom(lvl);
+    if (lvl === 1) {
+      setPan({ x: 0, y: 0 });
+      setPanMode(false);
+    }
+  };
+
+  const transformStyle = {
+    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
   };
 
   return (
     <div
       ref={containerRef}
+      role="slider"
+      tabIndex={0}
+      aria-label="Before and after image comparison slider"
+      aria-valuemin={2}
+      aria-valuemax={98}
+      aria-valuenow={Math.round(percent)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setPercent((p) => Math.max(2, p - 4));
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setPercent((p) => Math.min(98, p + 4));
+        }
+      }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl border border-[#ebebeb] select-none touch-none cursor-ew-resize",
-        checkerboard ? "bf-checker" : "bg-[#faf9ff]",
+        "relative w-full overflow-hidden rounded-2xl border border-white/15 select-none touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]",
+        panMode && zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-ew-resize",
+        checkerboard ? "bf-checker" : "bg-[#090b12]",
         className
       )}
     >
       <div
-        className="w-full transition-transform duration-200 origin-bottom-right"
-        style={{ transform: `scale(${zoom})` }}
+        className="w-full transition-transform duration-150 ease-out origin-center"
+        style={transformStyle}
       >
         <img
           src={afterSrc}
@@ -80,8 +131,8 @@ export function BeforeAfterSlider({
         style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
       >
         <div
-          className="w-full h-full transition-transform duration-200 origin-bottom-right"
-          style={{ transform: `scale(${zoom})` }}
+          className="w-full h-full transition-transform duration-150 ease-out origin-center"
+          style={transformStyle}
         >
           <img
             src={beforeSrc}
@@ -92,42 +143,73 @@ export function BeforeAfterSlider({
         </div>
       </div>
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#0d0d0d] border border-[#ebebeb] shadow-hairline">
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/75 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white border border-white/15">
         {beforeLabel}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#6c47ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-hairline">
+      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#6c47ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-md">
         {afterLabel}
       </div>
 
       <div
         data-zoom-controls
-        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-full bg-white/95 border border-[#ebebeb] p-1 shadow-hairline"
+        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 p-1 shadow-lg"
       >
-        <ZoomIn className="h-3.5 w-3.5 text-[#6b6b73] ml-1.5 mr-0.5" />
+        <ZoomIn className="h-3.5 w-3.5 text-slate-400 ml-1.5 mr-0.5" />
         {ZOOM_LEVELS.map((lvl) => (
           <button
             key={lvl}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setZoom(lvl);
+              setZoomLevel(lvl);
             }}
-            className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] ${
               zoom === lvl
                 ? "bg-[#6c47ff] text-white"
-                : "text-[#6b6b73] hover:text-[#0d0d0d] hover:bg-[#f2efff]"
+                : "text-slate-300 hover:text-white hover:bg-white/10"
             }`}
           >
             {lvl}x
           </button>
         ))}
+        {zoom > 1 && (
+          <>
+            <button
+              type="button"
+              title={panMode ? "Switch to slider drag" : "Pan zoomed image"}
+              aria-pressed={panMode}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPanMode((v) => !v);
+              }}
+              className={`rounded-full p-1 transition-colors cursor-pointer ${
+                panMode ? "bg-[#a78bfa] text-black" : "text-slate-300 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <Hand className="h-3.5 w-3.5" />
+            </button>
+            {(pan.x !== 0 || pan.y !== 0) && (
+              <button
+                type="button"
+                title="Reset pan"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPan({ x: 0, y: 0 });
+                }}
+                className="rounded-full p-1 text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </>
+        )}
       </div>
 
       <div
-        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-[#6c47ff]"
+        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-[#a78bfa]"
         style={{ left: `${percent}%` }}
       >
-        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#6c47ff] text-white border-2 border-white shadow-md">
+        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#6c47ff] text-white border-2 border-white shadow-lg">
           <MoveHorizontal className="h-4 w-4" />
         </div>
       </div>

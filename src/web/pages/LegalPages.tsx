@@ -19,20 +19,23 @@ function LegalShell({
 }) {
   const seo = SEO_PAGES[path];
   return (
-    <div className="bg-white text-[#0d0d0d]">
+    <div className="bg-transparent text-[#edf0f5]">
       <SeoHead
         title={seo?.title ?? `${title} | ${BRAND.name}`}
         description={seo?.description ?? description}
         path={path}
         seoConfig={seo}
       />
-      <div className="mx-auto max-w-[760px] px-5 pt-14 pb-20">
-        <span className="bf-eyebrow">Legal &amp; Policies</span>
-        <h1 className="bf-title mt-2 text-left">{title}</h1>
-        <p className="mt-2 text-[13px] text-[#8a8a93]">
-          Last updated: December 5, 2026 · {BRAND.domain} · Not affiliated with Google, Meta, ByteDance, or OpenAI.
+      <div className="mx-auto max-w-[780px] px-5 pt-14 pb-20">
+        <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
+          Legal &amp; Policies
+        </span>
+        <h1 className="bf-title mt-2 text-left text-white">{title}</h1>
+        <p className="mt-2 text-[13px] text-slate-400">
+          Last updated: December 5, 2026 · {BRAND.domain} · Not affiliated with Google, Meta,
+          ByteDance, or OpenAI.
         </p>
-        <div className="mt-8 space-y-5 text-[15px] leading-[1.75] text-[#45454d] [&_h2]:pt-3 [&_h2]:text-[18px] [&_h2]:font-semibold [&_h2]:text-[#0d0d0d] [&_strong]:text-[#0d0d0d]">
+        <div className="bf-card mt-8 p-6 sm:p-9 space-y-5 text-[15px] leading-[1.75] text-slate-300 [&_h2]:pt-3 [&_h2]:text-[18px] [&_h2]:font-semibold [&_h2]:text-white [&_strong]:text-white [&_a]:text-[#c4b5fd] [&_code]:rounded [&_code]:bg-[#6c47ff]/25 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[#e9d5ff]">
           {children}
         </div>
       </div>
@@ -261,67 +264,67 @@ export function ContactPage() {
       </p>
 
       {sent ? (
-        <div className="rounded-2xl border border-[#bbf7d0] bg-[#ecfdf3] p-5 text-[14px] text-[#15803d]">
+        <div className="rounded-2xl border border-emerald-400/35 bg-emerald-950/60 p-5 text-[14px] text-emerald-200">
           Thanks! Your message has been received. We&apos;ll reply by email soon.
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-4 space-y-4 rounded-2xl border border-[#ebebeb] bg-[#faf9ff] p-5 sm:p-6">
+        <form onSubmit={submit} className="mt-4 space-y-4 rounded-2xl border border-white/10 bg-black/45 p-5 sm:p-6">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Name</label>
+              <label className="block text-[12.5px] font-semibold text-white">Name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+                className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Email</label>
+              <label className="block text-[12.5px] font-semibold text-white">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+                className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Subject</label>
+            <label className="block text-[12.5px] font-semibold text-white">Subject</label>
             <input
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Billing, API/MCP, or support question"
-              className="mt-1 h-10 w-full rounded-[10px] border border-[#e7e1ff] bg-white px-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+              className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[12.5px] font-semibold text-[#0d0d0d]">Message</label>
+            <label className="block text-[12.5px] font-semibold text-white">Message</label>
             <textarea
               required
               rows={4}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="How can we help?"
-              className="mt-1 w-full rounded-[10px] border border-[#e7e1ff] bg-white p-3 text-[14px] text-[#0d0d0d] focus:border-[#6c47ff] focus:outline-none"
+              className="mt-1 w-full rounded-[10px] border border-white/15 bg-black/60 p-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
             />
           </div>
           {me?.turnstileSiteKey && (
             <TurnstileWidget siteKey={me.turnstileSiteKey} onToken={setTurnstileToken} />
           )}
           {error && (
-            <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2 text-[13px] text-[#b91c1c]">
+            <div className="rounded-[10px] border border-rose-400/35 bg-rose-950/60 px-3.5 py-2 text-[13px] text-rose-200">
               {error}
             </div>
           )}
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#6c47ff] px-6 text-[14px] font-semibold text-white hover:bg-[#5a36e6] disabled:opacity-60 cursor-pointer"
+            className="btn-gradient inline-flex h-11 items-center justify-center rounded-[10px] px-6 text-[14px] font-semibold text-white disabled:opacity-60 cursor-pointer"
           >
             {busy ? "Sending..." : "Send message"}
           </button>
