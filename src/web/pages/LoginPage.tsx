@@ -46,7 +46,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
   // Brief pending state while /api/auth/me is in flight so form does not flash before redirect
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#050814] flex items-center justify-center">
+      <div className="min-h-screen bg-transparent flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-[#38bdf8]" aria-label="Loading session" />
       </div>
     );

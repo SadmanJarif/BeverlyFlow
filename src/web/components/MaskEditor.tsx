@@ -129,7 +129,7 @@ export const MaskEditor = React.forwardRef<MaskEditorHandle, MaskEditorProps>(
 
     return (
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-950/80 border border-white/8 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3">
           <div className="flex items-center gap-2">
             <Button
               type="button"

@@ -199,7 +199,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 pb-24 pt-6 sm:px-5 md:pb-28">
         <footer
           id="footer"
-          className="relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/[0.18] bg-[#0b0d14] text-[#edf0f5] shadow-[0_30px_90px_-18px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.05),inset_0_1px_0_rgba(255,255,255,0.16)] sm:rounded-[28px]"
+          className="relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/[0.16] bg-[#0e0c1c]/55 backdrop-blur-xl text-[#edf0f5] shadow-[0_30px_90px_-18px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.05),inset_0_1px_0_rgba(255,255,255,0.16)] sm:rounded-[28px]"
         >
           {/* 1px top highlight hairline */}
           <div
@@ -211,25 +211,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
             }}
           />
 
-          {/* Layered radial backgrounds */}
+          {/* Subtle top sheen only (no opaque black/navy fill) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0"
             style={{
               background:
-                "radial-gradient(75% 45% at 50% 0%, rgba(255,255,255,0.067), transparent 65%), radial-gradient(50% 42% at 88% 100%, rgba(167,139,250,0.09), transparent 62%), radial-gradient(50% 42% at 12% 100%, rgba(56,189,248,0.08), transparent 62%), linear-gradient(#131622 0%, #0c0e16 52%, #08090e 100%)",
-            }}
-          />
-
-          {/* Faint dot grid at bottom */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-52 opacity-15"
-            style={{
-              backgroundImage: "radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px)",
-              backgroundSize: "22px 22px",
-              maskImage: "linear-gradient(to top, rgba(0,0,0,0.85), transparent)",
-              WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.85), transparent)",
+                "radial-gradient(75% 45% at 50% 0%, rgba(255,255,255,0.06), transparent 65%)",
             }}
           />
 

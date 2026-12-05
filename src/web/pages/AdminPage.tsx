@@ -52,7 +52,7 @@ export function AdminPage() {
 
   if (state === "checking" || !adminMe) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+      <div className="min-h-screen bg-transparent flex items-center justify-center">
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#6c47ff] border-t-transparent" />
       </div>
     );
@@ -61,7 +61,7 @@ export function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+        <div className="min-h-screen bg-transparent flex items-center justify-center">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#6c47ff] border-t-transparent" />
         </div>
       }

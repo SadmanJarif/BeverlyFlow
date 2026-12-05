@@ -83,7 +83,7 @@ export function ApiPage() {
         {/* 4 numbered steps */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {STEPS.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-white/10 bg-[#090f24] p-5 space-y-2">
+            <div key={s.n} className="bf-card p-5 space-y-2">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#6c47ff]/25 font-mono text-xs font-bold text-[#c4b5fd]">
                 {s.n}
               </span>
@@ -94,7 +94,7 @@ export function ApiPage() {
         </div>
 
         {/* Quickstart snippet */}
-        <div className="rounded-2xl border border-white/12 bg-[#040711] overflow-hidden">
+        <div className="bf-card overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
             <div className="inline-flex items-center gap-1.5">
               <Terminal className="h-4 w-4 text-[#9e7aff] mr-1" />
@@ -132,7 +132,7 @@ export function ApiPage() {
         {/* Endpoints table */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold text-white">Available Tool Endpoints</h2>
-          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#090f24]">
+          <div className="overflow-x-auto bf-card">
             <table className="w-full min-w-[600px] text-left text-xs">
               <thead className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
                 <tr>

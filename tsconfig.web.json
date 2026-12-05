@@ -17,5 +17,5 @@
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src/web/**/*", "src/shared/**/*", "vite.config.ts"]
+  "include": ["src/web/**/*", "src/shared/**/*", "src/lib/**/*", "vite.config.ts"]
 }

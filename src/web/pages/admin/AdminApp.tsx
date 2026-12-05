@@ -180,26 +180,26 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
 
   return (
     <div
-      className="dark relative min-h-screen w-full bg-[#0a0d14] text-zinc-100 flex flex-col lg:flex-row"
+      className="dark relative min-h-screen w-full bg-transparent text-zinc-100 flex flex-col lg:flex-row"
       style={
         {
-          "--background": "#0a0d14",
+          "--background": "transparent",
           "--foreground": "#fafafa",
-          "--muted-foreground": "#a1a1aa",
-          "--border": "rgba(255,255,255,0.08)",
+          "--muted-foreground": "#c4c4d0",
+          "--border": "rgba(255,255,255,0.1)",
           "--primary": "#6c47ff",
           "--primary-foreground": "#ffffff",
         } as React.CSSProperties
       }
     >
       {/* Mobile / Tablet Top Bar (< 1024px) */}
-      <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.08] bg-[#0b0b0f]/95 backdrop-blur px-4">
+      <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.1] bg-[#0e0c1c]/65 backdrop-blur-xl px-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Open admin menu"
             onClick={() => setMobileOpen(true)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#141418] text-zinc-200 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-200 cursor-pointer"
           >
             <IconMenu2 size={18} />
           </button>
@@ -208,7 +208,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
             <span className="text-sm font-semibold text-white">BeverlyFlow Admin</span>
           </Link>
         </div>
-        <span className="rounded-full bg-[#6c47ff]/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#c4b5fd]">
+        <span className="rounded-full bg-[#6c47ff]/25 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#e9d5ff]">
           {initialMe.user.role}
         </span>
       </header>
@@ -217,10 +217,10 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#0d0d11] p-4">
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#0e0c1c]/88 backdrop-blur-xl p-4">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <img src="/logo-128.png" width={28} height={28} alt="BeverlyFlow" className="size-7 rounded-xl object-contain" />
@@ -246,8 +246,8 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
                     onClick={() => handleNavClick(item.path)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? "bg-[#6c47ff]/20 text-white border border-[#6c47ff]/40"
-                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
+                        ? "bg-[#6c47ff]/25 text-white border border-[#a78bfa]/40"
+                        : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -272,8 +272,8 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
       )}
 
       {/* Desktop Collapsible Sidebar (sidebar.tsx variant="collapsible") */}
-      <div className="hidden lg:flex shrink-0 border-r border-white/[0.08] bg-[#0c0c10]">
-        <Sidebar variant="collapsible" className="h-screen sticky top-0 bg-[#0c0c10]">
+      <div className="hidden lg:flex shrink-0 border-r border-white/[0.1] bg-[#0e0c1c]/45 backdrop-blur-xl">
+        <Sidebar variant="collapsible" className="h-screen sticky top-0 bg-transparent">
           <SidebarHeader>
             <BeverlyBrandMark />
             <SidebarToggle />

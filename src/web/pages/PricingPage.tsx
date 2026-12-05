@@ -40,7 +40,7 @@ export function PricingPage() {
       <PricingSection redirectAfterLogin="/pricing" />
 
       {/* Refund & Billing Note */}
-      <section className="bg-black/40 backdrop-blur-md border-b border-white/10 py-6">
+      <section className="bg-white/[0.04] backdrop-blur-md border-b border-white/10 py-6">
         <div className="mx-auto max-w-[920px] px-4 sm:px-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-slate-300">
           <span className="inline-flex items-center gap-1.5 font-medium text-white">
             <Shield className="h-4 w-4 text-[#a78bfa]" />

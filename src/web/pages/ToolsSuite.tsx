@@ -130,8 +130,8 @@ function MetadataInspectorWidget({ isHeuristicScan = false }: { isHeuristicScan?
   };
 
   return (
-    <div className="rounded-2xl border border-white/12 bg-[#0b1024] p-6 space-y-5">
-      <label className="flex min-h-[180px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-[#070b1a] p-6 text-center hover:border-[#6c47ff] transition-colors cursor-pointer">
+    <div className="rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xl p-6 space-y-5">
+      <label className="flex min-h-[180px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.04] backdrop-blur-md p-6 text-center hover:border-[#6c47ff] transition-colors cursor-pointer">
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
@@ -196,7 +196,7 @@ function MetadataInspectorWidget({ isHeuristicScan = false }: { isHeuristicScan?
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#070b1a] p-4 text-xs space-y-2">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-md p-4 text-xs space-y-2">
             <p className="font-semibold text-white">Parsed Header Details</p>
             <p className="text-slate-300">
               C2PA Issuer:{" "}
@@ -250,7 +250,7 @@ function ResizerConverterWidget() {
   };
 
   return (
-    <div className="rounded-2xl border border-white/12 bg-[#0b1024] p-6 space-y-5">
+    <div className="rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xl p-6 space-y-5">
       <div className="grid sm:grid-cols-3 gap-3 text-xs">
         <div>
           <label className="text-slate-400">Output Format</label>
@@ -261,7 +261,7 @@ function ResizerConverterWidget() {
               setFormat(v);
               if (file) void convert(file, v, maxSide, quality);
             }}
-            className="mt-1 h-9 w-full rounded-xl border border-white/12 bg-[#070b1a] px-3 text-white"
+            className="mt-1 h-9 w-full rounded-xl border border-white/12 bg-white/[0.04] backdrop-blur-md px-3 text-white"
           >
             <option value="image/webp">WebP</option>
             <option value="image/png">PNG (lossless)</option>
@@ -277,7 +277,7 @@ function ResizerConverterWidget() {
               setMaxSide(v);
               if (file) void convert(file, format, v, quality);
             }}
-            className="mt-1 h-9 w-full rounded-xl border border-white/12 bg-[#070b1a] px-3 text-white"
+            className="mt-1 h-9 w-full rounded-xl border border-white/12 bg-white/[0.04] backdrop-blur-md px-3 text-white"
           >
             <option value={0}>Keep original</option>
             <option value={1024}>1024 px</option>
@@ -302,7 +302,7 @@ function ResizerConverterWidget() {
         </div>
       </div>
 
-      <label className="flex min-h-[150px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-[#070b1a] p-6 text-center hover:border-[#6c47ff] transition-colors cursor-pointer">
+      <label className="flex min-h-[150px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.04] backdrop-blur-md p-6 text-center hover:border-[#6c47ff] transition-colors cursor-pointer">
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
@@ -363,9 +363,9 @@ function QualityReportWidget() {
   };
 
   return (
-    <div className="rounded-2xl border border-white/12 bg-[#0b1024] p-6 space-y-5">
+    <div className="rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xl p-6 space-y-5">
       <div className="grid sm:grid-cols-2 gap-4">
-        <label className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-[#070b1a] p-4 text-center hover:border-[#6c47ff] cursor-pointer">
+        <label className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.04] backdrop-blur-md p-4 text-center hover:border-[#6c47ff] cursor-pointer">
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -384,7 +384,7 @@ function QualityReportWidget() {
           </p>
         </label>
 
-        <label className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-[#070b1a] p-4 text-center hover:border-[#6c47ff] cursor-pointer">
+        <label className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.04] backdrop-blur-md p-4 text-center hover:border-[#6c47ff] cursor-pointer">
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -409,15 +409,15 @@ function QualityReportWidget() {
       {metrics && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl border border-white/10 bg-[#070b1a] p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-md p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">PSNR</p>
               <p className="mt-1 text-2xl font-bold font-mono text-white">{metrics.psnrDb} dB</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#070b1a] p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-md p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">SSIM</p>
               <p className="mt-1 text-2xl font-bold font-mono text-emerald-400">{metrics.ssim}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#070b1a] p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-md p-4">
               <p className="text-[11px] uppercase tracking-wider text-slate-400">Mean Abs Diff</p>
               <p className="mt-1 text-2xl font-bold font-mono text-[#c4b5fd]">{metrics.mae}</p>
             </div>
@@ -511,7 +511,7 @@ export function ToolWorkspacePage() {
 
         {/* Interactive Workspace */}
         {tool.status === "coming_soon" ? (
-          <div className="rounded-2xl border border-amber-400/30 bg-[#0d1226] p-8 text-center space-y-3">
+          <div className="rounded-2xl border border-amber-400/30 bg-white/[0.05] backdrop-blur-xl p-8 text-center space-y-3">
             <Clock className="mx-auto h-9 w-9 text-amber-300" />
             <h2 className="text-xl font-semibold text-white">Coming Soon</h2>
             <p className="mx-auto max-w-lg text-sm text-slate-300">{tool.honestNote}</p>
@@ -541,7 +541,7 @@ export function ToolWorkspacePage() {
 
         {/* Long-form explanation + API/MCP snippet */}
         <div className="grid md:grid-cols-12 gap-6 items-start">
-          <div className="md:col-span-6 rounded-2xl border border-white/10 bg-[#0a0f22] p-6 space-y-3">
+          <div className="md:col-span-6 rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-xl p-6 space-y-3">
             <h2 className="text-lg font-semibold text-white">How {tool.name} works</h2>
             <p className="text-sm leading-relaxed text-slate-300">{tool.longIntro}</p>
             <ul className="space-y-2 pt-2 text-xs text-slate-200">
@@ -554,7 +554,7 @@ export function ToolWorkspacePage() {
             </ul>
           </div>
 
-          <div className="md:col-span-6 rounded-2xl border border-white/10 bg-[#080c1a] p-5 space-y-3">
+          <div className="md:col-span-6 rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-xl p-5 space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5 font-mono">
                 <Terminal className="h-3.5 w-3.5 text-[#9e7aff]" />
@@ -580,7 +580,7 @@ export function ToolWorkspacePage() {
         {tool.faqs.length > 0 && (
           <div className="space-y-3">
             <h2 className="text-xl font-semibold text-white">Frequently Asked Questions</h2>
-            <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#0a0f22]">
+            <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-xl">
               {tool.faqs.map((f, i) => {
                 const open = openFaq === i;
                 return (
