@@ -4,9 +4,11 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Cpu,
   Download,
   FileSearch,
   KeyRound,
+  Layers,
   ShieldCheck,
   Upload,
   X,
@@ -295,151 +297,238 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 1B. PROOF CARDS + AI MARQUEE + REAL PIPELINE SAMPLE */}
-      <section className="relative z-10 bg-transparent pt-2 pb-16 sm:pb-20">
-        <div className="mx-auto max-w-6xl px-5">
-          {/* Floating Glass Proof Cards */}
-          <div className="mx-auto max-w-4xl">
-            <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible md:pb-0">
-              {/* Card 1: SynthID removed */}
-              <div
-                className="bf-card bf-hero-card-animate shrink-0 w-[250px] md:w-auto snap-start p-4 space-y-2.5"
-                style={{ animationDelay: "40ms" }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-300">
-                    Pixel Pass
-                  </span>
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-white">SynthID removed</p>
-                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                  <img
-                    src="/demo-before.webp"
-                    width={120}
-                    height={72}
-                    loading="lazy"
-                    decoding="async"
-                    alt="Before cleaning thumbnail"
-                    className="h-12 w-full rounded-lg object-cover border border-white/10 opacity-75"
-                  />
-                  <img
-                    src="/demo-after.webp"
-                    width={120}
-                    height={72}
-                    loading="lazy"
-                    decoding="async"
-                    alt="After cleaning thumbnail"
-                    className="h-12 w-full rounded-lg object-cover border border-emerald-400/40"
-                  />
-                </div>
-              </div>
+      {/* 1B. AI GENERATOR MARQUEE + ARCHITECTURAL FORENSIC PROOF STUDIO */}
+      <section className="relative z-10 bg-transparent pt-0 pb-16 sm:pb-24">
+        {/* AI Generator Marquee */}
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 [&>div]:mt-0">
+          <AiLogoMarquee />
+        </div>
 
-              {/* Card 2: C2PA / EXIF stripped */}
-              <div
-                className="bf-card bf-hero-card-animate shrink-0 w-[250px] md:w-auto snap-start p-4 space-y-2.5"
-                style={{ animationDelay: "110ms" }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-300">
-                    Local Scanner
-                  </span>
-                  <span className="rounded-full bg-[#6c47ff]/25 px-2 py-0.5 text-[10px] font-semibold text-[#e9d5ff]">
-                    Free
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-white">C2PA / EXIF stripped</p>
-                <div className="flex flex-wrap gap-1.5 pt-0.5 font-mono text-[10.5px]">
-                  {["caBX", "JUMBF", "XMP", "EXIF"].map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-rose-500/15 border border-rose-400/30 px-1.5 py-0.5 text-rose-200 line-through"
-                    >
-                      {tag}
+        {/* Forensic Engine Asymmetric Proof Studio */}
+        <div className="mx-auto mt-14 sm:mt-16 max-w-[1280px] px-4 sm:px-6">
+          {/* Editorial Section Header */}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
+            <div className="max-w-2xl space-y-2.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c4b5fd]">
+                Forensic Pipeline · Verified Output
+              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-[-0.03em] leading-[1.1] text-white text-balance">
+                Precision watermark removal.
+                <span className="text-slate-300 font-medium"> Zero visual compromise.</span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                {publicStats && publicStats.imagesProcessed >= 100 ? (
+                  <>
+                    <span className="font-mono text-xs font-semibold text-white tabular-nums">
+                      {publicStats.imagesProcessed.toLocaleString()}
                     </span>
-                  ))}
-                </div>
+                    <span className="text-xs text-slate-300">images cleaned</span>
+                  </>
+                ) : (
+                  <span className="font-mono text-[11px] font-medium text-slate-200">
+                    Edge pipeline online
+                  </span>
+                )}
               </div>
-
-              {/* Card 3: PNG in -> PNG out */}
-              <div
-                className="bf-card bf-hero-card-animate shrink-0 w-[250px] md:w-auto snap-start p-4 space-y-2.5"
-                style={{ animationDelay: "180ms" }}
+              <Link
+                to="/tools"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/[0.1] backdrop-blur-md"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-300">
-                    Format Fidelity
-                  </span>
-                  <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                    Lossless
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-white">PNG in → PNG out</p>
-                <p className="text-[11.5px] leading-snug text-slate-200">
-                  Original resolution &amp; alpha preserved. Export PNG, JPG, or WebP.
-                </p>
-              </div>
-
-              {/* Card 4: Live real D1 counter (hidden cleanly if unavailable or 0) */}
-              {publicStats && publicStats.imagesProcessed > 0 && (
-                <div
-                  className="bf-card bf-hero-card-animate shrink-0 w-[250px] md:w-auto snap-start p-4 space-y-2"
-                  style={{ animationDelay: "250ms" }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-300">
-                      Live D1 Counter
-                    </span>
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                  </div>
-                  <p className="text-2xl font-bold font-mono text-white">
-                    {publicStats.imagesProcessed.toLocaleString()}
-                  </p>
-                  <p className="text-[11.5px] text-slate-200">Images cleaned on edge</p>
-                </div>
-              )}
+                Explore all 7 tools
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
 
-          {/* AI Generator Logo Marquee */}
-          <AiLogoMarquee />
+          {/* 12-Column Architectural Bento */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            {/* LEFT (7 cols): Interactive Pipeline Comparison Studio */}
+            <div className="lg:col-span-7 relative overflow-hidden rounded-[24px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-4 sm:p-6 flex flex-col justify-between shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)]">
+              {/* Subtle top specular hairline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+              />
 
-          {/* Real Sample Before/After Slider */}
-          <div className="mt-14 mx-auto max-w-4xl bf-card p-5 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a78bfa]">
-                  Real Pipeline Sample
-                </p>
-                <h2 className="text-lg font-semibold text-white">
-                  Drag, zoom up to 3×, or use arrow keys to inspect Original vs. Cleaned
-                </h2>
+              {/* Studio chrome bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                  <span className="text-xs sm:text-[13px] font-semibold text-white">
+                    Live Pipeline Verification
+                  </span>
+                  <span className="hidden sm:inline text-xs text-slate-400">
+                    / Original vs. Cleaned
+                  </span>
+                </div>
+                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10.5px] text-slate-300">
+                  Drag · Zoom 3× · ← →
+                </span>
               </div>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-mono text-slate-300">
-                Generated with BeverlyFlow pipeline
-              </span>
+
+              {/* Interactive Before/After Slider */}
+              <div className="my-auto">
+                <BeforeAfterSlider
+                  beforeSrc="/demo-before.webp"
+                  afterSrc="/demo-after.webp"
+                  beforeLabel="Original"
+                  afterLabel="BeverlyFlow Cleaned"
+                />
+              </div>
+
+              {/* Clean bottom telemetry strip */}
+              <div className="mt-4 space-y-2.5">
+                <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
+                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Resolution
+                    </p>
+                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                      100% Native
+                    </p>
+                  </div>
+                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Verification
+                    </p>
+                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                      PSNR &amp; SSIM
+                    </p>
+                  </div>
+                  <div className="px-3 py-2.5 text-center sm:text-left sm:px-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      Retention
+                    </p>
+                    <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-white">
+                      24h Auto-Purge
+                    </p>
+                  </div>
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-400 text-center sm:text-left">
+                  {BRAND.honestDisclaimer}
+                </p>
+              </div>
             </div>
-            <BeforeAfterSlider
-              beforeSrc="/demo-before.webp"
-              afterSrc="/demo-after.webp"
-              beforeLabel="Original"
-              afterLabel="BeverlyFlow Cleaned"
-            />
-            <p className="mt-3 text-center text-[11.5px] text-slate-300">
-              {BRAND.honestDisclaimer}
-            </p>
+
+            {/* RIGHT (5 cols): Three Architectural Technical Capability Cards */}
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              {/* 01: Pixel Pass */}
+              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#c4b5fd]">
+                      <Layers className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                        01 / Pixel Pass
+                      </p>
+                      <h3 className="text-[15.5px] font-semibold text-white">
+                        SynthID &amp; Corner Sparkle Cleanup
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                    Active
+                  </span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-slate-300">
+                  Controlled diffusion disruption removes invisible watermark signals and repairs visible corner logos while keeping fine edges, grain, and texture intact.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[10.5px] text-slate-300">
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+                    Low → X-High pass
+                  </span>
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+                    Manual brush mask
+                  </span>
+                </div>
+              </div>
+
+              {/* 02: Local Binary Parser */}
+              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#7dd3fc]">
+                      <FileSearch className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                        02 / Local Parser
+                      </p>
+                      <h3 className="text-[15.5px] font-semibold text-white">
+                        Zero-Upload C2PA &amp; EXIF Strip
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#a78bfa]/35 bg-[#6c47ff]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#e9d5ff]">
+                    Free
+                  </span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-slate-300">
+                  Parses binary headers directly in your browser and strips provenance manifests, generation prompts, and camera metadata before anything is uploaded.
+                </p>
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-[11px]">
+                  <span className="text-slate-200 tracking-wide">
+                    caBX · JUMBF · XMP · EXIF
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold shrink-0">
+                    <Check className="h-3.5 w-3.5" />
+                    Stripped
+                  </span>
+                </div>
+              </div>
+
+              {/* 03: Format Fidelity & Scale */}
+              <div className="group relative flex-1 overflow-hidden rounded-[22px] border border-white/12 bg-white/[0.04] backdrop-blur-xl p-5 flex flex-col justify-between gap-4 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-sky-300">
+                      <Cpu className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                        03 / Format &amp; Scale
+                      </p>
+                      <h3 className="text-[15.5px] font-semibold text-white">
+                        Lossless PNG In, Lossless PNG Out
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-200">
+                    Lossless
+                  </span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-slate-300">
+                  Original alpha channels and dimensions stay untouched. Export PNG, JPG, or WebP, clean up to 20 images as a ZIP batch, or automate via REST API &amp; MCP.
+                </p>
+                <div className="grid grid-cols-3 gap-2 pt-0.5 font-mono text-[10.5px] text-slate-200">
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                    PNG · JPG · WebP
+                  </span>
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                    20× Batch ZIP
+                  </span>
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-center">
+                    REST + MCP
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Privacy, Security & Live D1 Status Trust Bar */}
+      {/* Privacy & Security Trust Bar */}
       <section className="border-y border-white/10 bg-white/[0.03] backdrop-blur-md py-6">
         <div className="mx-auto max-w-6xl px-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-[13px] text-slate-200">
           <span className="inline-flex items-center gap-2 font-medium">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Files auto-deleted after 24h (hourly cron)
+            Files auto-deleted after 24h (hourly purge)
           </span>
           <span className="inline-flex items-center gap-2 font-medium">
             <Check className="h-4 w-4 text-[#a78bfa]" />
@@ -449,12 +538,6 @@ export function HomePage() {
             <KeyRound className="h-4 w-4 text-[#38bdf8]" />
             SHA-256 scoped API keys &amp; HMAC-verified crypto checkout
           </span>
-          {publicStats && publicStats.imagesProcessed > 0 && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11.5px] text-[#e9d5ff]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              {publicStats.imagesProcessed.toLocaleString()} images processed on D1
-            </span>
-          )}
         </div>
       </section>
 
