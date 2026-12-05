@@ -20,8 +20,8 @@ import { AiLogoMarquee } from "../components/AiLogoMarquee";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { SeoHead } from "../components/SeoHead";
 import ShaderBackground from "../components/ShaderBackground";
-import { Starfield } from "../components/Starfield";
 import { ToolCard } from "../components/ToolCard";
+import { WeSeeHiddenSection } from "../components/WeSeeHiddenSection";
 import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
 import PricingSection from "../components/ui/pricing-section";
 
@@ -175,83 +175,232 @@ export function HomePage() {
     <div className="bg-transparent text-[#edf0f5]">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
-      {/* 1. HERO — Emperor Dither Art + Starfield + 2-Col Structure + AI Logo Marquee + 4-Tile Row */}
-      <section className="relative overflow-hidden bg-[#050814] pt-10 pb-20 sm:pt-14 sm:pb-24">
-        {/* Emperor dither hero art background with AA dark navy gradient overlay */}
-        <picture className="pointer-events-none absolute inset-0 h-full w-full">
-          <img
-            src="/hero-bg-1600.webp"
-            srcSet="/hero-bg-960.webp 960w, /hero-bg-1600.webp 1600w"
-            sizes="100vw"
-            alt=""
-            aria-hidden="true"
-            fetchPriority="high"
-            className="h-full w-full object-cover object-center opacity-35"
-          />
-        </picture>
+      {/* 1. HERO — Halftone Emperor & Army Art (unobstructed right third) + Left Headline/Dropzone + Floating Glass Hero Cards */}
+      <section className="relative overflow-hidden bg-transparent pt-6 pb-16 sm:pt-10 sm:pb-20">
+        {/* Desktop full-bleed hero image: visible, object-[70%_center], max 25% overall darkening + soft left headline scrim */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050814]/85 via-[#071028]/78 to-[#050814]"
-        />
-        <Starfield />
+          className="pointer-events-none absolute inset-0 hidden md:block"
+        >
+          <picture className="block h-full w-full">
+            <source
+              type="image/avif"
+              srcSet="/hero/hero-emperor-army-960.avif 960w, /hero/hero-emperor-army-1280.avif 1280w"
+              sizes="100vw"
+            />
+            <source
+              type="image/webp"
+              srcSet="/hero/hero-emperor-army-960.webp 960w, /hero/hero-emperor-army-1280.webp 1280w"
+              sizes="100vw"
+            />
+            <img
+              src="/hero/hero-emperor-army-original.jpg"
+              width={1280}
+              height={720}
+              alt=""
+              fetchPriority="high"
+              className="h-full w-full object-cover object-[70%_center]"
+            />
+          </picture>
+          {/* Subtle global contrast ceiling (<=20%) */}
+          <div className="absolute inset-0 bg-black/20" />
+          {/* Soft left-side gradient ONLY behind headline & dropzone (fades to transparent by 52%) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.42) 30%, rgba(0,0,0,0) 52%)",
+            }}
+          />
+          {/* Short bottom fade into the site's black-to-purple radial */}
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/45 to-transparent" />
+        </div>
 
         <div className="relative z-10 mx-auto max-w-6xl px-5">
-          {/* Desktop 2-col, Mobile stacked */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Column */}
-            <div className="lg:col-span-6 text-left space-y-5">
+          {/* Left-aligned hero stack on desktop so the Emperor on the right third stays clearly visible */}
+          <div className="max-w-2xl space-y-5 text-left">
+            <Link
+              to="/mcp"
+              className="inline-flex items-center gap-2 rounded-full border border-[#38bdf8]/40 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-[#bae6fd] hover:border-[#38bdf8] transition-colors backdrop-blur-md"
+            >
+              <span className="rounded-full bg-[#38bdf8]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                New
+              </span>
+              <span>MCP server for Claude &amp; Cursor →</span>
+            </Link>
+
+            <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-[-0.03em] leading-[1.06] text-white text-balance drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
+              Remove AI watermarks.
+              <br />
+              <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-[#c4b5fd] bg-clip-text text-transparent">
+                Keep every pixel.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+              Strip C2PA, XMP, and EXIF metadata locally in your browser, clean visible Gemini
+              corner sparkles, and disrupt invisible SynthID-class signals in seconds.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#tool" className="btn-gradient !rounded-full !text-[15px]">
+                Clean an image free
+                <ArrowRight className="h-4 w-4" />
+              </a>
               <Link
-                to="/mcp"
-                className="inline-flex items-center gap-2 rounded-full border border-[#38bdf8]/35 bg-[#0a1636]/80 px-3.5 py-1.5 text-xs font-semibold text-[#bae6fd] hover:border-[#38bdf8] transition-colors backdrop-blur"
+                to="/developers"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/45 px-5 text-sm font-semibold text-white backdrop-blur-md hover:bg-black/65 transition-colors"
               >
-                <span className="rounded-full bg-[#38bdf8]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
-                  New
-                </span>
-                <span>MCP server for Claude &amp; Cursor →</span>
+                <Code2 className="h-4 w-4 text-[#38bdf8]" />
+                API &amp; MCP docs
               </Link>
-
-              <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-[-0.03em] leading-[1.06] text-white text-balance">
-                Remove AI watermarks.
-                <br />
-                <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-[#a5b4fc] bg-clip-text text-transparent">
-                  Keep every pixel.
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed max-w-xl">
-                Strip C2PA, XMP, and EXIF metadata locally in your browser, clean visible Gemini
-                corner sparkles, and disrupt invisible SynthID-class signals in seconds.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#tool" className="btn-gradient !text-[15px]">
-                  Clean an image free
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <Link to="/developers" className="btn-gradient-ghost !px-5">
-                  <Code2 className="h-4 w-4 text-[#38bdf8]" />
-                  API &amp; MCP docs
-                </Link>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-slate-300">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> 3 free credits
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> No card
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> Files auto-deleted in 24h–7d
-                </span>
-              </div>
             </div>
 
-            {/* Right Column: Live Upload Dropzone Glass Card */}
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-white/15 bg-[#0a122b]/70 p-2 sm:p-3 backdrop-blur-xl shadow-[0_24px_64px_-20px_rgba(0,0,0,0.75)] text-[#0d0d0d]">
-                <ToolCard mediaTabs={["image"]} />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-slate-200 drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> 3 free credits
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> No card
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> Files auto-deleted in 24h
+              </span>
+            </div>
+
+            {/* Mobile (<768px): full uncropped 16:9 Emperor band directly under the headline */}
+            <div className="md:hidden relative overflow-hidden rounded-2xl border border-white/15 aspect-video w-full shadow-2xl">
+              <picture className="block h-full w-full">
+                <source
+                  type="image/avif"
+                  srcSet="/hero/hero-emperor-army-960.avif 960w, /hero/hero-emperor-army-1280.avif 1280w"
+                  sizes="100vw"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/hero/hero-emperor-army-960.webp 960w, /hero/hero-emperor-army-1280.webp 1280w"
+                  sizes="100vw"
+                />
+                <img
+                  src="/hero/hero-emperor-army-original.jpg"
+                  width={1280}
+                  height={720}
+                  alt="Blue halftone emperor in laurel and cape waving across an open field to his army"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-[70%_center]"
+                />
+              </picture>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/65 to-transparent" />
+            </div>
+
+            {/* Live Upload Dropzone positioned on the left over sky/field */}
+            <div className="pt-2">
+              <ToolCard mediaTabs={["image"]} />
+            </div>
+          </div>
+
+          {/* Floating Glass Hero Cards (lower-left & center on desktop so Emperor stays clear; 2x2 tablet; snap-scroll on mobile) */}
+          <div className="mt-8 lg:max-w-4xl">
+            <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible md:pb-0">
+              {/* Card 1: SynthID removed */}
+              <div
+                className="bf-card bf-hero-card-animate shrink-0 w-[260px] md:w-auto snap-start p-4 space-y-2.5"
+                style={{ animationDelay: "40ms" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                    Pixel Pass
+                  </span>
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-white">SynthID removed</p>
+                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <img
+                    src="/demo-before.webp"
+                    width={120}
+                    height={72}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Before cleaning thumbnail"
+                    className="h-12 w-full rounded-lg object-cover border border-white/10 opacity-75"
+                  />
+                  <img
+                    src="/demo-after.webp"
+                    width={120}
+                    height={72}
+                    loading="lazy"
+                    decoding="async"
+                    alt="After cleaning thumbnail"
+                    className="h-12 w-full rounded-lg object-cover border border-emerald-400/40"
+                  />
+                </div>
               </div>
+
+              {/* Card 2: C2PA / EXIF stripped */}
+              <div
+                className="bf-card bf-hero-card-animate shrink-0 w-[260px] md:w-auto snap-start p-4 space-y-2.5"
+                style={{ animationDelay: "110ms" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                    Local Scanner
+                  </span>
+                  <span className="rounded-full bg-[#6c47ff]/25 px-2 py-0.5 text-[10px] font-semibold text-[#e9d5ff]">
+                    Free
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-white">C2PA / EXIF stripped</p>
+                <div className="flex flex-wrap gap-1.5 pt-0.5 font-mono text-[10.5px]">
+                  {["caBX", "JUMBF", "XMP", "EXIF"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded bg-rose-500/15 border border-rose-400/30 px-1.5 py-0.5 text-rose-200 line-through"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Card 3: PNG in -> PNG out */}
+              <div
+                className="bf-card bf-hero-card-animate shrink-0 w-[260px] md:w-auto snap-start p-4 space-y-2.5"
+                style={{ animationDelay: "180ms" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                    Format Fidelity
+                  </span>
+                  <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                    Lossless
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-white">PNG in → PNG out</p>
+                <p className="text-[11.5px] leading-snug text-slate-300">
+                  Original resolution &amp; alpha preserved. Export PNG, JPG, or WebP.
+                </p>
+              </div>
+
+              {/* Card 4: Live real D1 counter (hidden cleanly if unavailable or 0) */}
+              {publicStats && publicStats.imagesProcessed > 0 && (
+                <div
+                  className="bf-card bf-hero-card-animate shrink-0 w-[260px] md:w-auto snap-start p-4 space-y-2"
+                  style={{ animationDelay: "250ms" }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                      Live D1 Counter
+                    </span>
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                  </div>
+                  <p className="text-2xl font-bold font-mono text-white">
+                    {publicStats.imagesProcessed.toLocaleString()}
+                  </p>
+                  <p className="text-[11.5px] text-slate-300">Images cleaned on edge</p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -630,6 +779,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 6C. STANDOUT FULL-BLEED "WE SEE WHAT'S HIDDEN" SECTION (Statues + Torn-Sky Eye) */}
+      <WeSeeHiddenSection />
 
       {/* 7. PRICING — Unified PricingSection with live NOWPayments checkout */}
       <PricingSection compact id="pricing" redirectAfterLogin="/" />

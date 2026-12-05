@@ -37,6 +37,7 @@ const FOOTER_COLS = [
       { label: "Tools", to: "/tools" },
       { label: "Pricing", to: "/pricing" },
       { label: "Dashboard", to: "/dashboard" },
+      { label: "Sign in", to: "/login" },
     ],
   },
   {
@@ -454,7 +455,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="btn-gradient flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-semibold text-white"
+                    className="btn-gradient !rounded-full flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-white"
                   >
                     Dashboard · {me.credits} cr
                   </Link>
@@ -464,28 +465,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       setMobileOpen(false);
                       void signOut();
                     }}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-sm font-medium text-rose-300 hover:bg-rose-500/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-rose-300 hover:bg-rose-500/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                   >
                     <LogOut className="h-4 w-4" /> Sign out
                   </button>
                 </>
               ) : (
-                <>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMobileOpen(false)}
-                    className="btn-gradient flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-semibold text-white"
-                  >
-                    Try free
-                  </Link>
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-medium text-[#aeb6c4] hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
-                  >
-                    Sign in
-                  </Link>
-                </>
+                <Link
+                  to="/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="btn-gradient !rounded-full flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-white"
+                >
+                  Try free
+                </Link>
               )}
             </div>
           </div>
@@ -607,7 +599,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <>
                 <Link
                   to="/dashboard"
-                  className="btn-gradient !min-h-9 !py-1.5 !px-3.5 !text-[13px] inline-flex items-center gap-1.5 rounded-full font-semibold text-white"
+                  className="btn-gradient !h-9 !min-h-9 !rounded-full !py-0 !px-3.5 !text-[13px] inline-flex items-center gap-1.5 font-semibold text-white"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Dashboard · {me.credits} cr</span>
@@ -679,20 +671,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </div>
               </>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="hidden md:inline-flex h-9 items-center rounded-full px-3 text-[13px] font-medium text-[#aeb6c4] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  to="/signup"
-                  className="btn-gradient !min-h-9 !py-1.5 !px-3.5 !text-[13px] inline-flex items-center rounded-full font-semibold text-white"
-                >
-                  Try free
-                </Link>
-              </>
+              <Link
+                to="/signup"
+                className="btn-gradient !h-9 !min-h-9 !rounded-full !py-0 !px-4 !text-[13px] inline-flex items-center font-semibold text-white"
+              >
+                Try free
+              </Link>
             )}
 
             {/* Mobile 40px round hamburger */}
