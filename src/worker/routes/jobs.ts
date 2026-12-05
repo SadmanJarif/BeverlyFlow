@@ -21,11 +21,80 @@ import {
   refundCredits,
 } from "../lib/credits";
 import { consumeDailyQuota, getClientIp } from "../lib/rate-limit";
+import { validateSafePublicImageUrl } from "../lib/safe-url";
 import { createSignedFileUrl } from "../lib/signing";
 import { deletePrivateFiles, putPrivateFile } from "../lib/storage";
 import { verifyTurnstileToken } from "../lib/turnstile";
 
 export const jobsRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
+
+/**
+ * POST /api/jobs/fetch-url
+ * SSRF-hardened proxy that fetches a public HTTPS JPEG/PNG/WebP image (max 15 MB)
+ * so users can paste an image URL straight into the editor without CORS errors.
+ */
+jobsRoutes.post("/fetch-url", async (c) => {
+  const db = getDb(c.env.DB);
+  const ip = getClientIp(c.req.raw);
+  const quota = await consumeDailyQuota(db, `ip:fetch_url:${ip}`, 40);
+  if (!quota.allowed) {
+    return c.json({ error: "Daily URL import limit reached. Upload the file directly instead." }, 429);
+  }
+
+  const body = await c.req.json().catch(() => null);
+  const rawUrl = typeof body?.url === "string" ? body.url : "";
+  const validated = validateSafePublicImageUrl(rawUrl);
+  if (!validated.ok) {
+    return c.json({ error: validated.error }, 400);
+  }
+
+  const MAX_URL_BYTES = 15 * 1024 * 1024;
+  try {
+    const res = await fetch(validated.url.toString(), {
+      method: "GET",
+      redirect: "follow",
+      headers: {
+        "User-Agent": "BeverlyFlow-ImageFetch/1.0 (+https://beverlyflow.xyz)",
+        Accept: "image/png,image/jpeg,image/webp,*/*;q=0.5",
+      },
+    });
+    if (!res.ok) {
+      return c.json({ error: `Remote server returned HTTP ${res.status}.` }, 400);
+    }
+    // Re-validate final URL after any redirects to prevent redirect-based SSRF
+    if (res.url) {
+      const finalCheck = validateSafePublicImageUrl(res.url);
+      if (!finalCheck.ok) {
+        return c.json({ error: "Redirect target blocked by security policy." }, 400);
+      }
+    }
+    const ct = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!LIMITS.allowedImageTypes.includes(ct)) {
+      return c.json({ error: "URL must point directly to a PNG, JPEG, or WebP image." }, 400);
+    }
+    const clHeader = Number(res.headers.get("content-length") || "0");
+    if (clHeader > MAX_URL_BYTES) {
+      return c.json({ error: "Remote image exceeds the 15 MB URL import limit." }, 413);
+    }
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === 0 || buf.byteLength > MAX_URL_BYTES) {
+      return c.json({ error: "Remote image is empty or exceeds 15 MB." }, 413);
+    }
+    const pathName = validated.url.pathname.split("/").pop() || "imported-image";
+    const ext = ct === "image/png" ? "png" : ct === "image/webp" ? "webp" : "jpg";
+    const safeName = pathName.includes(".") ? pathName.slice(0, 80) : `${pathName.slice(0, 60)}.${ext}`;
+    return new Response(buf, {
+      status: 200,
+      headers: {
+        "Content-Type": ct,
+        "X-Filename": encodeURIComponent(safeName),
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch {
+    return c.json({ error: "Could not fetch image from that URL." }, 502);
+  }
+});
 
 function safeParseParams(raw: string | null): JobParams {
   if (!raw) return {};

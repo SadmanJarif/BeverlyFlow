@@ -21,6 +21,7 @@ import { filesRoutes } from "./routes/files";
 import { jobsRoutes } from "./routes/jobs";
 import { mcpRoutes } from "./routes/mcp";
 import { paymentsRoutes } from "./routes/payments";
+import { referralsRoutes } from "./routes/referrals";
 import { scanRoutes } from "./routes/scan";
 import { textRoutes } from "./routes/text";
 import { v1Routes } from "./routes/v1";
@@ -219,6 +220,7 @@ app.route("/api/jobs", jobsRoutes);
 app.route("/api/files", filesRoutes);
 app.route("/api/text", textRoutes);
 app.route("/api/credits", creditsRoutes);
+app.route("/api/referrals", referralsRoutes);
 app.route("/api", paymentsRoutes);
 app.route("/api/webhooks", webhooksRoutes);
 app.route("/api/admin", adminRoutes);
@@ -283,7 +285,7 @@ async function gateAdminHtml(c: import("hono").Context<{ Bindings: WorkerEnv; Va
     return c.text("404 Not Found", 404);
   }
 
-  return c.env.ASSETS.fetch(c.req.raw);
+  return c.env.ASSETS.fetch(new Request(new URL("/index.html", c.req.url), { method: "GET" }));
 }
 
 /** Interactive Scalar API Reference at /docs with #6c47ff accent */
@@ -303,7 +305,7 @@ app.get("/docs", (c) => {
     <meta property="og:image" content="${BRAND.url}/og-image.png" />
     <link rel="icon" href="/favicon.ico" />
     <style>
-      body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #ffffff; }
+      body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #000000; }
       :root { --scalar-color-accent: #6c47ff; }
     </style>
   </head>
@@ -328,6 +330,74 @@ app.get("/robots.txt", (c) => {
     "",
   ].join("\n");
   return c.text(body, 200, { "Cache-Control": "public, max-age=3600" });
+});
+
+app.get("/llms.txt", (c) => {
+  const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  const md = `# ${BRAND.name}
+
+> ${BRAND.tagline}
+
+BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, visible watermark removal, and SynthID-disrupting diffusion regeneration platform running on Cloudflare Workers.
+
+## Key Capabilities
+- **Free Browser Detector & C2PA Stripper**: Inspect PNG caBX/jumb/iTXt and JPEG APP11/EXIF/XMP markers locally in the browser with confidence breakdown before uploading. Lossless PNG output preserved.
+- **Interactive Editor**: Before/after slider with 1x–3x zoom and pan, manual watermark brush mask overlay with undo, Ctrl+V screenshot paste, HTTPS image URL import, PNG/JPG/WebP export, and 1-click clipboard copy.
+- **Batch Processing**: Clean up to 20 images at once with a progress queue, per-item retry, and ZIP export.
+- **Visible Corner Logo & Sparkle Removal**: Mask-safe edge inpainting preserving original dimensions and PNG format.
+- **SynthID-Class Disruption**: Diffusion regeneration pass via Cloudflare Workers AI (honest disclosure: disruption is not guaranteed across every detector).
+- **Developer REST API & MCP Server**: Scoped \`bf_\` API keys, idempotent \`/api/v1/*\` endpoints, OpenAPI 3.1 reference at \`${base}/docs\`, and remote Streamable-HTTP MCP server at \`${base}/api/mcp\` for Claude Code, Cursor, VS Code, Windsurf, Cline, and Zed.
+- **Privacy & Retention**: Temporary job files are automatically purged after 24 hours by an hourly scheduled Cloudflare Worker cron job, or immediately via the Dashboard Delete button.
+
+## Pricing & Credits
+- **Free Signup**: 3 free starter credits + unlimited browser-side C2PA/metadata inspection.
+- **Referral Program**: Give 5 credits, get 5 credits when an invited friend signs up.
+- **Subscription Plans**: Starter ($9/mo, 500 cr), Grow ($19/mo, 1,000 cr), Scale ($39/mo, 2,000 cr), Pro ($79/mo, 4,000 cr) — save ~26% yearly, plus $1 1-day trial via NOWPayments.
+- **One-Time Credit Top-Ups**: 50 cr ($9), 150 cr ($22), 400 cr ($49) via NOWPayments crypto.
+
+## Important URLs
+- Home & Live Editor: ${base}/
+- All 10 Tools: ${base}/tools
+- Pricing: ${base}/pricing
+- REST API Guide: ${base}/developers
+- Interactive OpenAPI Docs: ${base}/docs
+- OpenAPI JSON Spec: ${base}/api/v1/openapi.json
+- MCP Server Setup: ${base}/mcp
+- Blog & Technical Guides: ${base}/blog
+- Guide — AI Info Labels & SynthID: ${base}/blog/ai-info-labels-and-synthid-guide
+- Privacy Policy: ${base}/privacy-policy
+- Terms of Service: ${base}/terms
+- Refund Policy: ${base}/refund-policy
+`;
+  return c.text(md, 200, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=3600",
+  });
+});
+
+app.get("/rss.xml", (c) => {
+  const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${BRAND.name} Blog</title>
+    <link>${base}/blog</link>
+    <description>Technical notes on C2PA provenance headers, SynthID watermarks, metadata stripping, and image export workflows.</description>
+    <language>en-us</language>
+    <atom:link href="${base}/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How AI Info Labels, C2PA Headers, and SynthID Watermarks Work</title>
+      <link>${base}/blog/ai-info-labels-and-synthid-guide</link>
+      <guid isPermaLink="true">${base}/blog/ai-info-labels-and-synthid-guide</guid>
+      <pubDate>Fri, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A technical breakdown of C2PA manifests, XMP/EXIF metadata, visible corner badges, and invisible SynthID-class watermarks—and what metadata stripping vs diffusion regeneration can honestly remove.</description>
+    </item>
+  </channel>
+</rss>`;
+  return c.body(xml, 200, {
+    "Content-Type": "application/rss+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600",
+  });
 });
 
 app.get("/sitemap.xml", (c) => {
@@ -446,11 +516,19 @@ app.get("*", async (c) => {
   }
 
   const path = reqUrl.pathname === "/" ? "/" : reqUrl.pathname.replace(/\/$/, "");
-  const assetResponse = await c.env.ASSETS.fetch(c.req.raw);
+  let assetResponse = await c.env.ASSETS.fetch(c.req.raw);
 
+  // If a real static file matched (JS, CSS, WebP, PNG, ICO), return it directly
   const contentType = assetResponse.headers.get("content-type") || "";
-  if (!contentType.includes("text/html")) {
+  if (assetResponse.status === 200 && !contentType.includes("text/html")) {
     return assetResponse;
+  }
+
+  // Otherwise load the SPA shell (/index.html)
+  if (assetResponse.status !== 200 || !contentType.includes("text/html")) {
+    assetResponse = await c.env.ASSETS.fetch(
+      new Request(new URL("/index.html", c.req.url), { method: "GET" })
+    );
   }
 
   // Return genuine HTTP 404 status for unknown routes (while still rendering SPA NotFoundPage)

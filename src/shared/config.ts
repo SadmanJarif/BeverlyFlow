@@ -109,8 +109,8 @@ export const LIMITS = {
   logoRemovePerDayPaid: 200,
   deepCleanPerDayPerUser: 200,
   textRewritesPerDayPerUser: 60,
-  maxBatchPaid: 10,
-  maxBatchFree: 10,
+  maxBatchPaid: 20,
+  maxBatchFree: 20,
   maxTextWords: 2000,
   maxApiKeysPerUser: 10,
   v1UploadsPer10Min: 60,
@@ -122,6 +122,48 @@ export const LIMITS = {
   minMaskPercent: 5,
   maxMaskPercent: 30,
 } as const;
+
+export const REFERRAL_REWARD_CREDITS = 5;
+
+export type CreditPackId = "pack_50" | "pack_150" | "pack_400";
+
+export interface CreditPack {
+  id: CreditPackId;
+  name: string;
+  credits: number;
+  priceUsd: number;
+  badge?: string;
+  description: string;
+}
+
+export const CREDIT_PACKS: readonly CreditPack[] = [
+  {
+    id: "pack_50",
+    name: "50 Credits",
+    credits: 50,
+    priceUsd: 9,
+    description: "One-time top-up · 10 full diffusion cleanings or 50 logo/text passes.",
+  },
+  {
+    id: "pack_150",
+    name: "150 Credits",
+    credits: 150,
+    priceUsd: 22,
+    badge: "Best value",
+    description: "One-time top-up · Never expires while your account is active.",
+  },
+  {
+    id: "pack_400",
+    name: "400 Credits",
+    credits: 400,
+    priceUsd: 49,
+    description: "Bulk one-time pack for burst batches, API jobs, and studio exports.",
+  },
+] as const;
+
+export function getCreditPackById(id: string): CreditPack | undefined {
+  return CREDIT_PACKS.find((p) => p.id === id);
+}
 
 export type PlanId = "starter" | "grow" | "scale" | "pro";
 export type PackId = PlanId;

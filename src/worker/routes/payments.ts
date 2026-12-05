@@ -2,6 +2,8 @@ import { desc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
+  CREDIT_PACKS,
+  getCreditPackById,
   getPlanById,
   getPlanPriceUsd,
   PLANS,
@@ -23,6 +25,7 @@ const waitlistSchema = z.object({
 const checkoutSchema = z.object({
   planId: z.enum(["starter", "grow", "scale", "pro"]).optional(),
   packId: z.string().optional(),
+  topupPackId: z.enum(["pack_50", "pack_150", "pack_400"]).optional(),
   interval: z.enum(["monthly", "yearly"]).default("monthly"),
   trial: z.boolean().default(true),
 });
@@ -33,6 +36,7 @@ paymentsRoutes.get("/pricing/status", (c) => {
     creemConfigured: Boolean(c.env.CREEM_API_KEY),
     nowPaymentsConfigured: Boolean(c.env.NOWPAYMENTS_API_KEY),
     plans: PLANS,
+    creditPacks: CREDIT_PACKS,
   });
 });
 
@@ -88,7 +92,8 @@ paymentsRoutes.post("/waitlist", async (c) => {
 
 /**
  * POST /api/pay/nowpayments
- * Supports all 4 plans (Starter, Grow, Scale, Pro) with Monthly/Yearly and $1 one-day trial invoices.
+ * Supports all 4 plans (Starter, Grow, Scale, Pro) with Monthly/Yearly and $1 one-day trial invoices,
+ * plus one-time Credit Pack top-ups (`topupPackId`: pack_50 | pack_150 | pack_400).
  * Preserves live NOWPayments invoice creation + order_id = paymentId + IPN webhook verification.
  */
 paymentsRoutes.post("/pay/nowpayments", async (c) => {
@@ -98,16 +103,87 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
 
   const user = c.get("user");
   if (!user) {
-    return c.json({ error: "Please sign in before starting a plan or trial." }, 401);
+    return c.json({ error: "Please sign in before starting a plan or top-up." }, 401);
   }
 
   const raw = await c.req.json().catch(() => null);
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) {
-    return c.json({ error: "Invalid plan selection." }, 400);
+    return c.json({ error: "Invalid plan or credit pack selection." }, 400);
   }
 
-  // Accept either `planId` or legacy `packId` (mapping legacy starter/plus/max cleanly)
+  const apiKey = c.env.NOWPAYMENTS_API_KEY?.trim();
+  if (!apiKey) {
+    return c.json({ error: "NOWPayments API key is not configured." }, 503);
+  }
+
+  const db = getDb(c.env.DB);
+  const paymentId = crypto.randomUUID();
+  const appUrl = (c.env.APP_URL || "https://beverlyflow.xyz").replace(/\/$/, "");
+  const apiBase = (c.env.NOWPAYMENTS_API_BASE || "https://api.nowpayments.io").replace(/\/$/, "");
+
+  // One-time credit pack top-up branch (does not alter userPlans on webhook)
+  if (parsed.data.topupPackId) {
+    const topup = getCreditPackById(parsed.data.topupPackId);
+    if (!topup) return c.json({ error: "Unknown credit pack." }, 404);
+
+    const amountCents = Math.round(topup.priceUsd * 100);
+    const res = await fetch(`${apiBase}/v1/invoice`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        price_amount: topup.priceUsd,
+        price_currency: "usd",
+        order_id: paymentId,
+        order_description: `BeverlyFlow Top-Up ${topup.name} (${topup.credits} credits)`,
+        ipn_callback_url: `${appUrl}/api/webhooks/nowpayments`,
+        success_url: `${appUrl}/dashboard?checkout=success&pack=${topup.id}#subscription`,
+        cancel_url: `${appUrl}/dashboard?checkout=cancelled#subscription`,
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as {
+      id?: string | number;
+      invoice_url?: string;
+      message?: string;
+    };
+    if (!res.ok || !data.invoice_url) {
+      console.error("[NOWPayments] Top-up invoice failed:", res.status, data);
+      return c.json(
+        { error: data.message || "Could not create NOWPayments top-up invoice." },
+        502
+      );
+    }
+
+    await db.insert(payments).values({
+      id: paymentId,
+      provider: "nowpayments",
+      providerRef: String(data.id ?? paymentId),
+      userId: user.id,
+      amount: amountCents,
+      credits: topup.credits,
+      status: "pending",
+      raw: JSON.stringify({
+        topupPackId: topup.id,
+        isTrial: false,
+        invoiceId: data.id,
+        invoiceUrl: data.invoice_url,
+      }),
+      createdAt: new Date(),
+    });
+
+    const body: CheckoutResponse = {
+      checkoutUrl: data.invoice_url,
+      provider: "nowpayments",
+      paymentId,
+    };
+    return c.json(body);
+  }
+
+  // Subscription / $1 trial branch
   const rawId = parsed.data.planId ?? parsed.data.packId ?? "grow";
   const mappedId: PlanId =
     rawId === "starter" || rawId === "grow" || rawId === "scale" || rawId === "pro"
@@ -121,22 +197,17 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
   const plan = getPlanById(mappedId);
   if (!plan) return c.json({ error: "Unknown plan." }, 404);
 
-  const apiKey = c.env.NOWPAYMENTS_API_KEY?.trim();
-  if (!apiKey) {
-    return c.json({ error: "NOWPayments API key is not configured." }, 503);
-  }
-
   const interval: BillingInterval = parsed.data.interval;
   const isTrial = parsed.data.trial;
   let priceUsd = getPlanPriceUsd(plan, interval, isTrial);
-  const db = getDb(c.env.DB);
 
   // Optional checkout coupon discount (percent or fixed cents)
   let appliedCouponId: string | null = null;
   let discountCents = 0;
-  const rawCode = typeof (raw as Record<string, unknown>)?.couponCode === "string"
-    ? String((raw as Record<string, unknown>).couponCode).trim().toUpperCase()
-    : "";
+  const rawCode =
+    typeof (raw as Record<string, unknown>)?.couponCode === "string"
+      ? String((raw as Record<string, unknown>).couponCode).trim().toUpperCase()
+      : "";
 
   if (rawCode && !isTrial) {
     const coupon = await db.select().from(coupons).where(eq(coupons.code, rawCode)).get();
@@ -163,10 +234,6 @@ paymentsRoutes.post("/pay/nowpayments", async (c) => {
   }
 
   const amountCents = Math.round(priceUsd * 100);
-  const paymentId = crypto.randomUUID();
-  const appUrl = (c.env.APP_URL || "https://beverlyflow.xyz").replace(/\/$/, "");
-  const apiBase = (c.env.NOWPAYMENTS_API_BASE || "https://api.nowpayments.io").replace(/\/$/, "");
-
   const orderDescription = isTrial
     ? `BeverlyFlow ${plan.name} $1 Trial (${plan.credits} credits)`
     : `BeverlyFlow ${plan.name} ${interval} (${plan.credits} credits)${rawCode && appliedCouponId ? ` [${rawCode}]` : ""}`;
