@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes floo-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floo-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: .9;
+  }
+  100% {
+    transform: scale(3.3);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-in-a {
+  from {
+    transform: rotate(-140deg) scale(.6);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-in-b {
+  from {
+    transform: rotate(140deg) scale(.6);
+    opacity: 0;
+  }
+}
+
+@keyframes floo-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes floo-sweep {
+  0%, 60% {
+    left: -50%;
+  }
+  100% {
+    left: 130%;
+  }
+}
