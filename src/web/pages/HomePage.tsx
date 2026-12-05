@@ -16,6 +16,7 @@ import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
 import { TOOLS_REGISTRY } from "../../shared/tools";
 import { AiLogoMarquee } from "../components/AiLogoMarquee";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
+import { BrandLogo } from "../components/BrandLogo";
 import { SeoHead } from "../components/SeoHead";
 import { ToolCard, type ToolPhase } from "../components/ToolCard";
 import { WeSeeHiddenSection } from "../components/WeSeeHiddenSection";
@@ -177,15 +178,26 @@ export function HomePage() {
     <div className="bg-transparent text-[#edf0f5]">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
-      {/* 1. MINIMAL FITTED HERO — Left Text + Compact Upload Box, Right Unobstructed Emperor */}
-      <section className="relative bg-transparent px-4 sm:px-6 pt-6 sm:pt-8 lg:pt-10 pb-10 sm:pb-12">
+      {/* 1. MINIMAL FITTED HERO — Top-Middle Logo, Left Text + Compact Upload Box, Right Unobstructed Emperor */}
+      <section className="relative bg-transparent px-4 sm:px-6 pt-5 sm:pt-7 lg:pt-8 pb-10 sm:pb-12">
         <div
-          className={`relative mx-auto w-full max-w-[1280px] overflow-hidden md:rounded-[24px] lg:rounded-[28px] md:border md:border-white/15 md:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.75)] flex items-center transition-all ${
+          className={`relative mx-auto w-full max-w-[1280px] overflow-hidden md:rounded-[24px] lg:rounded-[28px] md:border md:border-white/15 md:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.75)] flex flex-col md:flex-row md:items-center transition-all ${
             heroToolActive
-              ? "md:min-h-[560px]"
-              : "md:min-h-[500px] lg:min-h-[560px] xl:min-h-[600px]"
+              ? "md:min-h-[580px]"
+              : "md:min-h-[520px] lg:min-h-[580px] xl:min-h-[620px]"
           }`}
         >
+          {/* Centered top-middle logo inside Hero (transparent, no bar/pill behind it) */}
+          <div className="relative z-20 mb-4 flex justify-center md:mb-0 md:absolute md:top-5 lg:top-6 md:left-1/2 md:-translate-x-1/2">
+            <Link
+              to="/"
+              aria-label="BeverlyFlow home"
+              className="inline-flex items-center rounded-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+            >
+              <BrandLogo size="sm" />
+            </Link>
+          </div>
+
           {/* Desktop / Tablet (md+): Emperor background fitted cleanly so the guy on the right is fully visible */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
             <picture className="block h-full w-full">
@@ -220,7 +232,7 @@ export function HomePage() {
           </div>
 
           {/* Foreground: Left text + upload box (expands smoothly when an image is loaded) */}
-          <div className="relative z-10 w-full md:px-7 lg:px-10 md:py-8 lg:py-10">
+          <div className="relative z-10 w-full md:px-7 lg:px-10 md:pt-16 md:pb-8 lg:pt-16 lg:pb-10">
             <div
               className={
                 heroToolActive
