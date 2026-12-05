@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HeyDots background reference — void + blinds</title>
+    <style>
+      :root {
+        --bg-primary: #0a0d14;
+        --void: radial-gradient(125% 125% at 50% 10%, #000 40%, #0523cc 90%, #0c38ff 100%);
+        --text: #edf0f5;
+        --muted: #aeb5c0;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #000; color: var(--text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+      .void {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-color: #000;
+        background-image: var(--void);
+      }
+      main { position: relative; z-index: 1; min-height: 100vh; padding: 72px 48px 160px; }
+      h1 { font-weight: 600; letter-spacing: -0.03em; font-size: 42px; margin: 0 0 8px; }
+      p.lead { color: var(--muted); max-width: 36rem; line-height: 1.6; margin: 0 0 48px; }
+      .banner {
+        position: relative;
+        isolation: isolate;
+        width: min(100%, 1100px);
+        aspect-ratio: 2.4 / 1;
+        min-height: 23rem;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: #070a14;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 32px 72px -28px rgba(0,0,0,0.85);
+      }
+      .banner canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .scrim {
+        position: absolute; inset: 0; z-index: 1; pointer-events: none;
+        background:
+          linear-gradient(105deg, rgba(7,10,20,0.86) 0%, rgba(7,10,20,0.56) 44%, rgba(7,10,20,0.22) 100%),
+          radial-gradient(90% 80% at 78% 50%, rgba(124,92,252,0.24), transparent 64%);
+      }
+      .copy { position: relative; z-index: 2; padding: 3rem 3.25rem; max-width: 38rem; pointer-events: none; }
+      .copy h2 { margin: 0 0 12px; font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -0.032em; line-height: 1.07; }
+      .copy .eyebrow { font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(214,224,245,0.82); margin-bottom: 12px; }
+      .copy p { color: rgba(212,220,236,0.84); line-height: 1.52; max-width: 40ch; }
+      body.view-void main { visibility: hidden; }
+      @media (max-width: 700px) {
+        main { padding: 40px 20px 120px; }
+        .copy { padding: 2rem 1.4rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="void" aria-hidden="true"></div>
+    <main>
+      <h1>BeverlyFlow void</h1>
+      <p class="lead">Site-wide background copied from heydots.com: a fixed black field with an electric-blue bloom along the bottom of the viewport. The banner below is the Gradient Blinds CTA shader.</p>
+      <div class="banner" id="banner">
+        <canvas id="blinds" aria-hidden="true"></canvas>
+        <div class="scrim"></div>
+        <div class="copy">
+          <div class="eyebrow">Start your project</div>
+          <h2>Ready to build AI systems that scale?</h2>
+          <p>Reference preview of the HeyDots Gradient Blinds shader, reimplemented for BeverlyFlow.</p>
+        </div>
+      </div>
+    </main>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      if (params.get("view") === "void") document.body.classList.add("view-void");
+
+      const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+      const FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 uResolution;
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uAngle;
+uniform float uNoise;
+uniform float uBlindCount;
+uniform float uSpotlightRadius;
+uniform float uSpotlightSoftness;
+uniform float uSpotlightOpacity;
+uniform float uMirror;
+uniform float uDistort;
+uniform float uShineFlip;
+uniform vec3 uColors[8];
+uniform int uColorCount;
+uniform float uLightMode;
+uniform float uShine;
+uniform float uRelief;
+uniform float uGlow;
+uniform float uSway;
+uniform float uSwayTime;
+uniform float uHover;
+uniform vec4 uWaves[4];
+uniform float uIntro;
+uniform float uGrainTime;
+uniform vec3 uLightColor;
+uniform float uPerspective;
+uniform float uGradientShift;
+
+out vec4 outColor;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+vec2 rotate2D(vec2 p, float a) {
+  float c = cos(a);
+  float s = sin(a);
+  return mat2(c, -s, s, c) * p;
+}
+
+vec2 blindSpace(vec2 uv0) {
+  float aspect = uResolution.x / uResolution.y;
+  vec2 p = uv0 * 2.0 - 1.0;
+  p.x *= aspect;
+  vec2 pr = rotate2D(p, uAngle);
+  pr.x /= aspect;
+  vec2 uv = pr * 0.5 + 0.5;
+  if (abs(uPerspective) > 0.001) {
+    float k = uPerspective * 2.2;
+    uv.x = (exp(k * uv.x) - 1.0) / (exp(k) - 1.0);
+  }
+  if (uDistort > 0.0) {
+    float a = uv.y * 6.0;
+    float b = uv.x * 6.0;
+    float w = 0.01 * uDistort;
+    uv.x += sin(a) * w;
+    uv.y += cos(b) * w;
+  }
+  return uv;
+}
+
+vec3 gradientColor(float t) {
+  float tt = clamp(t, 0.0, 1.0);
+  int count = max(uColorCount, 2);
+  float scaled = tt * float(count - 1);
+  int seg = min(int(floor(scaled)), count - 2);
+  float f = scaled - float(seg);
+  if (tt >= 1.0) return uColors[count - 1];
+  return mix(uColors[seg], uColors[seg + 1], f);
+}
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec2 uv0 = frag / uResolution;
+  vec2 uvMod = blindSpace(uv0);
+
+  float count = max(uBlindCount, 1.0);
+  float stripePhase = uvMod.x * count;
+  float pixel = max(fwidth(stripePhase), 1e-5);
+
+  float t = uvMod.x;
+  if (uGradientShift != 0.0) {
+    t = 1.0 - abs(1.0 - fract((t + uGradientShift) * 0.5) * 2.0);
+  }
+  if (uMirror > 0.5) {
+    t = 1.0 - abs(1.0 - 2.0 * fract(t));
+  }
+  vec3 base = gradientColor(t);
+
+  vec2 offset = uMouse / uResolution;
+  float d = length(uv0 - offset);
+  float r = max(uSpotlightRadius, 1e-4);
+  float spot = (1.0 - 2.0 * pow(d / r, uSpotlightSoftness)) * uSpotlightOpacity;
+
+  float slat = floor(stripePhase);
+  float s = stripePhase - slat;
+  float stripeAA = clamp(count * 1.25 / min(uResolution.x, uResolution.y), 0.001, 0.12);
+  float edgeBlend = 1.0 - smoothstep(0.0, stripeAA, min(s, 1.0 - s));
+  float across = mix(s, 0.5, edgeBlend);
+  float ramp = uShineFlip > 0.5 ? 1.0 - across : across;
+
+  float unit = min(uResolution.x, uResolution.y);
+  float reach = max(uSpotlightRadius, 0.05) * unit;
+  vec2 toLight = uMouse - frag;
+  float nearLight = exp(-dot(toLight, toLight) / (reach * reach));
+
+  float tilt = 0.0;
+  float pulse = 0.0;
+  if (uSway > 0.0) {
+    tilt += uSway * 0.5 * sin(uSwayTime * 0.9 + slat * 0.55) * (0.6 + 0.4 * sin(uSwayTime * 0.37 + slat * 0.21));
+  }
+  tilt += uHover * nearLight * 0.7;
+  for (int i = 0; i < 4; i++) {
+    vec4 wave = uWaves[i];
+    if (wave.w <= 0.0) continue;
+    float age = uTime - wave.z;
+    if (age < 0.0 || age > 1.60) continue;
+    float life = age / 1.60;
+    vec2 origin = blindSpace(wave.xy / uResolution);
+    float slats = abs(slat + 0.5 - origin.x * count);
+    float front = age * max(count, 4.0) * 0.95;
+    float k = (slats - front) / (0.8 + life * 1.2);
+    float along = (uvMod.y - origin.y) / max(0.42 + life * 0.5, 0.01);
+    float fade = (1.0 - life) * (1.0 - life);
+    float ring = exp(-k * k) * exp(-along * along) * fade * smoothstep(0.0, 0.2, age);
+    tilt += ring * 0.9;
+    pulse += ring;
+  }
+  if (uIntro < 1.0) {
+    float settle = smoothstep(0.0, 1.0, clamp(uIntro * 1.5 - uv0.x * 0.5, 0.0, 1.0));
+    tilt -= (1.0 - settle) * 1.2;
+  }
+
+  float edge = ramp;
+  float calm = 1.0 - 0.6 * clamp(spot, 0.0, 1.0);
+  ramp = pow(clamp(ramp, 0.0, 1.0), exp(tilt * 0.9));
+  ramp *= 1.0 - 0.3 * min(pulse, 1.0) * calm;
+  float crease = uRelief * 0.38 * smoothstep(0.62, 1.0, ramp);
+  float sheen = uShine * exp(-pow((edge - 0.035) / 0.07, 2.0)) * (0.3 + 0.7 * nearLight) * (1.0 - edgeBlend);
+
+  vec3 lit = spot > 0.0 ? uLightColor * spot : vec3(spot);
+  lit += uLightColor * min(pulse, 1.0) * 0.35 * calm;
+  vec3 revealSignal = lit + base - vec3(ramp + crease);
+
+  vec3 col;
+  if (uLightMode > 0.5) {
+    vec3 lumaW = vec3(0.2126, 0.7152, 0.0722);
+    float peak = max(base.r, max(base.g, base.b));
+    float low = min(base.r, min(base.g, base.b));
+    float chroma = (peak - low) / max(peak, 0.0001);
+    vec3 hue = base / max(peak, 0.0001);
+    hue = clamp(mix(vec3(dot(hue, lumaW)), hue, 1.3), 0.0, 1.0);
+    hue *= mix(1.0, 0.82, smoothstep(0.55, 0.9, dot(hue, lumaW)));
+    vec3 tint = mix(base, hue, smoothstep(0.06, 0.28, chroma));
+    vec3 revealed = clamp(revealSignal, 0.0, 1.0);
+    float coverage = max(revealed.r, max(revealed.g, revealed.b));
+    float stroke = 1.0 - smoothstep(pixel, pixel * 2.2, edge);
+    col = mix(vec3(1.0), tint, 0.72 * smoothstep(0.0, 1.0, coverage));
+    col = mix(col, tint * 0.85, stroke * clamp(coverage * 1.5, 0.0, 1.0) * 0.7);
+    col = mix(col, vec3(1.0), clamp(sheen, 0.0, 1.0) * 0.5);
+    float grain = max(0.5 * (hash(frag + uGrainTime) + hash(frag.yx + uGrainTime * 1.7)) - 0.5, 0.0);
+    col = clamp(col - vec3(grain * uNoise * 0.12 * coverage), 0.0, 1.0);
+  } else {
+    vec3 haze = base * uGlow * 0.4 * smoothstep(0.0, 1.0, spot) * (0.4 + 0.6 * ramp);
+    col = revealSignal + haze + mix(base, uLightColor, 0.45) * sheen * 0.7;
+    vec3 over = max(col - 0.8, 0.0);
+    col = min(col, vec3(0.8)) + 0.2 * (1.0 - exp(-over / 0.2));
+    float luma = dot(clamp(col, 0.0, 1.0), vec3(0.2126, 0.7152, 0.0722));
+    float grain = 0.5 * (hash(frag + uGrainTime) + hash(frag.yx + uGrainTime * 1.7)) - 0.5;
+    col += grain * uNoise * (0.45 + 0.55 * smoothstep(0.0, 0.5, luma));
+  }
+
+  float presence = smoothstep(0.0, 0.65, uIntro);
+  col = uLightMode > 0.5 ? mix(vec3(1.0), col, presence) : col * presence;
+  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+      const COLORS = ["#38bdf8","#6366f1","#8b5cf6","#c084fc","#231955","#090d1a"];
+      const MAX_COLORS = 8, MAX_WAVES = 4, INTRO = 1.8, WAVE_LIFE = 1.6, MAX_DPR = 1.5;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("blinds");
+      const wrap = document.getElementById("banner");
+      if (!canvas || !wrap || params.get("view") === "void") {
+        // void-only shot needs no GL
+      } else {
+        const gl = canvas.getContext("webgl2", {
+          alpha: false, antialias: false, depth: false, stencil: false,
+          premultipliedAlpha: false, preserveDrawingBuffer: true,
+          powerPreference: "high-performance",
+        });
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+            return null;
+          }
+          return sh;
+        };
+        const vs = compile(gl.VERTEX_SHADER, VERT);
+        const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+        const loc = {};
+        const nU = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < nU; i++) {
+          const info = gl.getActiveUniform(prog, i);
+          loc[info.name.replace(/\[0\]$/, "")] = gl.getUniformLocation(prog, info.name);
+        }
+        const vao = gl.createVertexArray();
+        const hexToRgb = (hex) => {
+          const a = String(hex).replace("#","").padEnd(6,"0");
+          return [parseInt(a.slice(0,2),16)/255||0, parseInt(a.slice(2,4),16)/255||0, parseInt(a.slice(4,6),16)/255||0];
+        };
+        const flat = new Float32Array(MAX_COLORS * 3);
+        const src = COLORS.slice();
+        while (src.length < MAX_COLORS) src.push(src[src.length-1]);
+        for (let i = 0; i < MAX_COLORS; i++) flat.set(hexToRgb(src[i]), i*3);
+        const size = { width: 1, height: 1, ratio: 1 };
+        const pointer = { x: 0, y: 0, inside: false };
+        const mouse = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ready: false };
+        const waves = new Float32Array(MAX_WAVES * 4);
+        let waveIndex = 0, hover = 0, time = 0, swayTime = 0, grainTime = 0, introT = reduced ? 1 : 0, lastTs = 0, running = false, raf = 0, visible = true;
+
+        const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+        const draw = () => {
+          gl.viewport(0,0,canvas.width,canvas.height);
+          gl.useProgram(prog);
+          gl.bindVertexArray(vao);
+          gl.uniform2f(loc.uResolution, canvas.width, canvas.height);
+          gl.uniform1f(loc.uTime, time);
+          gl.uniform2f(loc.uMouse, mouse.x * size.ratio, (size.height - mouse.y) * size.ratio);
+          gl.uniform1f(loc.uAngle, 20 * Math.PI / 180);
+          gl.uniform1f(loc.uNoise, 0.24);
+          const fit = Math.max(1, Math.floor(size.width / 60));
+          gl.uniform1f(loc.uBlindCount, Math.max(1, Math.min(16, fit)));
+          gl.uniform1f(loc.uSpotlightRadius, 0.54);
+          gl.uniform1f(loc.uSpotlightSoftness, 1);
+          gl.uniform1f(loc.uSpotlightOpacity, 1);
+          gl.uniform1f(loc.uMirror, 0);
+          gl.uniform1f(loc.uDistort, 0);
+          gl.uniform1f(loc.uShineFlip, 0);
+          gl.uniform3fv(loc.uColors, flat);
+          gl.uniform1i(loc.uColorCount, COLORS.length);
+          gl.uniform1f(loc.uLightMode, 0);
+          gl.uniform1f(loc.uShine, 0.44);
+          gl.uniform1f(loc.uRelief, 0.5);
+          gl.uniform1f(loc.uGlow, 0.45);
+          gl.uniform1f(loc.uSway, reduced ? 0 : 0.35);
+          gl.uniform1f(loc.uSwayTime, swayTime);
+          gl.uniform1f(loc.uHover, hover * 0.6);
+          gl.uniform4fv(loc.uWaves, waves);
+          gl.uniform1f(loc.uIntro, introT);
+          gl.uniform1f(loc.uGrainTime, grainTime);
+          gl.uniform3fv(loc.uLightColor, hexToRgb("#dbeafe"));
+          gl.uniform1f(loc.uPerspective, 0);
+          gl.uniform1f(loc.uGradientShift, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.bindVertexArray(null);
+        };
+        const kick = () => {
+          if (!running && visible && !document.hidden) {
+            lastTs = 0; running = true; raf = requestAnimationFrame(tick);
+          }
+        };
+        const resize = () => {
+          size.width = Math.max(1, wrap.clientWidth);
+          size.height = Math.max(1, wrap.clientHeight);
+          size.ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          canvas.width = Math.round(size.width * size.ratio);
+          canvas.height = Math.round(size.height * size.ratio);
+          if (!mouse.ready) {
+            mouse.ready = true;
+            mouse.x = mouse.tx = size.width / 2;
+            mouse.y = mouse.ty = size.height / 2;
+          }
+          draw(); kick();
+        };
+        const tick = (ts) => {
+          raf = 0; running = false;
+          if (!visible || document.hidden) return;
+          const dt = lastTs ? clamp((ts - lastTs)/1000, 0.001, 1/20) : 1/60;
+          lastTs = ts;
+          time += dt;
+          if (!reduced) swayTime += dt;
+          grainTime = Math.floor(time * 24) * 17.13;
+          if (introT < 1) introT = Math.min(1, introT + dt / INTRO);
+          hover += ((pointer.inside ? 1 : 0) - hover) * (1 - Math.exp(-dt / 0.35));
+          if (pointer.inside) { mouse.tx = pointer.x; mouse.ty = pointer.y; }
+          else if (!reduced) {
+            mouse.tx = size.width * (0.5 + 0.22*Math.sin(swayTime*0.23) + 0.05*Math.sin(swayTime*0.61+1.3));
+            mouse.ty = size.height * (0.5 + 0.16*Math.sin(swayTime*0.31+0.7) + 0.04*Math.sin(swayTime*0.83));
+          }
+          const omega = 2.4/0.15, stiff = omega*omega, drag = 2*omega;
+          const steps = Math.max(1, Math.ceil(dt/0.008)), h = dt/steps;
+          for (let i=0;i<steps;i++) {
+            mouse.vx += (stiff*(mouse.tx-mouse.x) - drag*mouse.vx)*h;
+            mouse.vy += (stiff*(mouse.ty-mouse.y) - drag*mouse.vy)*h;
+            mouse.x += mouse.vx*h; mouse.y += mouse.vy*h;
+          }
+          for (let i=0;i<MAX_WAVES;i++) if (waves[i*4+3]>0 && time-waves[i*4+2]>WAVE_LIFE) waves[i*4+3]=0;
+          draw();
+          running = true; raf = requestAnimationFrame(tick);
+        };
+        const local = (ev) => {
+          const box = wrap.getBoundingClientRect();
+          const x = ev.clientX - box.left, y = ev.clientY - box.top;
+          return { x, y, inside: x>=0 && y>=0 && x<=box.width && y<=box.height };
+        };
+        window.addEventListener("pointermove", (ev) => {
+          const p = local(ev); pointer.x=p.x; pointer.y=p.y; pointer.inside=p.inside; if (p.inside) kick();
+        }, { passive: true });
+        window.addEventListener("pointerdown", (ev) => {
+          const p = local(ev);
+          if (!p.inside || reduced) return;
+          const i = waveIndex*4;
+          waves[i]=p.x*size.ratio; waves[i+1]=(size.height-p.y)*size.ratio; waves[i+2]=time; waves[i+3]=1;
+          waveIndex = (waveIndex+1)%MAX_WAVES; kick();
+        }, { passive: true });
+        new ResizeObserver(resize).observe(wrap);
+        new IntersectionObserver((ents) => { visible = ents.some(e=>e.isIntersecting); if (visible) kick(); }).observe(wrap);
+        document.addEventListener("visibilitychange", kick);
+        resize();
+      }
+    </script>
+  </body>
+</html>
