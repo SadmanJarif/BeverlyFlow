@@ -1,738 +1,617 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  BarChart3,
-  Briefcase,
   Check,
   ChevronDown,
-  Eye,
-  Film,
-  Image as ImageIcon,
-  Lock,
-  Megaphone,
-  Shield,
+  Code2,
+  Download,
+  FileSearch,
+  KeyRound,
+  ShieldCheck,
   Sparkles,
+  Upload,
   X,
 } from "lucide-react";
-import { BRAND, SUPPORTED_MODEL_CHIPS } from "../../shared/config";
+import { BRAND, PLANS } from "../../shared/config";
 import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
+import { TOOLS_REGISTRY } from "../../shared/tools";
+import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { SeoHead } from "../components/SeoHead";
+import { Starfield } from "../components/Starfield";
 import { ToolCard } from "../components/ToolCard";
-import PricingSection from "../components/ui/pricing-section";
+import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
 
-function HeroPlatformIcons() {
-  return (
-    <span className="inline-flex items-center align-middle mx-2 -space-x-2.5 translate-y-[-2px]">
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#FF0000] text-white ring-[3px] ring-white shadow-sm"
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-          <path d="M10 8.5v7l6-3.5-6-3.5z" />
-        </svg>
-      </span>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#1877F2] text-white ring-[3px] ring-white shadow-sm"
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-          <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.5V21h3.3z" />
-        </svg>
-      </span>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#010101] text-white ring-[3px] ring-white shadow-sm"
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-          <path d="M16.6 5.8A4.1 4.1 0 0 1 15 2.5h-2.6v11.7a2.4 2.4 0 1 1-1.7-2.3V9.2a5 5 0 1 0 4.3 5V8.6a6.7 6.7 0 0 0 3.9 1.3V7.3a4.1 4.1 0 0 1-2.3-1.5z" />
-        </svg>
-      </span>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full text-white ring-[3px] ring-white shadow-sm"
-        style={{
-          background:
-            "linear-gradient(45deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf 80%,#4f5bd5)",
-        }}
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2">
-          <rect x="4" y="4" width="16" height="16" rx="5" />
-          <circle cx="12" cy="12" r="3.5" />
-          <circle cx="17.2" cy="6.8" r="0.9" className="fill-current stroke-none" />
-        </svg>
-      </span>
-    </span>
-  );
-}
+const CODE_SNIPPETS: Record<"curl" | "js" | "python", string> = {
+  curl: `# 1. Check account & credits
+curl -s https://beverlyflow.xyz/api/v1/me \\
+  -H "Authorization: Bearer bf_your_api_key"
+
+# 2. Run a tool job (idempotent)
+curl -s -X POST https://beverlyflow.xyz/api/v1/synthid-remover \\
+  -H "Authorization: Bearer bf_your_api_key" \\
+  -H "Idempotency-Key: req_2026_001" \\
+  -H "Content-Type: application/json" \\
+  -d '{"uploadId":"up_abc123","strength":"low"}'`,
+  js: `const headers = {
+  Authorization: "Bearer bf_your_api_key",
+  "Content-Type": "application/json",
+};
+
+const me = await fetch("https://beverlyflow.xyz/api/v1/me", { headers }).then((r) => r.json());
+const job = await fetch("https://beverlyflow.xyz/api/v1/synthid-remover", {
+  method: "POST",
+  headers: { ...headers, "Idempotency-Key": "req_2026_001" },
+  body: JSON.stringify({ uploadId: "up_abc123", strength: "low" }),
+}).then((r) => r.json());`,
+  python: `import requests
+
+headers = {"Authorization": "Bearer bf_your_api_key"}
+me = requests.get("https://beverlyflow.xyz/api/v1/me", headers=headers).json()
+
+job = requests.post(
+    "https://beverlyflow.xyz/api/v1/synthid-remover",
+    headers={**headers, "Idempotency-Key": "req_2026_001"},
+    json={"uploadId": "up_abc123", "strength": "low"},
+).json()`,
+};
+
+const USE_CASES = [
+  {
+    title: "Creators & Designers",
+    description: "Ship crisp exports without bottom-right corner sparkles or bloated prompt headers.",
+    checklist: [
+      "Local browser C2PA & EXIF stripping",
+      "Mask-safe Gemini sparkle cleanup",
+      "Lossless PNG preserved for PNGs",
+    ],
+    hue: 255,
+    to: "/tools/metadata-remover",
+  },
+  {
+    title: "Studios & Agencies",
+    description: "Run repeatable batch cleanups and verify output fidelity with real PSNR/SSIM metrics.",
+    checklist: [
+      "Batch up to 10 images + ZIP archive",
+      "Real pixel-level PSNR & SSIM reports",
+      "24h automatic private file purge",
+    ],
+    hue: 189,
+    to: "/tools/batch",
+  },
+  {
+    title: "Developers & Agents",
+    description: "Automate media cleaning inside Claude Code, Cursor, Codex, or CI pipelines.",
+    checklist: [
+      "Scoped bf_ API keys with usage stats",
+      "Idempotent /api/v1/<tool> endpoints",
+      "Remote Streamable-HTTP MCP server",
+    ],
+    hue: 155,
+    to: "/mcp",
+  },
+  {
+    title: "Privacy-First Teams",
+    description: "Inspect every header locally before uploading a single byte to any server.",
+    checklist: [
+      "Read-only C2PA/XMP binary parser",
+      "Signed URLs with zero public listing",
+      "Delete account & files anytime",
+    ],
+    hue: 220,
+    to: "/tools/metadata-inspector",
+  },
+];
+
+const COMPARISON_ROWS = [
+  {
+    capability: "Strict C2PA / JUMBF / XMP header parsing",
+    bf: true,
+    manual: false,
+    metaOnly: true,
+    other: true,
+  },
+  {
+    capability: "Browser-local metadata strip (zero upload)",
+    bf: true,
+    manual: true,
+    metaOnly: true,
+    other: false,
+  },
+  {
+    capability: "Mask-composited Gemini corner sparkle fix",
+    bf: true,
+    manual: false,
+    metaOnly: false,
+    other: true,
+  },
+  {
+    capability: "Controlled diffusion pass (Low → X-High)",
+    bf: true,
+    manual: false,
+    metaOnly: false,
+    other: true,
+  },
+  {
+    capability: "Real pixel-computed PSNR & SSIM report",
+    bf: true,
+    manual: false,
+    metaOnly: false,
+    other: false,
+  },
+  {
+    capability: "Remote MCP server + scoped REST API v1",
+    bf: true,
+    manual: false,
+    metaOnly: false,
+    other: false,
+  },
+];
 
 export function HomePage() {
   const seo = SEO_PAGES["/"];
+  const [devTab, setDevTab] = useState<"curl" | "js" | "python">("curl");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [publicStats, setPublicStats] = useState<{ imagesProcessed: number; accounts: number } | null>(null);
 
-  const detectorRows = [
-    {
-      detector: "C2PA Content Credentials",
-      signal: "Signed JUMBF manifest",
-      before: "Present",
-      after: "Removed",
-    },
-    {
-      detector: "EXIF / XMP / PNG metadata",
-      signal: "Generator & prompt headers",
-      before: "Present",
-      after: "Stripped",
-    },
-    {
-      detector: "Visible corner sparkle",
-      signal: "Bottom-right AI overlay",
-      before: "Visible",
-      after: "Inpainted",
-    },
-    {
-      detector: "SynthID-class pixel signal",
-      signal: "Invisible frequency watermark",
-      before: "Embedded",
-      after: "Disrupted*",
-    },
-  ];
-
-  const sixSignals = [
-    { name: "C2PA Content Credential", sub: "Signed AI provenance manifest", status: "Removed" },
-    { name: "XMP / IPTC AI flag", sub: "Platform-readable 'AI Info' header", status: "Removed" },
-    { name: "EXIF generator block", sub: "Model & software camera tags", status: "Removed" },
-    { name: "PNG prompt text chunks", sub: "Workflow & seed metadata", status: "Removed" },
-    { name: "Visible corner sparkle", sub: "Bottom-right generator mark", status: "Inpainted" },
-    { name: "SynthID-class pixel signal", sub: "Diffusion regeneration pass", status: "Disrupted" },
-  ];
+  useEffect(() => {
+    fetch("/api/stats/public")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { imagesProcessed?: number; accounts?: number } | null) => {
+        if (d && Number(d.imagesProcessed) >= 50) {
+          setPublicStats({
+            imagesProcessed: Number(d.imagesProcessed),
+            accounts: Number(d.accounts ?? 0),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
-    <div>
+    <div className="bg-[#050814] text-slate-100">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
-      {/* 1. HERO (white + faint lavender 48px grid) */}
-      <section className="relative overflow-hidden bg-white pt-12 pb-20 sm:pt-16 sm:pb-24">
-        <div className="pointer-events-none absolute inset-0 bf-hero-grid" />
+      {/* 1. HERO — Dark Navy to Blue + Starfield + Working Dropzone + Real Before/After */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#050814] via-[#0a1330] to-[#050814] pt-12 pb-20 sm:pt-16 sm:pb-24">
+        <Starfield />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[540px] w-[960px] rounded-full opacity-45 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(108,71,255,0.42) 0%, rgba(37,99,235,0.28) 45%, transparent 72%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(148,163,184,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.5) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
 
-        <div className="relative mx-auto max-w-[1152px] px-4 sm:px-6 text-center">
-          <p className="text-[14px] font-semibold text-[#0d0d0d]">
-            {seo.eyebrow}
-          </p>
-
-          <h1 className="mt-3 mx-auto max-w-[900px] text-display text-[#0d0d0d]">
-            Stop Platforms <HeroPlatformIcons /> Flagging Your AI Images &amp; Videos
-          </h1>
-
-          <p className="mt-4 mx-auto max-w-[660px] text-lead">
-            Strip <strong className="font-semibold text-[#0d0d0d]">C2PA Content Credentials</strong>{" "}
-            in your browser and run low-strength diffusion regeneration to disrupt invisible AI
-            watermarks like <strong className="font-semibold text-[#0d0d0d]">SynthID</strong>.
-          </p>
-
-          <div className="mt-10">
-            <ToolCard mediaTabs={["image", "video", "audio"]} />
-          </div>
-
-          {/* Model chips */}
-          <div className="mt-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a8a93]">
-              Built for exports from
-            </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              {SUPPORTED_MODEL_CHIPS.map((chip) => (
-                <span
-                  key={chip.name}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#ebebeb] bg-[#faf9ff] px-3 py-1.5 text-[12px] text-[#0d0d0d] shadow-hairline"
-                >
-                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#f2efff] text-[10px] font-bold text-[#6c47ff]">
-                    {chip.mark}
-                  </span>
-                  <span className={chip.bold ? "font-semibold" : "font-medium"}>{chip.name}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. WHAT'S HIDDEN INSIDE (tint) */}
-      <section className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[680px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              What&apos;s hidden inside
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              The markers that survive a simple crop.
-            </h2>
-            <p className="mt-3 text-body text-[#6b6b73]">
-              Erasing a corner logo cleans what people see. Platforms inspect two deeper layers
-              before publishing your file.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8a8a93]">
-                PIXELS · SYNTHID-CLASS
-              </p>
-              <div className="mt-3 flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                <Eye className="h-4 w-4" />
-              </div>
-              <h3 className="mt-4 text-heading text-[#0d0d0d]">
-                An invisible pattern woven into pixels.
-              </h3>
-              <p className="mt-2 text-small text-[#6b6b73]">
-                Invisible watermarks live across spatial frequencies rather than file headers, so
-                re-saving or cropping leaves them behind. BeverlyFlow runs a controlled diffusion
-                regeneration pass to disrupt those patterns.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8a8a93]">
-                METADATA · C2PA &amp; XMP
-              </p>
-              <div className="mt-3 flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                <Shield className="h-4 w-4" />
-              </div>
-              <h3 className="mt-4 text-heading text-[#0d0d0d]">
-                A provenance record attached to the file.
-              </h3>
-              <p className="mt-2 text-small text-[#6b6b73]">
-                Generators embed signed C2PA JUMBF boxes, XMP packets, and EXIF tags that travel
-                with your image across apps. BeverlyFlow parses real binary chunks and strips them
-                cleanly in your browser.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-2xl border border-[#ebebeb] bg-white px-5 py-4 shadow-hairline">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#6c47ff] text-white">
-              <Check className="h-4 w-4" />
+        <div className="relative z-10 mx-auto max-w-6xl px-5">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-semibold text-[#c4b5fd] backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-[#38bdf8]" />
+              C2PA Strip · Sparkle Remover · SynthID Pass · REST API &amp; MCP
             </span>
-            <p className="text-[14px] text-[#6b6b73]">
-              <strong className="font-semibold text-[#0d0d0d]">
-                One workflow for headers, visible marks, and pixel signals.
-              </strong>{" "}
-              Strip C2PA locally for free, or run a full diffusion pass to disrupt invisible
-              watermarks.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      {/* 3. BEFORE & AFTER — DETECTOR REPORT WINDOW (white) */}
-      <section className="border-t border-[#ebebeb] bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-[1000px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              Before &amp; after
+            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06] text-white text-balance">
+              Clean AI traces from your images.{" "}
+              <span className="bg-gradient-to-r from-[#a5b4fc] via-[#c4b5fd] to-[#38bdf8] bg-clip-text text-transparent">
+                In seconds.
+              </span>
+            </h1>
+
+            <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              Inspect and strip C2PA, XMP, and EXIF metadata locally in your browser, clean visible
+              bottom-right Gemini sparkles, and run controlled Cloudflare Workers AI regeneration to
+              disrupt invisible SynthID-class watermarks.
             </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              What automated checkers inspect in your file.
-            </h2>
-            <p className="mt-3 text-body text-[#6b6b73]">
-              Compare an untouched AI export against a BeverlyFlow cleaned output across each
-              layer.
-            </p>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/tools"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-6 text-sm font-semibold text-white shadow-lg shadow-[#6c47ff]/30 hover:opacity-95 transition-opacity"
+              >
+                Explore All Tools
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/api"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+              >
+                <Code2 className="h-4 w-4 text-[#38bdf8]" />
+                REST API &amp; MCP
+              </Link>
+            </div>
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-2xl border border-[#ebebeb] bg-white shadow-card-raised">
-            <div className="flex items-center gap-2 border-b border-[#ebebeb] bg-[#faf9ff] px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-              <span className="ml-2 font-mono text-[11px] text-[#8a8a93]">
-                detector-report · your_file.png
+          {/* Working Drop Zone */}
+          <div className="mt-10 text-[#0d0d0d]">
+            <ToolCard mediaTabs={["image"]} />
+          </div>
+
+          {/* Real Sample Before/After Slider */}
+          <div className="mt-14 mx-auto max-w-4xl rounded-3xl border border-white/12 bg-[#090f24]/90 p-5 sm:p-7 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#9e7aff]">
+                  Real Pipeline Sample
+                </p>
+                <h2 className="text-lg font-semibold text-white">
+                  Drag or use arrow keys to inspect Original vs. Cleaned output
+                </h2>
+              </div>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-mono text-slate-300">
+                Generated with BeverlyFlow pipeline
               </span>
             </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-[#ebebeb] bg-[#faf9ff] text-[11px] font-semibold uppercase tracking-wider text-[#8a8a93]">
-                    <th className="py-3 px-5">Layer / Check</th>
-                    <th className="py-3 px-4">Signal</th>
-                    <th className="py-3 px-4">Original file</th>
-                    <th className="py-3 px-5">After BeverlyFlow</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ebebeb]">
-                  {detectorRows.map((row) => (
-                    <tr key={row.detector}>
-                      <td className="py-3.5 px-5 font-semibold text-[#0d0d0d]">{row.detector}</td>
-                      <td className="py-3.5 px-4 text-[#6b6b73]">{row.signal}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#fecaca] bg-[#fef2f2] px-2.5 py-0.5 text-[12px] font-semibold text-[#b91c1c]">
-                          ✕ {row.before}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-5">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-2.5 py-0.5 text-[12px] font-semibold text-[#15803d]">
-                          ✓ {row.after}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ebebeb] bg-[#faf9ff] px-5 py-3 text-[11px] text-[#8a8a93]">
-              <span>* {BRAND.honestDisclaimer}</span>
-              <span className="font-mono">PNG output preserved for PNGs</span>
-            </div>
+            <BeforeAfterSlider
+              beforeSrc="/demo-before.webp"
+              afterSrc="/demo-after.webp"
+              beforeLabel="Original"
+              afterLabel="BeverlyFlow Cleaned"
+            />
+            <p className="mt-3 text-center text-[11.5px] text-slate-400">
+              {BRAND.honestDisclaimer}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* 4. YOU MADE IT (tint, 2-col) */}
-      <section className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-2.5">
-            {sixSignals.map((sig) => (
-              <div
-                key={sig.name}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ebebeb] bg-white px-4 py-3.5 shadow-hairline"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-[#0d0d0d] truncate">{sig.name}</p>
-                    <p className="text-[12px] text-[#8a8a93] truncate">{sig.sub}</p>
-                  </div>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
-                  ✓ {sig.status}
-                </span>
-              </div>
-            ))}
+      {/* Conditional Trust Strip — ONLY rendered if D1 has real volume >= 50 */}
+      {publicStats && (
+        <section className="border-y border-white/10 bg-[#070c1e] py-6">
+          <div className="mx-auto max-w-5xl px-5 flex flex-wrap items-center justify-center gap-10 text-center">
+            <div>
+              <p className="text-2xl font-bold font-mono text-white">
+                {publicStats.imagesProcessed.toLocaleString()}+
+              </p>
+              <p className="text-xs text-slate-400">Real images processed on D1</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold font-mono text-white">
+                {publicStats.accounts.toLocaleString()}+
+              </p>
+              <p className="text-xs text-slate-400">Registered accounts</p>
+            </div>
           </div>
+        </section>
+      )}
 
-          <div className="lg:col-span-6 space-y-4">
-            <span className="inline-flex rounded-full border border-[#e7e1ff] bg-[#f2efff] px-3 py-1 text-[12px] font-semibold text-[#6c47ff]">
-              You made it
+      {/* 2. HOW IT WORKS — 4 Steps */}
+      <section className="border-t border-white/10 bg-[#050814] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
+              How It Works
             </span>
-            <h2 className="text-title text-left text-[#0d0d0d]">
-              You generated it. Ship clean assets without noisy headers.
+            <h2 className="mt-2.5 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Four transparent steps from upload to clean export
             </h2>
-            <p className="text-body text-[#6b6b73]">
-              Modern creative teams use AI generation and generative edits every day for mockups,
-              campaigns, and personal work. BeverlyFlow strips bloated C2PA/XMP containers locally
-              and runs a controlled pixel pass when you need deeper cleanup.
-            </p>
-            <div className="pt-2">
-              <a
-                href="#tool"
-                className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#6c47ff] px-5 text-[15px] font-semibold text-white hover:bg-[#5a36e6] transition-colors"
-              >
-                Clean my file
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. THE WHOLE PICTURE BENTO (white) */}
-      <section className="border-t border-[#ebebeb] bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              The whole picture
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              Inspect first. Clean with precision.
-            </h2>
-            <p className="mt-3 text-body text-[#6b6b73]">
-              Every file passes through a transparent local inspection before any pixel pass runs.
-            </p>
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-[24px] border border-[#ebebeb] bg-white shadow-hairline">
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#ebebeb]">
-              {/* Cell A: Dot matrix */}
-              <div className="p-6 sm:p-8">
-                <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6c47ff]">
-                  <Eye className="h-3.5 w-3.5" /> Read across platforms
-                </p>
-                <h3 className="mt-2 text-heading text-[#0d0d0d]">
-                  Automated checks inspect headers and pixels.
-                </h3>
-                <div className="relative mt-6 rounded-2xl border border-[#ebebeb] bg-[#faf9ff] p-5">
-                  <div className="grid grid-cols-12 gap-2.5">
-                    {Array.from({ length: 48 }).map((_, i) => {
-                      const active = i === 14 || i === 27 || i === 33 || i === 41;
-                      return (
-                        <span
-                          key={i}
-                          className={`mx-auto rounded-full ${
-                            active
-                              ? "h-2.5 w-2.5 bg-[#6c47ff] animate-pulse"
-                              : "h-1.5 w-1.5 bg-[#d9d4ee]"
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#e7e1ff] bg-white px-3 py-1 text-[11px] font-semibold text-[#0d0d0d] shadow-hairline">
-                    <span className="h-2 w-2 rounded-full bg-[#6c47ff]" />
-                    Checked on Instagram, TikTok &amp; YouTube
-                  </div>
-                </div>
-              </div>
-
-              {/* Cell B: Mini scan chat */}
-              <div className="bg-[#faf9ff] p-6 sm:p-8">
-                <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6c47ff]">
-                  <Shield className="h-3.5 w-3.5" /> Local credential verification
-                </p>
-                <h3 className="mt-2 text-heading text-[#0d0d0d]">
-                  Verify C2PA &amp; XMP before you export.
-                </h3>
-                <div className="mt-6 space-y-3">
-                  <p className="font-mono text-[11px] text-[#8a8a93]">Browser credential scan</p>
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm border border-[#ebebeb] bg-white px-4 py-3 text-[13px] text-[#0d0d0d] shadow-hairline">
-                    Parsing PNG caBX, iTXt XML:com.adobe.xmp, and JPEG APP11 JUMBF…
-                  </div>
-                  <div className="ml-auto inline-flex items-center gap-1.5 rounded-2xl rounded-tr-sm bg-[#6c47ff] px-4 py-2.5 text-[13px] font-medium text-white shadow-hairline">
-                    Metadata stripped · pixel pass ready ✓
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Cell C: Full-width pipeline chart */}
-            <div className="border-t border-[#ebebeb] p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6c47ff]">
-                    <BarChart3 className="h-3.5 w-3.5" /> Multi-stage cleaning pipeline
-                  </p>
-                  <h3 className="mt-1 text-heading text-[#0d0d0d]">
-                    From tagged export to clean deliverable.{" "}
-                    <span className="font-normal text-[#6b6b73]">
-                      Metadata stripped, signal disrupted.
-                    </span>
-                  </h3>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#bbf7d0] bg-[#ecfdf3] px-3 py-1 text-[12px] font-semibold text-[#15803d]">
-                  ✓ C2PA removed
-                </span>
-              </div>
-
-              <div className="mt-6">
-                <svg viewBox="0 0 800 160" className="w-full h-36">
-                  <defs>
-                    <linearGradient id="bfArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6c47ff" stopOpacity="0.24" />
-                      <stop offset="100%" stopColor="#6c47ff" stopOpacity="0.01" />
-                    </linearGradient>
-                  </defs>
-                  <line x1="0" y1="30" x2="800" y2="30" stroke="#ebebeb" strokeDasharray="4 4" />
-                  <line x1="0" y1="80" x2="800" y2="80" stroke="#ebebeb" strokeDasharray="4 4" />
-                  <line x1="0" y1="130" x2="800" y2="130" stroke="#ebebeb" />
-                  <path
-                    d="M 10 26 C 140 28, 240 52, 360 88 C 480 120, 620 128, 790 128 L 790 130 L 10 130 Z"
-                    fill="url(#bfArea)"
-                  />
-                  <path
-                    d="M 10 26 C 140 28, 240 52, 360 88 C 480 120, 620 128, 790 128"
-                    fill="none"
-                    stroke="#6c47ff"
-                    strokeWidth="3"
-                  />
-                  <path
-                    d="M 10 42 C 130 42, 220 115, 340 128 L 790 128"
-                    fill="none"
-                    stroke="#9e7aff"
-                    strokeWidth="2.5"
-                    strokeDasharray="6 4"
-                  />
-                  <circle cx="790" cy="128" r="5" fill="#6c47ff" />
-                </svg>
-                <div className="mt-1 flex items-center justify-between font-mono text-[11px] text-[#8a8a93]">
-                  <span>Original</span>
-                  <span>Scan</span>
-                  <span>Strip C2PA</span>
-                  <span>Inpaint</span>
-                  <span>Regenerate</span>
-                  <span>Export</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. HOW IT WORKS #how (white) */}
-      <section id="how" className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              How it works
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              Four steps from raw export to clean file.
-            </h2>
-            <p className="mt-3 text-body text-[#6b6b73]">
-              Scan and strip C2PA locally in your browser. Sign in for 3 free credits when you want
-              a full diffusion pass.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
-                num: "01",
-                title: "Drop or paste your file",
-                desc: "Load up to 10 PNG, JPEG, or WebP images straight into the local browser inspector.",
+                step: "01",
+                icon: Upload,
+                title: "Upload",
+                desc: "Drop, paste, or select PNG, JPG, or WebP up to 15 MB (or up to 10 files in a batch).",
               },
               {
-                num: "02",
-                title: "Inspect real chunks",
-                desc: "We parse PNG caBX/iTXt, JPEG APP11 JUMBF, and EXIF/XMP headers locally without uploading.",
+                step: "02",
+                icon: FileSearch,
+                title: "Validate",
+                desc: "Your browser inspects real C2PA caBX/JUMBF boxes, XMP packets, EXIF tags, and corner sparkles locally.",
               },
               {
-                num: "03",
-                title: "Strip or regenerate",
-                desc: "Remove C2PA free in-browser, or run mask-safe inpainting and diffusion regeneration on Workers AI.",
+                step: "03",
+                icon: ShieldCheck,
+                title: "Clean",
+                desc: "Strip headers locally for free, or run mask-safe sparkle cleanup and Workers AI diffusion regeneration.",
               },
               {
-                num: "04",
-                title: "Compare & download",
-                desc: "Inspect before/after with 2x zoom and save full-resolution PNG (preserved for PNG inputs) or JPG.",
+                step: "04",
+                icon: Download,
+                title: "Download",
+                desc: "Compare before/after, verify real PSNR/SSIM if desired, and export PNG, JPG, or a batch ZIP.",
               },
             ].map((s) => (
               <div
-                key={s.num}
-                className="rounded-2xl border border-[#ebebeb] bg-white p-5 shadow-hairline"
+                key={s.step}
+                className="rounded-2xl border border-white/10 bg-[#090f24] p-6 space-y-3"
               >
-                <span className="font-mono text-[12px] font-semibold text-[#6c47ff]">{s.num}</span>
-                <h3 className="mt-3 text-[16px] font-bold text-[#0d0d0d]">{s.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#6b6b73]">{s.desc}</p>
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6c47ff]/20 text-[#c4b5fd]">
+                    <s.icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-xs text-slate-500">{s.step}</span>
+                </div>
+                <h3 className="text-base font-semibold text-white">{s.title}</h3>
+                <p className="text-xs leading-relaxed text-slate-400">{s.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. PRICING SECTION (Redesigned Motion + NumberFlow + NOWPayments) */}
-      <PricingSection compact redirectAfterLogin="/pricing" />
-
-      {/* 8. UNDER THE HOOD (tint) */}
-      <section className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              Under the hood
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              Built for clean files, not guesswork.
-            </h2>
+      {/* 3. TOOLS GRID — GlowCards */}
+      <section className="border-t border-white/10 bg-gradient-to-b from-[#070d20] to-[#050814] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
+                Tool Suite
+              </span>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                Every image utility in one honest workflow
+              </h2>
+            </div>
+            <Link
+              to="/tools"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#a5b4fc] hover:text-white"
+            >
+              View all 10 tools <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                <Film className="h-4 w-4" />
-              </div>
-              <h3 className="mt-4 text-[17px] font-bold text-[#0d0d0d]">Batch &amp; API ready</h3>
-              <p className="mt-1.5 text-[13px] text-[#6b6b73]">
-                Process up to 10 images in the browser or wire automated runs via /api/v1 and MCP.
-              </p>
-              <div className="mt-5 rounded-xl border border-[#ebebeb] bg-[#faf9ff] p-3">
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <div
-                      key={n}
-                      className="flex h-10 items-center justify-center rounded-lg bg-[#6c47ff]/15 text-[#6c47ff]"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-[#8a8a93]">batch 1–10</span>
-                  <span className="font-semibold text-[#15803d]">ZIP export</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                <Lock className="h-4 w-4" />
-              </div>
-              <h3 className="mt-4 text-[17px] font-bold text-[#0d0d0d]">Browser-first privacy</h3>
-              <p className="mt-1.5 text-[13px] text-[#6b6b73]">
-                Credential scans and C2PA stripping run locally. Server jobs use private signed
-                storage with 24h auto-purge.
-              </p>
-              <div className="mt-5 flex flex-col items-center justify-center rounded-xl border border-[#ebebeb] bg-[#faf9ff] py-4 px-3 gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f2efff] text-[#6c47ff]">
-                  <Lock className="h-4 w-4" />
-                </span>
-                <div className="flex flex-wrap justify-center gap-1.5 text-[11px] font-medium text-[#6b6b73]">
-                  <span className="rounded-full bg-white border border-[#ebebeb] px-2.5 py-0.5">
-                    Local scan
-                  </span>
-                  <span className="rounded-full bg-white border border-[#ebebeb] px-2.5 py-0.5">
-                    Signed URLs
-                  </span>
-                  <span className="rounded-full bg-white border border-[#ebebeb] px-2.5 py-0.5">
-                    24h purge
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                <ImageIcon className="h-4 w-4" />
-              </div>
-              <h3 className="mt-4 text-[17px] font-bold text-[#0d0d0d]">
-                Format &amp; resolution preserved
-              </h3>
-              <p className="mt-1.5 text-[13px] text-[#6b6b73]">
-                PNG inputs export as PNG. Outputs upscale cleanly back to your original dimensions.
-              </p>
-              <div className="mt-5 rounded-xl border border-[#ebebeb] bg-[#faf9ff] p-3">
-                <div className="relative h-14 overflow-hidden rounded-lg bg-gradient-to-r from-[#6c47ff] to-[#9e7aff] flex items-center justify-between px-3 text-[10px] font-semibold text-white">
-                  <span className="rounded bg-black/25 px-1.5 py-0.5">Original</span>
-                  <span className="h-full w-0.5 bg-white/80" />
-                  <span className="rounded bg-white/25 px-1.5 py-0.5">Cleaned</span>
-                </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-[#8a8a93]">PNG → PNG</span>
-                  <span className="font-semibold text-[#15803d]">Aspect locked</span>
-                </div>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {TOOLS_REGISTRY.map((t, idx) => (
+              <GlowCard
+                key={t.slug}
+                to={t.path}
+                title={t.name}
+                description={t.shortDesc}
+                checklist={t.checklist}
+                hue={GLOW_HUES[idx % GLOW_HUES.length]}
+                creditLabel={t.creditLabel}
+                comingSoon={t.status === "coming_soon"}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 9. WHO IT'S FOR (white) */}
-      <section className="border-t border-[#ebebeb] bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[660px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              Who it&apos;s for
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              For creators and teams who own their assets.
+      {/* 4. USE CASES — GlowCards */}
+      <section className="border-t border-white/10 bg-[#050814] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
+              Use Cases
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Built for creators, studios, and engineering teams
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              {
-                icon: Briefcase,
-                title: "Client & studio deliverables",
-                desc: "Ship clean campaign visuals and mockups without bloated C2PA blocks or distracting corner overlays.",
-              },
-              {
-                icon: Megaphone,
-                title: "Creators & social publishers",
-                desc: "Inspect exports before uploading to Instagram, TikTok, or YouTube so you know exactly what headers are attached.",
-              },
-              {
-                icon: ImageIcon,
-                title: "Developers & automation teams",
-                desc: "Wire BeverlyFlow into CI scripts or Claude Code, Codex, and Cursor via our REST API and MCP server.",
-              },
-            ].map((item) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {USE_CASES.map((u) => (
+              <GlowCard
+                key={u.title}
+                to={u.to}
+                title={u.title}
+                description={u.description}
+                checklist={u.checklist}
+                hue={u.hue}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. DEVELOPERS — API + MCP Tabbed Snippet */}
+      <section className="border-t border-white/10 bg-[#070c1e] py-20">
+        <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
+              Developers · API &amp; MCP
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Automate cleaning from code or AI coding agents
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-300">
+              Mint scoped <code className="text-[#c4b5fd]">bf_</code> API keys in your dashboard,
+              call idempotent <code className="text-[#c4b5fd]">/api/v1/&lt;tool&gt;</code> endpoints,
+              or connect our remote Streamable-HTTP MCP server to Claude, Cursor, VS Code, Windsurf,
+              Cline, and Zed.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                to="/dashboard#api-keys"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-sm font-semibold text-white hover:bg-[#5a36e6]"
+              >
+                <KeyRound className="h-4 w-4" /> Get your API key
+              </Link>
+              <Link
+                to="/mcp"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                MCP Setup
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 rounded-2xl border border-white/12 bg-[#040711] overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+              <div className="inline-flex gap-1">
+                {(["curl", "js", "python"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setDevTab(t)}
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold uppercase transition-colors cursor-pointer ${
+                      devTab === t
+                        ? "bg-[#6c47ff] text-white"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {t === "js" ? "JavaScript" : t}
+                  </button>
+                ))}
+              </div>
+              <a href="/docs" className="text-xs font-medium text-[#a5b4fc] hover:underline">
+                OpenAPI Docs →
+              </a>
+            </div>
+            <pre className="overflow-x-auto p-5 text-[12.5px] leading-relaxed font-mono text-indigo-100">
+              <code>{CODE_SNIPPETS[devTab]}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. FACTUAL COMPARISON TABLE */}
+      <section className="border-t border-white/10 bg-[#050814] py-20">
+        <div className="mx-auto max-w-5xl px-5">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
+              Factual Comparison
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              How BeverlyFlow compares to common workflows
+            </h2>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#090f24]">
+            <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
+              <thead className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="py-3.5 px-5">Capability</th>
+                  <th className="py-3.5 px-4 text-[#c4b5fd]">BeverlyFlow</th>
+                  <th className="py-3.5 px-4">Manual / Screenshot</th>
+                  <th className="py-3.5 px-4">Metadata-only tools</th>
+                  <th className="py-3.5 px-4">Generic web tools</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.07]">
+                {COMPARISON_ROWS.map((r) => (
+                  <tr key={r.capability}>
+                    <td className="py-3.5 px-5 font-medium text-slate-200">{r.capability}</td>
+                    {[r.bf, r.manual, r.metaOnly, r.other].map((val, idx) => (
+                      <td key={idx} className="py-3.5 px-4">
+                        {val ? (
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#6c47ff]/25 text-[#c4b5fd]">
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                        ) : (
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/5 text-slate-500">
+                            <X className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. PRICING TEASER — 3 Real Plans from Config */}
+      <section className="border-t border-white/10 bg-[#070c1e] py-20">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#9e7aff]">
+              Pricing
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Start free with 3 credits. Scale when you need volume.
+            </h2>
+            <p className="mt-3 text-sm text-slate-400">
+              Transparent monthly and yearly plans via NOWPayments crypto, with a $1 1-day trial on every tier.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {PLANS.slice(0, 3).map((plan) => (
               <div
-                key={item.title}
-                className="rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline"
+                key={plan.id}
+                className={`rounded-2xl border p-6 flex flex-col justify-between ${
+                  plan.featured
+                    ? "border-[#6c47ff] bg-[#0e1534] shadow-[0_20px_50px_-24px_rgba(108,71,255,0.45)]"
+                    : "border-white/10 bg-[#090f24]"
+                }`}
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#f2efff] text-[#6c47ff]">
-                  <item.icon className="h-5 w-5" />
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+                    {plan.featured && (
+                      <span className="rounded-full bg-[#6c47ff] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        Popular
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-slate-400">{plan.description}</p>
+                  <div className="mt-4 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-bold text-white">${plan.monthlyUsd}</span>
+                    <span className="text-xs text-slate-400">/month (${plan.yearlyTotalUsd}/yr)</span>
+                  </div>
+                  <p className="mt-1 text-xs font-mono text-[#c4b5fd]">
+                    {plan.credits.toLocaleString()} credits / month
+                  </p>
+                  <ul className="mt-5 space-y-2 text-xs text-slate-300">
+                    {plan.features.slice(0, 4).map((f) => (
+                      <li key={f} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 text-[#38bdf8] shrink-0" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="mt-4 text-[17px] font-bold text-[#0d0d0d]">{item.title}</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#6b6b73]">{item.desc}</p>
+                <Link
+                  to="/pricing"
+                  className={`mt-6 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                    plan.featured
+                      ? "bg-[#6c47ff] text-white hover:bg-[#5a36e6]"
+                      : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
+                  }`}
+                >
+                  Choose {plan.name} <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 10. SEO ARTICLE #what (tint) */}
-      <section id="what" className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
-        <article className="mx-auto max-w-[700px] px-4 sm:px-6 space-y-8 text-[15px] leading-[1.75] text-[#6b6b73]">
-          <div>
-            <h2 className="text-[28px] font-bold tracking-tight text-[#0d0d0d]">
-              What Are SynthID &amp; C2PA Content Credentials?
+      {/* 8. FAQ ACCORDION */}
+      <section className="border-t border-white/10 bg-[#050814] py-20">
+        <div className="mx-auto max-w-3xl px-5">
+          <div className="text-center mb-10">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#38bdf8]">
+              FAQ
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Honest answers before you upload
             </h2>
-            <p className="mt-3">
-              Modern AI generators mark outputs in two distinct ways. First, container metadata
-              standards like <strong className="text-[#0d0d0d]">C2PA Content Credentials</strong>{" "}
-              (stored in PNG <code className="font-mono text-[13px]">caBX</code> boxes or JPEG{" "}
-              <code className="font-mono text-[13px]">APP11</code> JUMBF segments), XMP packets,
-              and EXIF fields attach structured claims describing which model created or edited the
-              file.
-            </p>
-            <p className="mt-3">
-              Second, invisible watermarking systems like{" "}
-              <strong className="text-[#0d0d0d]">SynthID</strong> embed statistical patterns
-              directly across pixel frequencies. Because those signals live inside the image data
-              itself rather than file headers, standard re-exports or crops do not remove them.
-            </p>
           </div>
 
-          <div>
-            <h2 className="text-[24px] font-bold tracking-tight text-[#0d0d0d]">
-              How BeverlyFlow Approaches Both Layers Honestly
-            </h2>
-            <p className="mt-3">
-              For metadata, BeverlyFlow parses real binary chunks locally in your browser (without
-              false positives from generic PNG text chunks) and strips every C2PA, XMP, and EXIF
-              header by re-encoding clean pixels—preserving PNG format for PNG inputs.
-            </p>
-            <p className="mt-3">
-              For invisible pixel watermarks, BeverlyFlow runs a controlled Cloudflare Workers AI
-              diffusion regeneration pass designed to disrupt SynthID-class statistical signals
-              while keeping your subject and composition faithful. Because watermarking schemes and
-              detectors evolve continuously,{" "}
-              <strong className="text-[#0d0d0d]">
-                removal of invisible signals is best-effort and never guaranteed
-              </strong>
-              . Always keep your original file and comply with applicable disclosure rules.
-            </p>
-          </div>
-        </article>
-      </section>
-
-      {/* 11. FAQ #faq (white) */}
-      <section id="faq" className="border-t border-[#ebebeb] bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-[760px] px-4 sm:px-6">
-          <h2 className="text-title text-center text-[#0d0d0d] mb-10">
-            Frequently Asked Questions
-          </h2>
-          <div className="divide-y divide-[#ebebeb] border-t border-b border-[#ebebeb]">
-            {HOME_FAQS.map((faq, idx) => {
-              const open = openFaq === idx;
+          <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#090f24]">
+            {HOME_FAQS.slice(0, 10).map((faq, i) => {
+              const open = openFaq === i;
               return (
-                <div key={faq.question} className="py-4">
+                <div key={faq.question}>
                   <button
                     type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white cursor-pointer"
                   >
-                    <span className="text-[15px] font-semibold text-[#0d0d0d]">
-                      {faq.question}
-                    </span>
+                    <span>{faq.question}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#8a8a93] transition-transform duration-150 ${
-                        open ? "rotate-180 text-[#6c47ff]" : ""
+                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                        open ? "rotate-180 text-[#9e7aff]" : ""
                       }`}
                     />
                   </button>
                   {open && (
-                    <p className="mt-2.5 pr-6 text-[14px] leading-relaxed text-[#6b6b73]">
+                    <p className="px-5 pb-4 text-xs sm:text-sm leading-relaxed text-slate-300">
                       {faq.answer}
                     </p>
                   )}
@@ -743,29 +622,29 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 12. FINAL CTA BAND (tint) */}
-      <section className="border-t border-[#ebebeb] bg-[#faf9ff] py-20 text-center">
-        <div className="mx-auto max-w-[680px] px-4 sm:px-6">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6c47ff]">
-            CLEAN
-          </p>
-          <h2 className="mt-2 text-display text-[#0d0d0d]">
-            Your content.
-            <br />
-            <span className="text-brand-gradient">No hidden headers.</span>
+      {/* 9. FINAL CTA */}
+      <section className="border-t border-white/10 bg-gradient-to-b from-[#070d22] to-[#050814] py-20">
+        <div className="mx-auto max-w-4xl px-5 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            Ready to clean your next export?
           </h2>
-          <p className="mt-4 text-body text-[#6b6b73]">
-            Drop an image to inspect C2PA metadata free in your browser. New accounts start with 3
-            free credits—no card needed.
+          <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+            Inspect C2PA headers free in your browser or create an account for 3 free credits—no
+            credit card required.
           </p>
-          <div className="mt-7">
-            <a
-              href="#tool"
-              className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#6c47ff] px-6 text-[15px] font-semibold text-white hover:bg-[#5a36e6] transition-colors"
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/signup"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-7 text-sm font-semibold text-white shadow-lg shadow-[#6c47ff]/30 hover:opacity-95"
             >
-              Clean your file now
-              <ArrowRight className="h-4 w-4" />
-            </a>
+              Get started free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/tools"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              Browse all tools
+            </Link>
           </div>
         </div>
       </section>

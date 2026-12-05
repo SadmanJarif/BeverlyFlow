@@ -182,6 +182,8 @@ export const apiKeys = sqliteTable(
     name: text("name").notNull(),
     prefix: text("prefix").notNull(),
     keyHash: text("key_hash").notNull().unique(),
+    scopes: text("scopes").notNull().default('["*"]'),
+    requestCount: integer("request_count").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     lastUsedAt: integer("last_used_at", { mode: "timestamp" }),
     revokedAt: integer("revoked_at", { mode: "timestamp" }),
@@ -230,6 +232,8 @@ export const v1Removals = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     uploadId: text("upload_id"),
+    tool: text("tool").notNull().default("synthid-remover"),
+    idempotencyKey: text("idempotency_key"),
     status: text("status").notNull(), // queued | running | succeeded | failed | expired
     fundingState: text("funding_state").notNull().default("reserved"), // reserved | charged | refunded
     credits: integer("credits").notNull().default(5),

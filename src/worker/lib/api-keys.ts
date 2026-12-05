@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { ApiKeyRow } from "../../shared/types";
 import type { AppDb } from "../db";
 import { apiKeys, users } from "../db/schema";
@@ -23,6 +23,15 @@ export function generateRawApiKey(): { rawKey: string; prefix: string } {
   return { rawKey, prefix };
 }
 
+function parseScopes(raw?: string | null): string[] {
+  try {
+    const arr = JSON.parse(raw || '["*"]');
+    return Array.isArray(arr) && arr.length > 0 ? arr.map(String) : ["*"];
+  } catch {
+    return ["*"];
+  }
+}
+
 export async function listUserApiKeys(db: AppDb, userId: string): Promise<ApiKeyRow[]> {
   const rows = await db
     .select()
@@ -34,6 +43,8 @@ export async function listUserApiKeys(db: AppDb, userId: string): Promise<ApiKey
     id: r.id,
     name: r.name,
     prefix: r.prefix,
+    scopes: parseScopes(r.scopes),
+    requestCount: Number(r.requestCount ?? 0),
     createdAt: r.createdAt.toISOString(),
     lastUsedAt: r.lastUsedAt ? r.lastUsedAt.toISOString() : null,
   }));
@@ -42,12 +53,14 @@ export async function listUserApiKeys(db: AppDb, userId: string): Promise<ApiKey
 export async function createUserApiKey(
   db: AppDb,
   userId: string,
-  name: string
+  name: string,
+  scopes: string[] = ["*"]
 ): Promise<{ key: ApiKeyRow; rawKey: string }> {
   const { rawKey, prefix } = generateRawApiKey();
   const keyHash = await sha256Hex(rawKey);
   const id = crypto.randomUUID();
   const now = new Date();
+  const cleanScopes = scopes.length > 0 ? scopes : ["*"];
 
   await db.insert(apiKeys).values({
     id,
@@ -55,6 +68,8 @@ export async function createUserApiKey(
     name,
     prefix,
     keyHash,
+    scopes: JSON.stringify(cleanScopes),
+    requestCount: 0,
     createdAt: now,
     lastUsedAt: null,
     revokedAt: null,
@@ -66,6 +81,8 @@ export async function createUserApiKey(
       id,
       name,
       prefix,
+      scopes: cleanScopes,
+      requestCount: 0,
       createdAt: now.toISOString(),
       lastUsedAt: null,
     },
@@ -80,6 +97,7 @@ export async function authenticateBearerApiKey(
   email: string;
   name: string;
   keyId: string;
+  scopes: string[];
 } | null> {
   if (!authHeader) return null;
   const match = authHeader.match(/^Bearer\s+(bf_[a-f0-9]{16,})$/i);
@@ -93,6 +111,7 @@ export async function authenticateBearerApiKey(
       keyId: apiKeys.id,
       userId: apiKeys.userId,
       revokedAt: apiKeys.revokedAt,
+      scopes: apiKeys.scopes,
       email: users.email,
       name: users.name,
       banned: users.banned,
@@ -106,10 +125,12 @@ export async function authenticateBearerApiKey(
   if (!row || row.revokedAt) return null;
   if (row.banned && row.role !== "owner") return null;
 
-  // Update last_used_at asynchronously
   await db
     .update(apiKeys)
-    .set({ lastUsedAt: new Date() })
+    .set({
+      lastUsedAt: new Date(),
+      requestCount: sql`${apiKeys.requestCount} + 1`,
+    })
     .where(eq(apiKeys.id, row.keyId))
     .catch(() => {});
 
@@ -118,5 +139,6 @@ export async function authenticateBearerApiKey(
     email: row.email,
     name: row.name,
     keyId: row.keyId,
+    scopes: parseScopes(row.scopes),
   };
 }

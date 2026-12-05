@@ -16,6 +16,7 @@ interface V1Variables {
     email: string;
     name: string;
     keyId: string;
+    scopes?: string[];
   };
 }
 
@@ -732,4 +733,93 @@ v1Routes.get("/removals/:id/result", async (c) => {
   headers.set("Content-Type", row.outputMime || obj.contentType);
   headers.set("Content-Disposition", `attachment; filename="${baseName}-clean.${ext}"`);
   return new Response(obj.body, { status: 200, headers });
+});
+
+/** GET /api/v1/me — account, plan, credits & scopes */
+v1Routes.get("/me", async (c) => {
+  const apiUser = c.get("apiUser");
+  const db = getDb(c.env.DB);
+  const [balance, planRow] = await Promise.all([
+    getCreditBalance(db, apiUser.userId),
+    db.select().from(userPlans).where(eq(userPlans.userId, apiUser.userId)).get(),
+  ]);
+  const plan = planRow ? getPlanById(planRow.planId)?.name ?? planRow.planId : "Free";
+  return c.json(
+    ok({
+      userId: apiUser.userId,
+      email: apiUser.email,
+      plan,
+      credits: balance,
+      scopes: apiUser.scopes ?? ["*"],
+    })
+  );
+});
+
+/** POST /api/v1/:tool — per-tool async job endpoint with Idempotency-Key support */
+v1Routes.post("/:tool", async (c) => {
+  const toolSlug = c.req.param("tool");
+  const validTools = [
+    "metadata-remover",
+    "metadata-inspector",
+    "gemini-logo-remover",
+    "synthid-remover",
+    "ai-detection-cleaner",
+    "ai-image-scan",
+    "image-resizer-converter",
+    "quality-report",
+    "batch",
+    "video-watermark-remover",
+  ];
+  if (!validTools.includes(toolSlug)) {
+    return c.json(fail(`Unknown tool '${toolSlug}'.`, "NOT_FOUND"), 404);
+  }
+  if (toolSlug === "video-watermark-remover") {
+    return c.json(
+      fail("Video watermark remover is coming soon and not yet enabled.", "COMING_SOON"),
+      501
+    );
+  }
+
+  const apiUser = c.get("apiUser");
+  const scopes = apiUser.scopes ?? ["*"];
+  if (!scopes.includes("*") && !scopes.includes(toolSlug)) {
+    return c.json(fail(`API key lacks scope '${toolSlug}'.`, "FORBIDDEN_SCOPE"), 403);
+  }
+
+  const raw = (await c.req.json().catch(() => null)) as {
+    receipt?: string;
+    uploadId?: string;
+    strength?: "low" | "medium" | "high" | "x_high";
+  } | null;
+  const receipt = raw?.receipt || raw?.uploadId;
+  if (!receipt) {
+    return c.json(fail("receipt (or uploadId) is required. Call POST /api/v1/uploads first.", "INVALID_REQUEST"), 400);
+  }
+
+  const db = getDb(c.env.DB);
+  const idemKey = c.req.header("Idempotency-Key")?.trim() || crypto.randomUUID();
+  const existing = await db
+    .select()
+    .from(v1Removals)
+    .where(and(eq(v1Removals.userId, apiUser.userId), eq(v1Removals.idempotencyKey, idemKey)))
+    .get();
+  if (existing) {
+    return c.json(ok({ ...serializeRemoval(existing, c.env.APP_URL || BRAND.url), tool: existing.tool, idempotentReplay: true }), 200);
+  }
+
+  const res = await executeV1Removal(c.env, apiUser.userId, {
+    idempotencyKey: idemKey,
+    receipt,
+    channel: "api",
+  });
+
+  if (res.status >= 200 && res.status < 300 && res.body && "data" in res.body && res.body.data?.id) {
+    await db
+      .update(v1Removals)
+      .set({ tool: toolSlug, idempotencyKey: idemKey })
+      .where(eq(v1Removals.id, res.body.data.id))
+      .catch(() => {});
+  }
+
+  return c.json(res.body, res.status);
 });

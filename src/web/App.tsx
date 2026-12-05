@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { TextRewriterPage } from "./components/TextRewriterTool";
 import { AuthProvider } from "./lib/auth-context";
 import { AdminPage } from "./pages/AdminPage";
+import { ApiPage } from "./pages/ApiPage";
 import { BlogIndexPage, BlogPostPage } from "./pages/BlogPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HomePage } from "./pages/HomePage";
@@ -20,6 +21,7 @@ import { McpPage } from "./pages/McpPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PricingPage } from "./pages/PricingPage";
 import { ToolLandingPage } from "./pages/ToolLandingPage";
+import { ToolsIndexPage, ToolWorkspacePage } from "./pages/ToolsSuite";
 
 export function App() {
   return (
@@ -29,8 +31,12 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<LoginPage variant="login" />} />
+            <Route path="/signup" element={<LoginPage variant="signup" />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
+            <Route path="/tools" element={<ToolsIndexPage />} />
+            <Route path="/tools/:slug" element={<ToolWorkspacePage />} />
+            <Route path="/api" element={<ApiPage />} />
             <Route path="/mcp" element={<McpPage />} />
             <Route path="/ai-text-rewriter" element={<TextRewriterPage />} />
 

@@ -1,46 +1,48 @@
-import { cn } from "../lib/utils";
-
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
   showWordmark?: boolean;
+  darkText?: boolean;
   className?: string;
 }
 
 export function BrandLogo({
-  size = "md",
+  size = "sm",
   showWordmark = true,
-  className,
+  darkText = false,
+  className = "",
 }: BrandLogoProps) {
-  const tileClasses =
-    size === "sm"
-      ? "h-7 w-7 rounded-[8px] p-1"
-      : size === "lg"
-        ? "h-10 w-10 rounded-[11px] p-1.5"
-        : "h-8 w-8 rounded-[9px] p-1.5";
-
-  const textClasses =
-    size === "sm"
-      ? "text-[15px]"
-      : size === "lg"
-        ? "text-[19px]"
+  const px = size === "lg" ? 44 : size === "md" ? 36 : 32;
+  const textClass =
+    size === "lg"
+      ? "text-[20px]"
+      : size === "md"
+        ? "text-[17px]"
         : "text-[16px]";
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <span
-        className={cn(
-          "inline-flex items-center justify-center bg-[#6c47ff] shadow-hairline shrink-0",
-          tileClasses
-        )}
-      >
-        <img
-          src="/logo-mark.png"
-          alt="BeverlyFlow"
-          className="h-full w-full object-contain"
+    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      <picture className="shrink-0">
+        <source
+          type="image/webp"
+          srcSet="/logo-256.webp 1x, /logo-512.webp 2x"
         />
-      </span>
+        <img
+          src="/logo-128.png"
+          srcSet="/logo-64.png 64w, /logo-128.png 128w, /logo-256.png 256w"
+          sizes={`${px}px`}
+          width={px}
+          height={px}
+          alt="BeverlyFlow"
+          className="rounded-xl object-contain block"
+          decoding="async"
+        />
+      </picture>
       {showWordmark && (
-        <span className={cn("font-bold tracking-tight text-[#0d0d0d]", textClasses)}>
+        <span
+          className={`${textClass} font-bold tracking-[-0.02em] ${
+            darkText ? "text-[#0d0d0d]" : "text-white"
+          }`}
+        >
           BeverlyFlow
         </span>
       )}

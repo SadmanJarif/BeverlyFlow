@@ -3,53 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
-    <title>BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata</title>
+    <meta name="theme-color" content="#0b1433" />
+    <title>BeverlyFlow — Clean AI Traces from Your Images</title>
     <meta
       name="description"
-      content="Inspect files in your browser, strip C2PA Content Credentials and XMP/EXIF metadata, remove corner sparkles, and run diffusion regeneration to disrupt SynthID-class signals."
+      content="Inspect and strip C2PA, XMP, and EXIF metadata, remove visible bottom-right Gemini sparkles, compute real PSNR/SSIM quality reports, and disrupt invisible AI watermarks."
     />
     <link rel="canonical" href="https://beverlyflow.xyz/" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#6c47ff" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180.png" />
 
-    <!-- Open Graph -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BeverlyFlow" />
-    <meta property="og:title" content="BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata" />
+    <meta property="og:title" content="BeverlyFlow — Clean AI Traces from Your Images" />
     <meta
       property="og:description"
-      content="Strip C2PA Content Credentials in your browser and run diffusion regeneration to disrupt invisible AI watermarks like SynthID."
+      content="Strip C2PA/EXIF/XMP metadata, remove Gemini sparkles, compute real PSNR/SSIM quality reports, and automate via REST API & MCP."
     />
     <meta property="og:url" content="https://beverlyflow.xyz/" />
     <meta property="og:image" content="https://beverlyflow.xyz/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BeverlyFlow — Clean Hidden AI Watermarks &amp; C2PA Metadata" />
+    <meta name="twitter:title" content="BeverlyFlow — Clean AI Traces from Your Images" />
     <meta
       name="twitter:description"
-      content="Strip C2PA Content Credentials in your browser, remove visible corner marks, and access REST API &amp; MCP."
+      content="Strip C2PA/EXIF/XMP metadata, remove Gemini sparkles, and disrupt invisible AI watermarks."
     />
     <meta name="twitter:image" content="https://beverlyflow.xyz/og-image.png" />
-
-    <!-- Inter variable font (100-900) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Turnstile loaded asynchronously; only rendered when TURNSTILE_SITE_KEY is configured -->
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   </head>
-  <body class="bg-white text-[#0d0d0d] antialiased selection:bg-[#6c47ff]/15 selection:text-[#0d0d0d]">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/web/main.tsx"></script>
   </body>

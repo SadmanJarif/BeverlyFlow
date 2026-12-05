@@ -1,98 +1,201 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Gem, LogOut, ShieldCheck, User } from "lucide-react";
+import {
+  ChevronDown,
+  Gem,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Sparkles,
+  User,
+  X,
+} from "lucide-react";
 import { BRAND } from "../../shared/config";
+import { TOOLS_REGISTRY } from "../../shared/tools";
 import { useAuth } from "../lib/auth-context";
 import { BrandLogo } from "./BrandLogo";
-
-/** Three tiny circular tool marks for the "MCP & API" header pill (Claude / Codex / Cursor style) */
-function McpMiniIcons() {
-  return (
-    <span className="inline-flex items-center -space-x-1">
-      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#d97757] text-[9px] font-bold text-white ring-1 ring-white">
-        ✦
-      </span>
-      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#111111] text-[8px] font-bold text-white ring-1 ring-white">
-        ◎
-      </span>
-      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#2b2b30] text-[8px] font-bold text-white ring-1 ring-white">
-        ▸
-      </span>
-    </span>
-  );
-}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { me, signOut } = useAuth();
   const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
     };
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
-  const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
+  useEffect(() => {
+    setToolsOpen(false);
+    setMobileOpen(false);
+  }, [location.pathname]);
 
-  if (location.pathname === "/login" || location.pathname === "/admin" || location.pathname.startsWith("/admin/")) {
+  const isStandalone =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/");
+
+  if (isStandalone) {
     return <>{children}</>;
   }
 
+  const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
+  const zeroCredits = Boolean(me?.authenticated && me.credits <= 0);
+  const isDarkPage =
+    location.pathname === "/" ||
+    location.pathname === "/tools" ||
+    location.pathname.startsWith("/tools/") ||
+    location.pathname === "/api";
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0d0d0d]">
-      {/* Exact 56/64px light header, bottom border #ebebeb, not sticky-blurred */}
-      <header className="w-full h-14 sm:h-16 bg-white border-b border-[#ebebeb]">
-        <div className="mx-auto flex h-full max-w-[1152px] items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="ui-focus rounded-lg">
+    <div
+      className={`min-h-screen flex flex-col ${
+        isDarkPage ? "bg-[#050814] text-slate-100" : "bg-white text-[#0d0d0d]"
+      }`}
+    >
+      {/* Floating Glass Pill Navbar */}
+      <div className="sticky top-3 sm:top-4 z-40 px-3 sm:px-5 pointer-events-none">
+        <header
+          className={`pointer-events-auto mx-auto flex items-center justify-between rounded-full border transition-all duration-200 ${
+            scrolled
+              ? "max-w-4xl h-13 px-4 bg-[#070b18]/90 border-white/15 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+              : "max-w-5xl h-14 px-5 bg-[#0a1024]/78 border-white/12 shadow-[0_10px_32px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+          }`}
+        >
+          <Link
+            to="/"
+            aria-label="BeverlyFlow Home"
+            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e7aff]"
+          >
             <BrandLogo size="sm" />
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-5">
-            <nav className="hidden sm:flex items-center gap-5 text-[14px] font-medium text-[#6b6b73]">
-              <Link
-                to="/blog"
-                className={`hover:text-[#0d0d0d] transition-colors ${
-                  location.pathname.startsWith("/blog") ? "text-[#0d0d0d]" : ""
-                }`}
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-1 text-[13.5px] font-medium text-slate-300"
+          >
+            {/* Tools dropdown */}
+            <div className="relative" ref={toolsRef}>
+              <button
+                type="button"
+                aria-expanded={toolsOpen}
+                aria-haspopup="menu"
+                onClick={() => setToolsOpen((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e7aff]"
               >
-                Blog
-              </Link>
-              <Link
-                to="/pricing"
-                className={`hover:text-[#0d0d0d] transition-colors ${
-                  location.pathname === "/pricing" ? "text-[#0d0d0d]" : ""
-                }`}
-              >
-                Pricing
-              </Link>
-              <Link
-                to="/mcp"
-                className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[#ebebeb] bg-[#faf9ff] pl-2 pr-3 text-[13px] font-semibold text-[#6c47ff] transition-colors hover:border-[#e7e1ff] hover:bg-[#f2efff]"
-              >
-                <McpMiniIcons />
-                <span>MCP &amp; API</span>
-              </Link>
-            </nav>
+                Tools
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`}
+                />
+              </button>
 
+              {toolsOpen && (
+                <div
+                  role="menu"
+                  className="animate-cxl-pop absolute left-0 mt-3 w-[520px] rounded-2xl border border-white/12 bg-[#0a0f22]/98 p-3 shadow-2xl backdrop-blur-2xl"
+                >
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {TOOLS_REGISTRY.map((t) => (
+                      <Link
+                        key={t.slug}
+                        to={t.path}
+                        role="menuitem"
+                        className="flex flex-col rounded-xl p-2.5 hover:bg-white/[0.07] transition-colors"
+                      >
+                        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-white">
+                          <span className="inline-flex items-center gap-1.5 truncate">
+                            <Sparkles className="h-3.5 w-3.5 text-[#9e7aff] shrink-0" />
+                            {t.name}
+                          </span>
+                          {t.status === "coming_soon" && (
+                            <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-amber-200">
+                              Soon
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-0.5 text-[11.5px] text-slate-400 line-clamp-1">
+                          {t.creditLabel}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between px-2">
+                    <span className="text-[11px] text-slate-400">
+                      PNG, JPG &amp; WebP up to 15 MB
+                    </span>
+                    <Link
+                      to="/tools"
+                      className="text-[12px] font-semibold text-[#a5b4fc] hover:text-white"
+                    >
+                      View all tools →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/pricing"
+              className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              Pricing
+            </Link>
+            <Link
+              to="/api"
+              className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              API
+            </Link>
+            <Link
+              to="/mcp"
+              className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              MCP
+            </Link>
+            <a
+              href="/docs"
+              className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              Docs
+            </a>
+          </nav>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-2">
             {me?.authenticated && me.user ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <Link
                   to="/dashboard#subscription"
                   className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors ${
                     zeroCredits
-                      ? "bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]"
-                      : "bg-[#f2efff] text-[#6c47ff] border border-[#e7e1ff]"
+                      ? "bg-red-500/20 text-red-200 border border-red-400/30"
+                      : "bg-[#6c47ff]/25 text-[#c4b5fd] border border-[#9e7aff]/35"
                   }`}
                 >
                   <Gem className="h-3.5 w-3.5" />
-                  <span>{zeroCredits ? "No credits" : `${me.credits} credits`}</span>
+                  <span>{zeroCredits ? "0 credits" : `${me.credits} cr`}</span>
                 </Link>
 
                 <div className="relative" ref={menuRef}>
@@ -100,29 +203,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     type="button"
                     aria-label="Account menu"
                     onClick={() => setMenuOpen((v) => !v)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ebebeb] text-[13px] font-semibold text-[#0d0d0d] hover:bg-[#e2e2e6] transition-colors cursor-pointer ui-focus"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[12px] font-semibold text-white hover:bg-white/25 transition-colors cursor-pointer"
                   >
                     {initial}
                   </button>
 
                   {menuOpen && (
-                    <div className="animate-cxl-pop absolute right-0 mt-2 w-44 rounded-xl border border-[#ebebeb] bg-white p-1.5 shadow-lg z-50">
+                    <div className="animate-cxl-pop absolute right-0 mt-2.5 w-48 rounded-2xl border border-white/12 bg-[#0a0f22] p-1.5 shadow-2xl z-50 text-slate-200">
                       <Link
                         to="/dashboard"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#0d0d0d] hover:bg-[#faf9ff]"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium hover:bg-white/10"
                       >
-                        <User className="h-4 w-4 text-[#6b6b73]" />
-                        Account
+                        <User className="h-4 w-4 text-slate-400" />
+                        Dashboard &amp; API Keys
                       </Link>
                       {me.isAdmin && (
                         <Link
                           to="/admin"
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#6c47ff] hover:bg-[#faf9ff]"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#c4b5fd] hover:bg-white/10"
                         >
                           <ShieldCheck className="h-4 w-4" />
-                          Admin
+                          Admin Panel
                         </Link>
                       )}
                       <button
@@ -131,199 +234,210 @@ export function Layout({ children }: { children: React.ReactNode }) {
                           setMenuOpen(false);
                           void signOut();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#0d0d0d] hover:bg-[#faf9ff] cursor-pointer"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-red-300 hover:bg-red-500/15 cursor-pointer"
                       >
-                        <LogOut className="h-4 w-4 text-[#6b6b73]" />
-                        Log Out
+                        <LogOut className="h-4 w-4" />
+                        Sign out
                       </button>
                     </div>
                   )}
                 </div>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#6c47ff] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#5a36e6] ui-focus"
+              <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-slate-200 hover:text-white transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex h-9 items-center rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-4 text-[13px] font-semibold text-white shadow-md shadow-[#6c47ff]/30 hover:opacity-95 transition-opacity"
+                >
+                  Get started
+                </Link>
+              </div>
+            )}
+
+            {/* Mobile sheet trigger */}
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setMobileOpen(true)}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+      </div>
+
+      {/* Mobile Sheet Menu */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex justify-end">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 flex h-full w-80 max-w-[88vw] flex-col border-l border-white/10 bg-[#080d1d] p-5 text-slate-100 overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <BrandLogo size="sm" />
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               >
-                Sign up
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-1">
+              <Link to="/tools" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+                All Tools
               </Link>
+              <Link to="/pricing" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                Pricing
+              </Link>
+              <Link to="/api" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                API
+              </Link>
+              <Link to="/mcp" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                MCP Server
+              </Link>
+              <a href="/docs" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                API Docs
+              </a>
+              <Link to="/blog" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                Blog
+              </Link>
+              <Link to="/contact" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+                Contact
+              </Link>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-white/10 space-y-1">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Image Tools
+              </p>
+              {TOOLS_REGISTRY.map((t) => (
+                <Link
+                  key={t.slug}
+                  to={t.path}
+                  className="flex items-center justify-between rounded-xl px-3 py-2 text-xs text-slate-300 hover:bg-white/10"
+                >
+                  <span>{t.name}</span>
+                  {t.status === "coming_soon" && (
+                    <span className="text-[10px] text-amber-300">Soon</span>
+                  )}
+                </Link>
+              ))}
+            </div>
+
+            {!me?.authenticated && (
+              <div className="mt-6 pt-4 border-t border-white/10 flex flex-col gap-2">
+                <Link
+                  to="/login"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 text-sm font-medium text-white"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#6c47ff] text-sm font-semibold text-white"
+                >
+                  Get started free
+                </Link>
+              </div>
             )}
           </div>
         </div>
-      </header>
+      )}
 
+      {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* 4-column footer + brand block */}
-      <footer className="border-t border-[#ebebeb] bg-white">
-        <div className="mx-auto max-w-[1152px] px-4 sm:px-6 py-14">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-8">
-            <div className="col-span-2 sm:col-span-1 space-y-3">
-              <Link to="/">
+      {/* Rich Multi-Column Dark Navy Footer */}
+      <footer className="border-t border-white/10 bg-[#050814] text-slate-300">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
+            {/* Brand */}
+            <div className="col-span-2 sm:col-span-3 lg:col-span-2 space-y-3">
+              <Link to="/" className="inline-block">
                 <BrandLogo size="sm" />
               </Link>
-              <p className="text-[13px] leading-relaxed text-[#6b6b73]">
-                Strip C2PA Content Credentials and disrupt invisible AI watermarks cleanly.
-                Browser-first scanning, REST API &amp; MCP.
+              <p className="max-w-xs text-[13px] leading-relaxed text-slate-400">
+                Inspect AI provenance, strip C2PA &amp; EXIF metadata, clean visible corner marks,
+                and run diffusion passes on Cloudflare Workers AI.
+              </p>
+              <p className="text-[12px] text-slate-400">
+                Support:{" "}
+                <a
+                  href={`mailto:${BRAND.supportEmail}`}
+                  className="text-[#a5b4fc] hover:underline"
+                >
+                  {BRAND.supportEmail}
+                </a>
               </p>
             </div>
 
+            {/* Tools */}
             <div>
-              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
+              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-white">
                 Tools
-              </h4>
-              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
-                <li>
-                  <Link to="/#tool" className="hover:text-[#0d0d0d] transition-colors">
-                    Watermark remover
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/humanize-ai-image" className="hover:text-[#0d0d0d] transition-colors">
-                    AI Image Humanizer
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/remove-ai-info-from-instagram-post"
-                    className="hover:text-[#0d0d0d] transition-colors"
-                  >
-                    Remove AI Info from Instagram Post
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/remove-ai-info-from-instagram-story"
-                    className="hover:text-[#0d0d0d] transition-colors"
-                  >
-                    Remove AI Info from Instagram Story
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/remove-ai-info-from-instagram-reels"
-                    className="hover:text-[#0d0d0d] transition-colors"
-                  >
-                    Remove AI Info from Instagram Reels
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/remove-ai-generated-content-from-tiktok"
-                    className="hover:text-[#0d0d0d] transition-colors"
-                  >
-                    Remove AI Generated Content from TikTok
-                  </Link>
-                </li>
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+                <li><Link to="/tools/metadata-remover" className="hover:text-white">Metadata Remover</Link></li>
+                <li><Link to="/tools/metadata-inspector" className="hover:text-white">Metadata Inspector</Link></li>
+                <li><Link to="/tools/gemini-logo-remover" className="hover:text-white">Gemini Sparkle Remover</Link></li>
+                <li><Link to="/tools/synthid-remover" className="hover:text-white">SynthID Remover</Link></li>
+                <li><Link to="/tools/quality-report" className="hover:text-white">Quality Report (PSNR/SSIM)</Link></li>
               </ul>
             </div>
 
+            {/* Product */}
             <div>
-              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
-                Learn
-              </h4>
-              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
-                <li>
-                  <Link to="/blog" className="hover:text-[#0d0d0d] transition-colors">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <a href="/#what" className="hover:text-[#0d0d0d] transition-colors">
-                    What is SynthID
-                  </a>
-                </li>
-                <li>
-                  <a href="/#how" className="hover:text-[#0d0d0d] transition-colors">
-                    How it works
-                  </a>
-                </li>
-                <li>
-                  <Link to="/pricing" className="hover:text-[#0d0d0d] transition-colors">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <a href="/#faq" className="hover:text-[#0d0d0d] transition-colors">
-                    FAQ
-                  </a>
-                </li>
+              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-white">
+                Product
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+                <li><Link to="/tools" className="hover:text-white">All Tools</Link></li>
+                <li><Link to="/pricing" className="hover:text-white">Pricing</Link></li>
+                <li><Link to="/ai-text-rewriter" className="hover:text-white">AI Text Rewriter</Link></li>
+                <li><Link to="/tools/batch" className="hover:text-white">Batch Cleaner (ZIP)</Link></li>
               </ul>
             </div>
 
+            {/* Developers */}
             <div>
-              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
+              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-white">
                 Developers
-              </h4>
-              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
-                <li>
-                  <Link to="/mcp" className="hover:text-[#0d0d0d] transition-colors">
-                    MCP server
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/mcp#rest-api" className="hover:text-[#0d0d0d] transition-colors">
-                    REST API
-                  </Link>
-                </li>
-                <li>
-                  <a href="/docs" className="hover:text-[#0d0d0d] transition-colors">
-                    API docs
-                  </a>
-                </li>
-                <li>
-                  <Link to="/dashboard#api-keys" className="hover:text-[#0d0d0d] transition-colors">
-                    API keys
-                  </Link>
-                </li>
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+                <li><Link to="/api" className="hover:text-white">REST API</Link></li>
+                <li><Link to="/mcp" className="hover:text-white">MCP Server</Link></li>
+                <li><a href="/docs" className="hover:text-white">OpenAPI Docs</a></li>
+                <li><Link to="/dashboard#api-keys" className="hover:text-white">API Keys</Link></li>
               </ul>
             </div>
 
+            {/* Company & Legal */}
             <div>
-              <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#8a8a93] mb-3.5">
-                Company
-              </h4>
-              <ul className="space-y-2.5 text-[13px] text-[#6b6b73]">
-                <li>
-                  <Link to="/privacy-policy" className="hover:text-[#0d0d0d] transition-colors">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms" className="hover:text-[#0d0d0d] transition-colors">
-                    Terms &amp; Conditions
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/refund-policy" className="hover:text-[#0d0d0d] transition-colors">
-                    Refund Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/cancellation-policy" className="hover:text-[#0d0d0d] transition-colors">
-                    Cancellation Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/fulfillment-policy" className="hover:text-[#0d0d0d] transition-colors">
-                    Fulfillment Policy
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:${BRAND.supportEmail}`}
-                    className="hover:text-[#0d0d0d] transition-colors"
-                  >
-                    Contact
-                  </a>
-                </li>
+              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-white">
+                Company &amp; Legal
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+                <li><Link to="/blog" className="hover:text-white">Blog</Link></li>
+                <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
+                <li><Link to="/terms" className="hover:text-white">Terms</Link></li>
+                <li><Link to="/privacy-policy" className="hover:text-white">Privacy</Link></li>
+                <li><Link to="/refund-policy" className="hover:text-white">Refund</Link></li>
+                <li><Link to="/cancellation-policy" className="hover:text-white">Cancellation</Link></li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-12 pt-6 border-t border-[#ebebeb] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#8a8a93]">
-            <p>© 2026 BeverlyFlow · Not affiliated with Google.</p>
-            <p>Use on content you own or have the rights to.</p>
+          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-slate-500">
+            <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
+            <p>Not affiliated with Google or DeepMind.</p>
           </div>
         </div>
       </footer>

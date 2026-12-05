@@ -84,6 +84,8 @@ export interface ApiKeyRow {
   id: string;
   name: string;
   prefix: string;
+  scopes?: string[];
+  requestCount?: number;
   createdAt: string;
   lastUsedAt: string | null;
 }

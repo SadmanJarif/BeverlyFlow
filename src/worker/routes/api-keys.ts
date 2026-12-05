@@ -11,6 +11,7 @@ export const apiKeysRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVaria
 
 const createKeySchema = z.object({
   name: z.string().trim().min(1, "Key name is required").max(60, "Key name too long"),
+  scopes: z.array(z.string().min(1).max(40)).max(12).optional(),
 });
 
 apiKeysRoutes.get("/", async (c) => {
@@ -40,7 +41,7 @@ apiKeysRoutes.post("/", async (c) => {
     );
   }
 
-  const created = await createUserApiKey(db, user.id, parsed.data.name);
+  const created = await createUserApiKey(db, user.id, parsed.data.name, parsed.data.scopes ?? ["*"]);
   return c.json({ key: created.key, rawKey: created.rawKey }, 201);
 });
 

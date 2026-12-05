@@ -67,9 +67,14 @@ function BeverlyBrandMark() {
   const { collapsed } = useSidebar();
   return (
     <Link to="/" className="flex min-w-0 items-center gap-2.5">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-[#6c47ff] p-1">
-        <img src="/logo-mark.png" alt="BeverlyFlow" className="h-full w-full object-contain" />
-      </span>
+      <img
+        src="/logo-128.png"
+        srcSet="/logo-64.png 1x, /logo-128.png 2x"
+        width={28}
+        height={28}
+        alt="BeverlyFlow"
+        className="size-7 shrink-0 rounded-xl object-contain"
+      />
       {!collapsed && (
         <span className="truncate text-[14px] font-semibold tracking-tight text-white">
           BeverlyFlow
@@ -199,9 +204,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
             <IconMenu2 size={18} />
           </button>
           <Link to="/" className="flex items-center gap-2">
-            <span className="flex size-6 items-center justify-center rounded-md bg-[#6c47ff] p-1">
-              <img src="/logo-mark.png" alt="BeverlyFlow" className="h-full w-full object-contain" />
-            </span>
+            <img src="/logo-128.png" width={24} height={24} alt="BeverlyFlow" className="size-6 rounded-lg object-contain" />
             <span className="text-sm font-semibold text-white">BeverlyFlow Admin</span>
           </Link>
         </div>
@@ -220,9 +223,7 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
           <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/10 bg-[#0d0d11] p-4">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-[#6c47ff] p-1">
-                  <img src="/logo-mark.png" alt="BeverlyFlow" className="h-full w-full object-contain" />
-                </span>
+                <img src="/logo-128.png" width={28} height={28} alt="BeverlyFlow" className="size-7 rounded-xl object-contain" />
                 <span className="text-sm font-semibold text-white">BeverlyFlow</span>
               </div>
               <button

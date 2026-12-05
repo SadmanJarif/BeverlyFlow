@@ -97,12 +97,12 @@ export const api = {
     return parseResponse(res);
   },
 
-  async createApiKey(name: string): Promise<{ key: ApiKeyRow; rawKey: string }> {
+  async createApiKey(name: string, scopes?: string[]): Promise<{ key: ApiKeyRow; rawKey: string }> {
     const res = await fetch("/api/keys", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, scopes }),
     });
     return parseResponse(res);
   },

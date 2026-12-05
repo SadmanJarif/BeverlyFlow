@@ -345,7 +345,10 @@ export function DashboardPage() {
                         <span className="rounded bg-[#faf9ff] border border-[#ebebeb] px-1.5 py-0.5 font-mono text-[#0d0d0d]">
                           {k.prefix}
                         </span>
-                        <span>Created {new Date(k.createdAt).toLocaleDateString()}</span>
+                        <span className="rounded bg-[#f2efff] px-1.5 py-0.5 font-mono text-[10px] text-[#5a36e6]">
+                          {(k.scopes && k.scopes.length > 0 ? k.scopes : ["*"]).join(", ")}
+                        </span>
+                        <span>{k.requestCount ?? 0} calls</span>
                         <span>
                           · {k.lastUsedAt ? `Used ${new Date(k.lastUsedAt).toLocaleDateString()}` : "Never used"}
                         </span>

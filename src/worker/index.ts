@@ -5,7 +5,7 @@ import { BRAND } from "../shared/config";
 import { isAdminPanelRole } from "../shared/rbac";
 import { buildFaqJsonLd, SEO_PAGES, TOOL_LANDING_PATHS } from "../shared/seo";
 import { getDb } from "./db";
-import { contactMessages, couponRedemptions, coupons } from "./db/schema";
+import { contactMessages, couponRedemptions, coupons, jobs, users, v1Removals } from "./db/schema";
 import type { AppVariables, WorkerEnv } from "./env";
 import { recordAuditLog, resolveDbUserAuth } from "./lib/audit";
 import { createAuth } from "./lib/auth";
@@ -97,6 +97,24 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/health", (c) => {
   return c.json({ ok: true, service: BRAND.name, timestamp: new Date().toISOString() });
+});
+
+/** Real public D1 stats for conditional Trust Strip (only shown if above threshold) */
+app.get("/api/stats/public", async (c) => {
+  try {
+    const db = getDb(c.env.DB);
+    const [jobsRow, v1Row, usersRow] = await Promise.all([
+      db.select({ count: sql<number>`COUNT(*)` }).from(jobs).get(),
+      db.select({ count: sql<number>`COUNT(*)` }).from(v1Removals).get(),
+      db.select({ count: sql<number>`COUNT(*)` }).from(users).get(),
+    ]);
+    return c.json({
+      imagesProcessed: Number(jobsRow?.count ?? 0) + Number(v1Row?.count ?? 0),
+      accounts: Number(usersRow?.count ?? 0),
+    });
+  } catch {
+    return c.json({ imagesProcessed: 0, accounts: 0 });
+  }
 });
 
 /** Public contact form submission (with Turnstile when configured) */
