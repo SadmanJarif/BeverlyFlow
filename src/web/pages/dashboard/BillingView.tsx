@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CheckoutModal } from "../../components/CheckoutModal";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -126,12 +127,15 @@ export function BillingView({ billing, loading, onRefresh, notify }: BillingView
   );
   const canResume = Boolean(hasPaidPlan && plan?.status === "canceled_at_period_end");
 
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+
   const handleRenew = async () => {
     if (!plan || plan.id === "free") return;
     setBusyKey("renew");
     try {
       const res = await api.startNowPaymentsCheckout(plan.id, plan.billingInterval, false);
-      window.location.href = res.checkoutUrl;
+      setCheckoutUrl(res.checkoutUrl);
+      setBusyKey(null);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Could not start renewal checkout.", "error");
       setBusyKey(null);
@@ -144,7 +148,8 @@ export function BillingView({ billing, loading, onRefresh, notify }: BillingView
     try {
       if (trial) {
         const res = await api.startNowPaymentsCheckout(targetPlanId, interval, true);
-        window.location.href = res.checkoutUrl;
+        setCheckoutUrl(res.checkoutUrl);
+        setBusyKey(null);
         return;
       }
       const res = await api.changeBillingPlan(targetPlanId, interval);
@@ -155,7 +160,7 @@ export function BillingView({ billing, loading, onRefresh, notify }: BillingView
         );
         await onRefresh();
       } else if (res.action === "checkout" && res.checkoutUrl) {
-        window.location.href = res.checkoutUrl;
+        setCheckoutUrl(res.checkoutUrl);
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : "Could not update plan.", "error");
@@ -168,7 +173,8 @@ export function BillingView({ billing, loading, onRefresh, notify }: BillingView
     setBusyKey(`topup:${packId}`);
     try {
       const res = await api.startTopupCheckout(packId);
-      window.location.href = res.checkoutUrl;
+      setCheckoutUrl(res.checkoutUrl);
+      setBusyKey(null);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Could not start top-up checkout.", "error");
       setBusyKey(null);
@@ -695,6 +701,15 @@ export function BillingView({ billing, loading, onRefresh, notify }: BillingView
           </div>
         </div>
       )}
+      <CheckoutModal
+        checkoutUrl={checkoutUrl}
+        onClose={() => setCheckoutUrl(null)}
+        onSuccess={() => {
+          setCheckoutUrl(null);
+          notify("Payment confirmed! Your credits have been updated.", "success");
+          void onRefresh();
+        }}
+      />
     </div>
   );
 }

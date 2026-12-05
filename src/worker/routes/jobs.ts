@@ -269,7 +269,7 @@ jobsRoutes.post("/", async (c) => {
     return c.json(
       {
         error:
-          "Batch processing (up to 10 images) is unlocked with any credit pack or monthly plan.",
+          "Batch processing (up to 20 images) is unlocked with any credit pack or monthly plan.",
       },
       403
     );

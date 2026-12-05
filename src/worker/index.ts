@@ -538,6 +538,19 @@ app.get("*", async (c) => {
   }
 
   const path = reqUrl.pathname === "/" ? "/" : reqUrl.pathname.replace(/\/$/, "");
+  const legalRedirects: Record<string, string> = {
+    "/terms-of-service": "/terms",
+    "/tos": "/terms",
+    "/refunds": "/refund-policy",
+    "/cookies": "/cookie-policy",
+    "/aup": "/acceptable-use",
+    "/legal": "/terms",
+  };
+  if (legalRedirects[path]) {
+    const target = new URL(legalRedirects[path], reqUrl.origin);
+    target.search = reqUrl.search;
+    return c.redirect(target.toString(), 301);
+  }
   let assetResponse = await c.env.ASSETS.fetch(c.req.raw);
 
   // If a real static file matched (JS, CSS, WebP, PNG, ICO), return it directly

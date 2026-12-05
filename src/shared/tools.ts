@@ -1,5 +1,7 @@
 import type { FaqItem } from "./seo";
 
+export const MAX_BATCH_IMAGES = 20;
+
 export type ToolSlug =
   | "metadata-remover"
   | "metadata-inspector"
@@ -275,26 +277,26 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     apiPath: "/api/v1/batch",
     mcpTool: "batch_clean",
     name: "Batch Cleaner (ZIP)",
-    shortDesc: "Clean up to 10 images in one batch and export every cleaned PNG/JPG inside a single ZIP archive.",
+    shortDesc: `Clean up to ${MAX_BATCH_IMAGES} images in one batch and export every cleaned PNG/JPG inside a single ZIP archive.`,
     tagline: "Sequential batch processing with per-file progress and one-click ZIP.",
     longIntro:
-      "Drop up to 10 PNG, JPG, or WebP files at once. BeverlyFlow scans every file locally, strips metadata for free or runs paid cleaning passes sequentially, and bundles all finished outputs into a single ZIP archive.",
+      `Drop up to ${MAX_BATCH_IMAGES} PNG, JPG, or WebP files at once. BeverlyFlow scans every file locally, strips metadata for free or runs paid cleaning passes sequentially, and bundles all finished outputs into a single ZIP archive.`,
     credits: 3,
     creditLabel: "Free metadata strip · 3 cr/image deep clean",
     status: "live",
-    honestNote: "Supports up to 10 images per batch (15 MB per file).",
+    honestNote: `Supports up to ${MAX_BATCH_IMAGES} images per batch (15 MB per file).`,
     hue: 155,
     checklist: [
-      "Up to 10 images per batch (PNG/JPG/WebP)",
+      `Up to ${MAX_BATCH_IMAGES} images per batch (PNG/JPG/WebP)`,
       "Per-file scan & progress status",
       "One-click ZIP archive download",
     ],
     seoTitle: "Batch AI Image Cleaner & ZIP Exporter | BeverlyFlow",
-    seoDescription: "Clean up to 10 AI images at once—strip metadata or run regeneration passes and download everything as a ZIP.",
+    seoDescription: `Clean up to ${MAX_BATCH_IMAGES} AI images at once—strip metadata or run regeneration passes and download everything as a ZIP.`,
     faqs: [
       {
         question: "How many images can I clean in one batch?",
-        answer: "Up to 10 images per batch (up to 15 MB per file), downloadable individually or as a single ZIP archive.",
+        answer: `Up to ${MAX_BATCH_IMAGES} images per batch (up to 15 MB per file), downloadable individually or as a single ZIP archive.`,
       },
     ],
   },

@@ -85,6 +85,8 @@ export function BeforeAfterSlider({
     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
   };
 
+  const [touched, setTouched] = useState(false);
+
   return (
     <div
       ref={containerRef}
@@ -97,18 +99,23 @@ export function BeforeAfterSlider({
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") {
           e.preventDefault();
+          setTouched(true);
           setPercent((p) => Math.max(2, p - 4));
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
+          setTouched(true);
           setPercent((p) => Math.min(98, p + 4));
         }
       }}
-      onPointerDown={handlePointerDown}
+      onPointerDown={(e) => {
+        setTouched(true);
+        handlePointerDown(e);
+      }}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl border border-white/15 select-none touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]",
+        "group/slider relative w-full overflow-hidden rounded-2xl border border-white/15 select-none touch-none shadow-[0_20px_60px_-25px_rgba(108,71,255,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]",
         panMode && zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-ew-resize",
         checkerboard ? "bf-checker" : "bg-[#090b12]",
         className
@@ -143,29 +150,41 @@ export function BeforeAfterSlider({
         </div>
       </div>
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/75 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white border border-white/15">
+      {/* Soft top/bottom vignettes for label + control legibility */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/45 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent" />
+
+      {/* Labels */}
+      <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+        <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
         {beforeLabel}
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#6c47ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-md">
+      <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-violet-300/40 bg-gradient-to-r from-[#6c47ff] to-fuchsia-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(168,85,247,0.8)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
         {afterLabel}
       </div>
 
+      {/* Zoom controls — bottom-left */}
       <div
         data-zoom-controls
-        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 p-1 shadow-lg"
+        className="absolute bottom-3 left-3 z-10 flex items-center gap-1 rounded-full border border-white/15 bg-black/65 p-1 shadow-lg backdrop-blur-md"
       >
-        <ZoomIn className="h-3.5 w-3.5 text-slate-400 ml-1.5 mr-0.5" />
+        <span className="ml-1.5 mr-0.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-300">
+          <ZoomIn className="h-3.5 w-3.5 text-violet-300" />
+          Zoom
+        </span>
         {ZOOM_LEVELS.map((lvl) => (
           <button
             key={lvl}
             type="button"
+            aria-pressed={zoom === lvl}
             onClick={(e) => {
               e.stopPropagation();
               setZoomLevel(lvl);
             }}
             className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] ${
               zoom === lvl
-                ? "bg-[#6c47ff] text-white"
+                ? "bg-gradient-to-r from-[#6c47ff] to-fuchsia-500 text-white shadow-[0_4px_12px_-4px_rgba(168,85,247,0.8)]"
                 : "text-slate-300 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -174,9 +193,11 @@ export function BeforeAfterSlider({
         ))}
         {zoom > 1 && (
           <>
+            <span className="mx-0.5 h-4 w-px bg-white/15" />
             <button
               type="button"
               title={panMode ? "Switch to slider drag" : "Pan zoomed image"}
+              aria-label={panMode ? "Switch to slider drag" : "Pan zoomed image"}
               aria-pressed={panMode}
               onClick={(e) => {
                 e.stopPropagation();
@@ -192,6 +213,7 @@ export function BeforeAfterSlider({
               <button
                 type="button"
                 title="Reset pan"
+                aria-label="Reset pan"
                 onClick={(e) => {
                   e.stopPropagation();
                   setPan({ x: 0, y: 0 });
@@ -205,11 +227,20 @@ export function BeforeAfterSlider({
         )}
       </div>
 
+      {/* Drag hint — bottom-right, fades after first interaction */}
+      {!touched && (
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10.5px] font-medium text-slate-200 backdrop-blur-md motion-safe:animate-pulse">
+          <MoveHorizontal className="h-3.5 w-3.5 text-violet-300" />
+          Drag to compare
+        </div>
+      )}
+
+      {/* Divider + handle */}
       <div
-        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-[#a78bfa]"
+        className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gradient-to-b from-violet-300 via-fuchsia-300 to-cyan-300 shadow-[0_0_12px_rgba(196,181,253,0.9)]"
         style={{ left: `${percent}%` }}
       >
-        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#6c47ff] text-white border-2 border-white shadow-lg">
+        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#6c47ff] to-fuchsia-500 text-white shadow-[0_0_0_6px_rgba(139,92,246,0.25),0_8px_20px_rgba(0,0,0,0.5)] transition-transform duration-150 group-hover/slider:scale-110">
           <MoveHorizontal className="h-4 w-4" />
         </div>
       </div>

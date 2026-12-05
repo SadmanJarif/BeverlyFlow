@@ -28,7 +28,7 @@ export function PricingPage() {
     { feature: "Lossless PNG preservation", bf: true, meta: true, screenshot: false },
     { feature: "Mask-safe visible logo removal", bf: true, meta: false, screenshot: false },
     { feature: "Diffusion pass for SynthID-class signals", bf: true, meta: false, screenshot: false },
-    { feature: "Batch up to 10 images + ZIP export", bf: true, meta: false, screenshot: false },
+    { feature: "Batch up to 20 images + ZIP export", bf: true, meta: false, screenshot: false },
     { feature: "REST API (/api/v1) & MCP server", bf: true, meta: false, screenshot: false },
   ];
 

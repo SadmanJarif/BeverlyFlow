@@ -9,6 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { CheckoutModal } from "../CheckoutModal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -195,6 +196,8 @@ export default function PricingSection({
   const [isYearly, setIsYearly] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [paidToast, setPaidToast] = useState<string | null>(null);
   const autoCheckoutRanRef = useRef(false);
 
   const startCheckout = useCallback(
@@ -204,7 +207,8 @@ export default function PricingSection({
       setError(null);
       try {
         const res = await api.startNowPaymentsCheckout(planId, interval, trial);
-        window.location.href = res.checkoutUrl;
+        setCheckoutUrl(res.checkoutUrl);
+        setBusyKey(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not create NOWPayments invoice.");
         setBusyKey(null);
@@ -462,6 +466,23 @@ export default function PricingSection({
           </div>
         )}
       </div>
+      <CheckoutModal
+        checkoutUrl={checkoutUrl}
+        onClose={() => setCheckoutUrl(null)}
+        onSuccess={() => {
+          setCheckoutUrl(null);
+          setPaidToast("Payment confirmed! Your credits have been added.");
+        }}
+      />
+
+      {paidToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 rounded-xl border border-emerald-400/40 bg-emerald-950/90 px-4 py-3 text-sm font-medium text-emerald-100 shadow-xl backdrop-blur-md"
+        >
+          {paidToast}
+        </div>
+      )}
     </section>
   );
 }

@@ -14,7 +14,7 @@ const STEPS = [
   {
     n: "01",
     title: "Scan locally in your browser",
-    body: "Drop up to 10 files. BeverlyFlow inspects real C2PA JUMBF boxes, XMP packets, EXIF fields, and corner badges on your device before anything is uploaded.",
+    body: "Drop up to 20 files. BeverlyFlow inspects real C2PA JUMBF boxes, XMP packets, EXIF fields, and corner badges on your device before anything is uploaded.",
   },
   {
     n: "02",

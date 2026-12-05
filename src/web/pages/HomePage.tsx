@@ -137,19 +137,29 @@ export function HomePage() {
               }
             >
               {!heroToolActive && (
-                <div className="space-y-2.5">
-                  <h1 className="text-[32px] sm:text-4xl lg:text-[46px] font-bold tracking-[-0.035em] leading-[1.06] text-balance drop-shadow-[0_0_28px_rgba(217,70,239,0.35)]">
-                    <span className="bg-gradient-to-r from-white via-fuchsia-200 to-cyan-200 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer">
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#120c2a]/70 py-1 pl-1 pr-3 text-[11.5px] font-medium text-violet-100 shadow-[0_8px_24px_-12px_rgba(139,92,246,0.9)] backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#6c47ff] to-fuchsia-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]" />
+                      New
+                    </span>
+                    Free scan · No signup required
+                  </span>
+
+                  <h1 className="text-[34px] sm:text-[42px] lg:text-[52px] font-extrabold tracking-[-0.045em] leading-[1.02] text-balance">
+                    <span className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
                       Remove AI watermarks.
                     </span>
-                    <br />
-                    <span className="bg-gradient-to-r from-cyan-200 via-fuchsia-300 to-violet-300 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer">
+                    <span className="block bg-gradient-to-r from-cyan-200 via-fuchsia-300 to-violet-300 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer drop-shadow-[0_0_28px_rgba(217,70,239,0.35)]">
                       Keep every pixel.
                     </span>
                   </h1>
 
-                  <p className="text-[14.5px] sm:text-[15.5px] text-white/80 leading-snug max-w-[390px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                    Strip C2PA, EXIF, and invisible SynthID traces in seconds.
+                  <p className="max-w-[400px] text-[15px] sm:text-[16px] font-normal leading-relaxed text-slate-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                    Strip <span className="font-semibold text-white">C2PA</span>,{" "}
+                    <span className="font-semibold text-white">EXIF</span> and invisible{" "}
+                    <span className="font-semibold text-fuchsia-200">SynthID</span> traces in seconds — original
+                    resolution, zero quality loss.
                   </p>
                 </div>
               )}
@@ -256,7 +266,7 @@ export function HomePage() {
                   </span>
                 </div>
                 <span className="rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 font-mono text-[10.5px] font-medium text-violet-200">
-                  Drag · Zoom 3× · ← →
+                  Drag · Zoom · ← →
                 </span>
               </div>
 

@@ -68,7 +68,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "Can I clean multiple images in one batch?",
     answer:
-      "Yes. Drop or select up to 10 images at once (200 MB batch cap). BeverlyFlow processes them sequentially, lets you download each file individually, or bundles the entire batch into a single ZIP archive.",
+      "Yes. Drop or select up to 20 images at once (200 MB batch cap). BeverlyFlow processes them sequentially, lets you download each file individually, or bundles the entire batch into a single ZIP archive.",
   },
   {
     question: "What payment methods does BeverlyFlow accept?",
@@ -126,7 +126,7 @@ export const TOOL_LANDING_LINKS = [
   {
     path: "/remove-ai-info-from-instagram-reels",
     label: "Remove AI Info from Instagram Reels",
-    desc: "Inspect Reels covers, clips, and audio for embedded AI metadata.",
+    desc: "Inspect Reels covers and video clips for embedded AI metadata.",
   },
   {
     path: "/remove-ai-generated-content-from-tiktok",
@@ -145,7 +145,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     h1: "Stop Platforms Flagging Your AI Images & Videos",
     subhead:
       "Strip C2PA Content Credentials in your browser and run low-strength diffusion regeneration to disrupt invisible AI watermarks like SynthID before publishing.",
-    mediaTabs: ["image", "video", "audio"],
+    mediaTabs: ["image", "video"],
     faqs: HOME_FAQS,
     relatedLinks: TOOL_LANDING_LINKS,
   },
@@ -201,7 +201,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       "Connect BeverlyFlow's remote Streamable-HTTP MCP server in Claude Code, Codex, and Cursor, or automate watermark cleaning with the /api/v1 REST API.",
     h1: "Clean AI watermarks from inside Claude Code.",
     subhead:
-      "Ask your coding agent to clean an image, audio clip, or video file via MCP—or call our REST API directly with a bf_ key.",
+      "Ask your coding agent to clean an image or video file via MCP—or call our REST API directly with a bf_ key.",
     faqs: [
       {
         question: "Which AI coding assistants work with BeverlyFlow MCP?",
