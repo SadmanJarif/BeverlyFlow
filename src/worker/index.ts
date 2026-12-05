@@ -223,6 +223,7 @@ app.route("/api", paymentsRoutes);
 app.route("/api/webhooks", webhooksRoutes);
 app.route("/api/admin", adminRoutes);
 
+app.get("/api", (c) => c.env.ASSETS.fetch(c.req.raw));
 app.all("/api/*", (c) => c.json({ error: "API route not found" }, 404));
 
 /** Hard server-side 404 gate for /admin and /admin/* (invisible to non-admins & logged-out users) */
