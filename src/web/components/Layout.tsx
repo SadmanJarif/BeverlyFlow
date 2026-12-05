@@ -163,7 +163,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Pricing
             </Link>
             <Link
-              to="/api"
+              to="/developers"
               className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white transition-colors"
             >
               API
@@ -290,7 +290,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link to="/pricing" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
                 Pricing
               </Link>
-              <Link to="/api" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
+              <Link to="/developers" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
                 API
               </Link>
               <Link to="/mcp" className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">
@@ -405,7 +405,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 Developers
               </h3>
               <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
-                <li><Link to="/api" className="hover:text-white">REST API</Link></li>
+                <li><Link to="/developers" className="hover:text-white">REST API</Link></li>
                 <li><Link to="/mcp" className="hover:text-white">MCP Server</Link></li>
                 <li><a href="/docs" className="hover:text-white">OpenAPI Docs</a></li>
                 <li><Link to="/dashboard#api-keys" className="hover:text-white">API Keys</Link></li>

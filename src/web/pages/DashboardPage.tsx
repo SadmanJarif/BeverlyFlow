@@ -3,6 +3,9 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from "react-route
 import {
   Check,
   Copy,
+  CreditCard,
+  Download,
+  Image as ImageIcon,
   KeyRound,
   Loader2,
   Plus,
@@ -15,7 +18,7 @@ import {
   type BillingInterval,
   type PlanId,
 } from "../../shared/config";
-import type { ApiKeyRow } from "../../shared/types";
+import type { ApiKeyRow, JobRecord, PaymentRecord } from "../../shared/types";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { SeoHead } from "../components/SeoHead";
@@ -54,6 +57,12 @@ export function DashboardPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
+  // Recent jobs & payments history state
+  const [recentJobs, setRecentJobs] = useState<JobRecord[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+  const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[]>([]);
+  const [loadingPayments, setLoadingPayments] = useState(true);
+
   const checkoutNotice = searchParams.get("checkout");
 
   const loadKeys = useCallback(async () => {
@@ -69,11 +78,28 @@ export function DashboardPage() {
     }
   }, []);
 
+  const loadHistory = useCallback(async () => {
+    setLoadingJobs(true);
+    setLoadingPayments(true);
+    try {
+      const [jobsRes, payRes] = await Promise.allSettled([
+        api.listJobs(),
+        api.listPayments(),
+      ]);
+      if (jobsRes.status === "fulfilled") setRecentJobs(jobsRes.value.jobs);
+      if (payRes.status === "fulfilled") setPaymentHistory(payRes.value.payments);
+    } finally {
+      setLoadingJobs(false);
+      setLoadingPayments(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (me?.authenticated) {
       void loadKeys();
+      void loadHistory();
     }
-  }, [me?.authenticated, loadKeys]);
+  }, [me?.authenticated, loadKeys, loadHistory]);
 
   // Smooth scroll to #subscription or #api-keys
   useEffect(() => {
@@ -464,6 +490,123 @@ export function DashboardPage() {
             </a>
             .
           </p>
+        </section>
+
+        {/* RECENT JOBS HISTORY */}
+        <section
+          id="jobs"
+          className="rounded-2xl border border-[#ebebeb] bg-white shadow-hairline overflow-hidden"
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#ebebeb]">
+            <div className="flex items-center gap-2">
+              <ImageIcon className="h-4 w-4 text-[#6c47ff]" />
+              <h2 className="text-[14px] font-bold text-[#0d0d0d]">Recent jobs</h2>
+            </div>
+            <span className="text-[11px] text-[#8a8a93]">{recentJobs.length} shown</span>
+          </div>
+          <div className="p-5">
+            {loadingJobs ? (
+              <p className="py-4 text-center text-[12px] text-[#8a8a93]">Loading jobs…</p>
+            ) : recentJobs.length === 0 ? (
+              <p className="py-4 text-center text-[12px] text-[#6b6b73]">
+                No cleaning jobs yet. Upload an image on the homepage or any tool page to see results here.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#ebebeb]">
+                {recentJobs.slice(0, 15).map((job) => {
+                  const dlUrl = job.signedPngUrl || job.signedOutputUrl || job.signedJpgUrl;
+                  return (
+                    <div key={job.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[13px] font-semibold text-[#0d0d0d] capitalize">
+                            {job.type.replace("_", " ")}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              job.status === "completed"
+                                ? "bg-[#ecfdf3] text-[#15803d]"
+                                : job.status === "failed"
+                                  ? "bg-[#fef2f2] text-[#dc2626]"
+                                  : "bg-[#faf9ff] text-[#6c47ff]"
+                            }`}
+                          >
+                            {job.status}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#6b6b73]">
+                            {job.cost} cr
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#8a8a93]">
+                          {new Date(job.createdAt).toLocaleString()}
+                        </p>
+                        {job.error && (
+                          <p className="mt-1 text-[11px] text-[#dc2626] break-words">{job.error}</p>
+                        )}
+                      </div>
+                      {dlUrl && job.status === "completed" && (
+                        <a
+                          href={dlUrl}
+                          download
+                          className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[8px] border border-[#e7e1ff] bg-[#faf9ff] px-2.5 text-[11.5px] font-semibold text-[#6c47ff] hover:bg-[#f2efff]"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* PAYMENTS HISTORY */}
+        <section
+          id="payments"
+          className="rounded-2xl border border-[#ebebeb] bg-white shadow-hairline overflow-hidden"
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#ebebeb]">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-[#6c47ff]" />
+              <h2 className="text-[14px] font-bold text-[#0d0d0d]">Payments</h2>
+            </div>
+            <span className="text-[11px] text-[#8a8a93]">{paymentHistory.length} total</span>
+          </div>
+          <div className="p-5">
+            {loadingPayments ? (
+              <p className="py-4 text-center text-[12px] text-[#8a8a93]">Loading payments…</p>
+            ) : paymentHistory.length === 0 ? (
+              <p className="py-4 text-center text-[12px] text-[#6b6b73]">
+                No invoices yet. Pick a plan above to start a $1 1-day trial or subscription via NOWPayments.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#ebebeb]">
+                {paymentHistory.slice(0, 15).map((p) => (
+                  <div key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#0d0d0d]">
+                        ${(p.amount >= 100 ? p.amount / 100 : p.amount).toFixed(2)} · {p.credits} credits
+                      </p>
+                      <p className="text-[11px] text-[#8a8a93]">
+                        {p.provider} · {new Date(p.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold capitalize ${
+                        p.status === "completed" || p.status === "finished" || p.status === "confirmed"
+                          ? "bg-[#ecfdf3] text-[#15803d]"
+                          : "bg-[#fefce8] text-[#a16207]"
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
 
         {/* MEMBER SINCE + DELETE ACCOUNT */}

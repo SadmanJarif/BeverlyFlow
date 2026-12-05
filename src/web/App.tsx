@@ -33,10 +33,11 @@ export function App() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/login" element={<LoginPage variant="login" />} />
             <Route path="/signup" element={<LoginPage variant="signup" />} />
+            <Route path="/forgot-password" element={<LoginPage variant="forgot" />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route path="/tools" element={<ToolsIndexPage />} />
             <Route path="/tools/:slug" element={<ToolWorkspacePage />} />
-            <Route path="/api" element={<ApiPage />} />
+            <Route path="/developers" element={<ApiPage />} />
             <Route path="/mcp" element={<McpPage />} />
             <Route path="/ai-text-rewriter" element={<TextRewriterPage />} />
 

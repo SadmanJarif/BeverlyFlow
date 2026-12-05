@@ -11,8 +11,8 @@ async function sendResendEmail(
   params: { to: string; subject: string; html: string; fallbackLog: string }
 ): Promise<void> {
   if (!env.RESEND_API_KEY) {
-    console.log(params.fallbackLog);
-    return;
+    console.warn("[Resend] RESEND_API_KEY is not configured; refusing to fake OTP/email delivery.");
+    throw new Error("Email delivery is not configured; use password sign-in.");
   }
 
   const from = env.RESEND_FROM_EMAIL || `${BRAND.name} <noreply@${BRAND.domain}>`;

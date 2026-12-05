@@ -16,6 +16,7 @@ import {
 import { BRAND, PLANS } from "../../shared/config";
 import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
 import { TOOLS_REGISTRY } from "../../shared/tools";
+import { AiLogoMarquee } from "../components/AiLogoMarquee";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { SeoHead } from "../components/SeoHead";
 import { Starfield } from "../components/Starfield";
@@ -172,68 +173,131 @@ export function HomePage() {
     <div className="bg-[#050814] text-slate-100">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
-      {/* 1. HERO — Dark Navy to Blue + Starfield + Working Dropzone + Real Before/After */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#050814] via-[#0a1330] to-[#050814] pt-12 pb-20 sm:pt-16 sm:pb-24">
+      {/* 1. HERO — Emperor Dither Art + Starfield + 2-Col Structure + AI Logo Marquee + 4-Tile Row */}
+      <section className="relative overflow-hidden bg-[#050814] pt-10 pb-20 sm:pt-14 sm:pb-24">
+        {/* Emperor dither hero art background with AA dark navy gradient overlay */}
+        <picture className="pointer-events-none absolute inset-0 h-full w-full">
+          <img
+            src="/hero-bg-1600.webp"
+            srcSet="/hero-bg-960.webp 960w, /hero-bg-1600.webp 1600w"
+            sizes="100vw"
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            className="h-full w-full object-cover object-center opacity-35"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050814]/85 via-[#071028]/78 to-[#050814]"
+        />
         <Starfield />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[540px] w-[960px] rounded-full opacity-45 blur-3xl"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(108,71,255,0.42) 0%, rgba(37,99,235,0.28) 45%, transparent 72%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(148,163,184,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.5) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
 
         <div className="relative z-10 mx-auto max-w-6xl px-5">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-semibold text-[#c4b5fd] backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-[#38bdf8]" />
-              C2PA Strip · Sparkle Remover · SynthID Pass · REST API &amp; MCP
-            </span>
-
-            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.06] text-white text-balance">
-              Clean AI traces from your images.{" "}
-              <span className="bg-gradient-to-r from-[#a5b4fc] via-[#c4b5fd] to-[#38bdf8] bg-clip-text text-transparent">
-                In seconds.
-              </span>
-            </h1>
-
-            <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              Inspect and strip C2PA, XMP, and EXIF metadata locally in your browser, clean visible
-              bottom-right Gemini sparkles, and run controlled Cloudflare Workers AI regeneration to
-              disrupt invisible SynthID-class watermarks.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {/* Desktop 2-col, Mobile stacked */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-6 text-left space-y-5">
               <Link
-                to="/tools"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#6c47ff] to-[#3b82f6] px-6 text-sm font-semibold text-white shadow-lg shadow-[#6c47ff]/30 hover:opacity-95 transition-opacity"
+                to="/mcp"
+                className="inline-flex items-center gap-2 rounded-full border border-[#38bdf8]/35 bg-[#0a1636]/80 px-3.5 py-1.5 text-xs font-semibold text-[#bae6fd] hover:border-[#38bdf8] transition-colors backdrop-blur"
               >
-                Explore All Tools
-                <ArrowRight className="h-4 w-4" />
+                <span className="rounded-full bg-[#38bdf8]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                  New
+                </span>
+                <span>MCP server for Claude &amp; Cursor →</span>
               </Link>
-              <Link
-                to="/api"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-              >
-                <Code2 className="h-4 w-4 text-[#38bdf8]" />
-                REST API &amp; MCP
-              </Link>
+
+              <h1 className="text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-[-0.03em] leading-[1.06] text-white text-balance">
+                Remove AI watermarks.
+                <br />
+                <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-[#a5b4fc] bg-clip-text text-transparent">
+                  Keep every pixel.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed max-w-xl">
+                Strip C2PA, XMP, and EXIF metadata locally in your browser, clean visible Gemini
+                corner sparkles, and disrupt invisible SynthID-class signals in seconds.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a href="#tool" className="btn-gradient !text-[15px]">
+                  Clean an image free
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link to="/developers" className="btn-gradient-ghost !px-5">
+                  <Code2 className="h-4 w-4 text-[#38bdf8]" />
+                  API &amp; MCP docs
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> 3 free credits
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> No card
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-[#38bdf8]" /> Files auto-deleted in 24h–7d
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: Live Upload Dropzone Glass Card */}
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl border border-white/15 bg-[#0a122b]/70 p-2 sm:p-3 backdrop-blur-xl shadow-[0_24px_64px_-20px_rgba(0,0,0,0.75)] text-[#0d0d0d]">
+                <ToolCard mediaTabs={["image"]} />
+              </div>
             </div>
           </div>
 
-          {/* Working Drop Zone */}
-          <div className="mt-10 text-[#0d0d0d]">
-            <ToolCard mediaTabs={["image"]} />
+          {/* AI Generator Logo Marquee */}
+          <AiLogoMarquee />
+
+          {/* 4-Tile Glass Feature Row */}
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                to: "/tools/synthid-remover",
+                icon: ShieldCheck,
+                title: "SynthID Cleaner",
+                desc: "Controlled Workers AI diffusion pass (Low → X-High) to disrupt invisible pixel signals.",
+              },
+              {
+                to: "/tools/gemini-logo-remover",
+                icon: Sparkles,
+                title: "Gemini Sparkle Remover",
+                desc: "Mask-composited bottom-right corner cleanup that leaves the rest of your frame untouched.",
+              },
+              {
+                to: "/tools/metadata-remover",
+                icon: FileSearch,
+                title: "Metadata & C2PA Stripper",
+                desc: "Parse and strip C2PA JUMBF, XMP, IPTC, and EXIF headers locally in your browser.",
+              },
+              {
+                to: "/tools/batch",
+                icon: Code2,
+                title: "Batch ZIP + REST API",
+                desc: "Clean up to 10 images into one ZIP, or automate via /api/v1 and remote MCP.",
+              },
+            ].map((tile) => (
+              <Link
+                key={tile.title}
+                to={tile.to}
+                className="group rounded-2xl border border-white/12 bg-white/[0.04] p-5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#38bdf8]/50 hover:bg-white/[0.08] hover:shadow-[0_12px_32px_-12px_rgba(56,189,248,0.35)]"
+              >
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#38bdf8]/15 text-[#7dd3fc] group-hover:bg-[#38bdf8]/25">
+                  <tile.icon className="h-4.5 w-4.5" />
+                </span>
+                <h2 className="mt-3 text-sm font-semibold text-white group-hover:text-[#bae6fd]">
+                  {tile.title}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300/85">{tile.desc}</p>
+              </Link>
+            ))}
           </div>
 
           {/* Real Sample Before/After Slider */}

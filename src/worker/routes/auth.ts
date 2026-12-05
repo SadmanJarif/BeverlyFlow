@@ -144,6 +144,17 @@ authRoutes.on(["GET", "POST"], "/*", async (c) => {
 
   if (
     c.req.method === "POST" &&
+    (path.endsWith("/sign-in/magic-link") || path.endsWith("/email-otp/send-verification-otp")) &&
+    !c.env.RESEND_API_KEY
+  ) {
+    return c.json(
+      { error: "Email delivery is not configured; use password sign-in." },
+      503
+    );
+  }
+
+  if (
+    c.req.method === "POST" &&
     (path.endsWith("/sign-in/magic-link") ||
       path.endsWith("/sign-up/email") ||
       path.endsWith("/email-otp/send-verification-otp"))

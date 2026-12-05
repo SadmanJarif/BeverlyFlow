@@ -850,3 +850,30 @@
   }
 }
 
+/* ─────────────────── AI Logo Marquee ─────────────────── */
+@keyframes bf-marquee-l {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+
+@keyframes bf-marquee-r {
+  from {
+    transform: translateX(-33.333%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.bf-marquee-left {
+  animation: bf-marquee-l 34s linear infinite;
+}
+
+.bf-marquee-right {
+  animation: bf-marquee-r 38s linear infinite;
+}
+

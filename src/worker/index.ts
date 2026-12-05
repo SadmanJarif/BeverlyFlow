@@ -223,8 +223,23 @@ app.route("/api", paymentsRoutes);
 app.route("/api/webhooks", webhooksRoutes);
 app.route("/api/admin", adminRoutes);
 
-app.get("/api", (c) => c.env.ASSETS.fetch(c.req.raw));
+app.all("/api", (c) => c.json({ error: "API route not found" }, 404));
 app.all("/api/*", (c) => c.json({ error: "API route not found" }, 404));
+
+/** OAuth 2.0 Protected Resource Metadata for MCP clients (RFC 9728) */
+app.get("/.well-known/oauth-protected-resource/api/mcp", (c) => {
+  const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  return c.json(
+    {
+      resource: `${base}/api/mcp`,
+      bearer_methods_supported: ["header"],
+      resource_documentation: `${base}/mcp`,
+      scopes_supported: ["*"],
+    },
+    200,
+    { "Cache-Control": "public, max-age=3600" }
+  );
+});
 
 /** Hard server-side 404 gate for /admin and /admin/* (invisible to non-admins & logged-out users) */
 app.get("/admin", async (c) => gateAdminHtml(c));
@@ -281,6 +296,11 @@ app.get("/docs", (c) => {
     <title>API Docs | BeverlyFlow</title>
     <meta name="description" content="Interactive OpenAPI 3.1 reference for the BeverlyFlow REST API (/api/v1) and MCP server (/api/mcp)." />
     <link rel="canonical" href="${BRAND.url}/docs" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="API Docs | BeverlyFlow" />
+    <meta property="og:description" content="Interactive OpenAPI 3.1 reference for the BeverlyFlow REST API (/api/v1) and MCP server (/api/mcp)." />
+    <meta property="og:url" content="${BRAND.url}/docs" />
+    <meta property="og:image" content="${BRAND.url}/og-image.png" />
     <link rel="icon" href="/favicon.ico" />
     <style>
       body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #ffffff; }
@@ -316,9 +336,24 @@ app.get("/sitemap.xml", (c) => {
 
   const paths: { path: string; priority: string; freq: string }[] = [
     { path: "/", priority: "1.0", freq: "weekly" },
+    { path: "/tools", priority: "0.9", freq: "weekly" },
+    { path: "/tools/metadata-remover", priority: "0.9", freq: "weekly" },
+    { path: "/tools/metadata-inspector", priority: "0.8", freq: "weekly" },
+    { path: "/tools/gemini-logo-remover", priority: "0.9", freq: "weekly" },
+    { path: "/tools/synthid-remover", priority: "0.9", freq: "weekly" },
+    { path: "/tools/ai-detection-cleaner", priority: "0.8", freq: "weekly" },
+    { path: "/tools/ai-image-scan", priority: "0.8", freq: "weekly" },
+    { path: "/tools/image-resizer-converter", priority: "0.8", freq: "weekly" },
+    { path: "/tools/quality-report", priority: "0.8", freq: "weekly" },
+    { path: "/tools/batch", priority: "0.8", freq: "weekly" },
     { path: "/pricing", priority: "0.9", freq: "weekly" },
+    { path: "/developers", priority: "0.8", freq: "weekly" },
     { path: "/mcp", priority: "0.9", freq: "weekly" },
     { path: "/docs", priority: "0.8", freq: "weekly" },
+    { path: "/ai-text-rewriter", priority: "0.8", freq: "weekly" },
+    { path: "/login", priority: "0.6", freq: "monthly" },
+    { path: "/signup", priority: "0.6", freq: "monthly" },
+    { path: "/contact", priority: "0.6", freq: "monthly" },
     ...TOOL_LANDING_PATHS.map((path) => ({ path, priority: "0.9", freq: "weekly" })),
     { path: "/blog", priority: "0.7", freq: "weekly" },
     { path: "/blog/ai-info-labels-and-synthid-guide", priority: "0.8", freq: "monthly" },
@@ -351,18 +386,79 @@ ${urls}
   });
 });
 
+const KNOWN_SPA_PATHS = new Set([
+  "/",
+  "/pricing",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/dashboard",
+  "/tools",
+  "/developers",
+  "/mcp",
+  "/ai-text-rewriter",
+  "/blog",
+  "/blog/ai-info-labels-and-synthid-guide",
+  "/terms",
+  "/privacy-policy",
+  "/privacy",
+  "/refund-policy",
+  "/refund",
+  "/cancellation-policy",
+  "/fulfillment-policy",
+  "/contact",
+  ...TOOL_LANDING_PATHS,
+]);
+
+const KNOWN_TOOL_SLUGS = new Set([
+  "metadata-remover",
+  "metadata-inspector",
+  "gemini-logo-remover",
+  "synthid-remover",
+  "ai-detection-cleaner",
+  "ai-image-scan",
+  "image-resizer-converter",
+  "quality-report",
+  "batch",
+  "video-watermark-remover",
+]);
+
+function isKnownAppRoute(path: string): boolean {
+  if (KNOWN_SPA_PATHS.has(path)) return true;
+  if (path.startsWith("/dashboard/")) return true;
+  if (path.startsWith("/tools/")) {
+    const slug = path.slice("/tools/".length);
+    return KNOWN_TOOL_SLUGS.has(slug);
+  }
+  return false;
+}
+
 app.get("*", async (c) => {
   if (!c.env.ASSETS) {
     return c.text("Static assets binding not available", 500);
   }
 
   const reqUrl = new URL(c.req.url);
+  // Canonical host redirect: www.beverlyflow.xyz -> beverlyflow.xyz (301)
+  if (reqUrl.hostname === "www.beverlyflow.xyz") {
+    reqUrl.hostname = "beverlyflow.xyz";
+    return c.redirect(reqUrl.toString(), 301);
+  }
+
   const path = reqUrl.pathname === "/" ? "/" : reqUrl.pathname.replace(/\/$/, "");
   const assetResponse = await c.env.ASSETS.fetch(c.req.raw);
 
   const contentType = assetResponse.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) {
     return assetResponse;
+  }
+
+  // Return genuine HTTP 404 status for unknown routes (while still rendering SPA NotFoundPage)
+  if (!isKnownAppRoute(path)) {
+    return new Response(assetResponse.body, {
+      status: 404,
+      headers: assetResponse.headers,
+    });
   }
 
   const seo = SEO_PAGES[path];

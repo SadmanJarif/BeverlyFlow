@@ -1,5 +1,7 @@
 import { and, desc, eq, gte } from "drizzle-orm";
+import { encode as encodePng } from "fast-png";
 import { Hono } from "hono";
+import jpeg from "jpeg-js";
 import {
   CREDIT_COSTS,
   DEEP_CLEAN_STRENGTHS,
@@ -377,13 +379,33 @@ jobsRoutes.post("/", async (c) => {
             removeLogo,
           });
 
-    const outExt = aiResult.mimeType === "image/jpeg" ? "jpg" : "png";
+    let finalBytes = aiResult.bytes;
+    let finalMime = aiResult.mimeType;
+    const wantsPng = imageFile.type === "image/png" || imageFile.type === "image/webp";
+
+    if (wantsPng && finalMime === "image/jpeg") {
+      try {
+        const decoded = jpeg.decode(finalBytes, { useTArray: true, formatAsRGBA: true });
+        finalBytes = encodePng({
+          width: decoded.width,
+          height: decoded.height,
+          data: decoded.data,
+          channels: 4,
+          depth: 8,
+        });
+        finalMime = "image/png";
+      } catch (transcodeErr) {
+        console.warn("[Jobs] JPEG->PNG transcode fallback:", transcodeErr);
+      }
+    }
+
+    const outExt = finalMime === "image/jpeg" ? "jpg" : "png";
     const outputKey = `outputs/${user.id}/${jobId}.${outExt}`;
 
     await putPrivateFile(c.env, {
       key: outputKey,
-      bytes: aiResult.bytes,
-      contentType: aiResult.mimeType,
+      bytes: finalBytes,
+      contentType: finalMime,
       expiresAt,
       customMetadata: { userId: user.id, jobId, expiresAt: expiresAt.toISOString() },
     });
