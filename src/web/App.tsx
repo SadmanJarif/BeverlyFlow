@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { TOOL_LANDING_PATHS } from "../shared/seo";
 import { Layout } from "./components/Layout";
 import { TextRewriterPage } from "./components/TextRewriterTool";
+import { BackgroundSnippet } from "./components/ui/tailwind-css-background-snippet";
 import { AuthProvider } from "./lib/auth-context";
 import { AdminPage } from "./pages/AdminPage";
 import { ApiPage } from "./pages/ApiPage";
@@ -27,6 +28,7 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <BackgroundSnippet />
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />

@@ -4,7 +4,6 @@ import { Eye, EyeOff, Loader2, Lock, Mail, User } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { BrandLogo } from "../components/BrandLogo";
 import { SeoHead } from "../components/SeoHead";
-import ShaderBackground from "../components/ShaderBackground";
 import { TurnstileWidget } from "../components/TurnstileWidget";
 import { AuthBrandPanel } from "../components/ui/pro-sign-in-animation";
 import { api } from "../lib/api";
@@ -194,8 +193,7 @@ export function LoginPage({ variant = "login" }: { variant?: "login" | "signup" 
   const switchQuery = safeRedirect !== "/dashboard" ? `?redirect_uri=${encodeURIComponent(safeRedirect)}` : "";
 
   return (
-    <div className="relative min-h-screen w-full overflow-y-auto bg-[#0a0d14] text-slate-100 grid grid-cols-1 lg:grid-cols-12">
-      <ShaderBackground variant="void" mode="fixed" />
+    <div className="relative min-h-screen w-full overflow-y-auto bg-transparent text-slate-100 grid grid-cols-1 lg:grid-cols-12">
       <SeoHead
         title={
           isForgot

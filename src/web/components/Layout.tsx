@@ -12,7 +12,6 @@ import { BRAND, SOCIALS } from "../../shared/config";
 import { TOOLS_REGISTRY } from "../../shared/tools";
 import { useAuth } from "../lib/auth-context";
 import { BrandLogo } from "./BrandLogo";
-import ShaderBackground from "./ShaderBackground";
 
 const DOCK_LINKS = [
   { to: "/pricing", label: "Pricing" },
@@ -166,7 +165,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const initial = (me?.user?.name || me?.user?.email || "U").charAt(0).toUpperCase();
   const isLightInnerPage =
-    location.pathname === "/pricing" ||
     location.pathname === "/mcp" ||
     location.pathname === "/blog" ||
     location.pathname.startsWith("/blog/") ||
@@ -175,7 +173,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`relative min-h-screen flex flex-col bg-[#0a0d14] ${
+      className={`relative min-h-screen flex flex-col bg-transparent ${
         isLightInnerPage ? "text-[#0d0d0d]" : "text-[#edf0f5]"
       }`}
     >
@@ -186,9 +184,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-
-      {/* Site-wide fixed HeyDots CSS void (#000 -> #0523cc -> #0c38ff) */}
-      <ShaderBackground variant="void" mode="fixed" />
 
       {/* Non-sticky centred top bar (HeyDots .aph-topbar) */}
       <header

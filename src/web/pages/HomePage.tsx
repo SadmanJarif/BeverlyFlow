@@ -584,7 +584,11 @@ export function HomePage() {
       <section className="py-12 bg-transparent">
         <div className="mx-auto max-w-6xl px-5">
           <div className="relative overflow-hidden rounded-[24px] border border-white/12 px-7 py-12 sm:px-12 sm:py-16 shadow-2xl">
-            <ShaderBackground variant="blinds" mode="fill" />
+            <ShaderBackground
+              variant="blinds"
+              mode="fill"
+              gradientColors={["#0d061f", "#3f1c96", "#6633ee", "#a78bfa"]}
+            />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"

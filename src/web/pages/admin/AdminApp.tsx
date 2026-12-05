@@ -15,7 +15,6 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { hasPermission, type AdminPermission } from "../../../shared/rbac";
-import ShaderBackground from "../../components/ShaderBackground";
 import {
   Sidebar,
   SidebarFooter,
@@ -193,7 +192,6 @@ export default function AdminApp({ initialMe }: { initialMe: AdminMePayload }) {
         } as React.CSSProperties
       }
     >
-      <ShaderBackground variant="void" mode="fixed" intensity={0.4} />
       {/* Mobile / Tablet Top Bar (< 1024px) */}
       <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.08] bg-[#0b0b0f]/95 backdrop-blur px-4">
         <div className="flex items-center gap-3">

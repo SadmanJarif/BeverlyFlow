@@ -33,24 +33,24 @@ export function PricingPage() {
   ];
 
   return (
-    <div className="bg-white">
+    <div className="bg-transparent">
       <SeoHead title={seo.title} description={seo.description} path="/pricing" seoConfig={seo} />
 
       {/* Redesigned Pricing Section (Motion + NumberFlow + NOWPayments) */}
       <PricingSection redirectAfterLogin="/pricing" />
 
       {/* Refund & Billing Note */}
-      <section className="bg-white border-b border-[#ebebeb] py-6">
-        <div className="mx-auto max-w-[920px] px-4 sm:px-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-[#6b6b73]">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#0d0d0d]">
-            <Shield className="h-4 w-4 text-[#6c47ff]" />
+      <section className="bg-black/40 backdrop-blur-md border-b border-white/10 py-6">
+        <div className="mx-auto max-w-[920px] px-4 sm:px-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] text-slate-300">
+          <span className="inline-flex items-center gap-1.5 font-medium text-white">
+            <Shield className="h-4 w-4 text-[#a78bfa]" />
             3-day refund review on unused plans &amp; trials
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <RotateCcw className="h-4 w-4 text-[#6c47ff]" />
+            <RotateCcw className="h-4 w-4 text-[#a78bfa]" />
             Failed jobs refund credits automatically
           </span>
-          <Link to="/refund-policy" className="font-medium text-[#6c47ff] hover:underline">
+          <Link to="/refund-policy" className="font-medium text-[#c4b5fd] hover:text-white hover:underline">
             Read refund policy →
           </Link>
         </div>

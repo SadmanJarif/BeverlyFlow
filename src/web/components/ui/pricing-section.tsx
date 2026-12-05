@@ -126,20 +126,20 @@ const PricingSwitch = ({
       <div
         role="group"
         aria-label="Billing interval"
-        className="relative z-30 mx-auto flex w-fit rounded-full bg-white border border-[#e7e1ff] p-1 shadow-hairline"
+        className="relative z-30 mx-auto flex w-fit rounded-full bg-white/[0.06] border border-white/15 p-1 backdrop-blur-md"
       >
         <button
           type="button"
           aria-pressed={!isYearly}
           onClick={() => onSwitch(false)}
-          className={`relative z-10 w-fit sm:h-12 h-10 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
-            !isYearly ? "text-white" : "text-[#6b6b73] hover:text-[#0d0d0d]"
+          className={`relative z-10 w-fit sm:h-12 h-10 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+            !isYearly ? "text-white" : "text-slate-300 hover:text-white"
           }`}
         >
           {!isYearly && (
             <motion.span
               layoutId="bf-pricing-switch"
-              className="absolute inset-0 rounded-full border-2 border-[#6c47ff] bg-gradient-to-t from-[#5a36e6] via-[#6c47ff] to-[#7f5dff] shadow-sm shadow-[#6c47ff]/40"
+              className="absolute inset-0 rounded-full border border-[#a78bfa]/60 bg-gradient-to-t from-[#5a36e6] via-[#6c47ff] to-[#7f5dff] shadow-sm shadow-[#6c47ff]/40"
               transition={{ type: "spring", stiffness: 500, damping: 32 }}
             />
           )}
@@ -150,20 +150,20 @@ const PricingSwitch = ({
           type="button"
           aria-pressed={isYearly}
           onClick={() => onSwitch(true)}
-          className={`relative z-10 w-fit sm:h-12 h-10 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
-            isYearly ? "text-white" : "text-[#6b6b73] hover:text-[#0d0d0d]"
+          className={`relative z-10 w-fit sm:h-12 h-10 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+            isYearly ? "text-white" : "text-slate-300 hover:text-white"
           }`}
         >
           {isYearly && (
             <motion.span
               layoutId="bf-pricing-switch"
-              className="absolute inset-0 rounded-full border-2 border-[#6c47ff] bg-gradient-to-t from-[#5a36e6] via-[#6c47ff] to-[#7f5dff] shadow-sm shadow-[#6c47ff]/40"
+              className="absolute inset-0 rounded-full border border-[#a78bfa]/60 bg-gradient-to-t from-[#5a36e6] via-[#6c47ff] to-[#7f5dff] shadow-sm shadow-[#6c47ff]/40"
               transition={{ type: "spring", stiffness: 500, damping: 32 }}
             />
           )}
           <span className="relative flex items-center gap-2">
             Yearly
-            <span className="rounded-full bg-[#f2efff] px-2 py-0.5 text-[11px] font-semibold text-[#5a36e6]">
+            <span className="rounded-full bg-[#6c47ff]/25 border border-[#a78bfa]/40 px-2 py-0.5 text-[11px] font-semibold text-[#e9d5ff]">
               Save 26%
             </span>
           </span>
@@ -268,35 +268,14 @@ export default function PricingSection({
     <section
       id={id}
       className={`relative overflow-hidden px-4 sm:px-6 ${
-        compact ? "py-20 sm:py-24" : "pt-16 pb-16 sm:pt-20 sm:pb-20"
-      } bg-[#faf9ff] border-y border-[#ebebeb]`}
+        compact ? "py-20 sm:py-24" : "pt-12 pb-16 sm:pt-16 sm:pb-20"
+      } bg-transparent border-y border-white/10 text-[#edf0f5]`}
       ref={pricingRef}
     >
-      {/* 1px top highlight + 80px top/bottom fades so the light band transitions cleanly on the dark void */}
+      {/* 1px top highlight hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
-      />
-      {compact && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-[#070a14]/35 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-[#070a14]/35 to-transparent"
-          />
-        </>
-      )}
-
-      {/* Subtle brand-violet radial glow matching the reference design */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-[10%] right-[10%] w-[80%] h-full z-0"
-        style={{
-          backgroundImage: `radial-gradient(circle at center, rgba(108, 71, 255, 0.22) 0%, transparent 68%)`,
-        }}
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#a78bfa]/50 to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl">
@@ -307,7 +286,7 @@ export default function PricingSection({
             animationNum={0}
             timelineRef={pricingRef}
             customVariants={revealVariants}
-            className="md:text-6xl sm:text-4xl text-3xl font-semibold tracking-tight text-[#0d0d0d] mb-4 text-balance"
+            className="md:text-6xl sm:text-4xl text-3xl font-semibold tracking-tight text-white mb-4 text-balance"
           >
             Plans that work best for your{" "}
             <TimelineContent
@@ -315,7 +294,7 @@ export default function PricingSection({
               animationNum={1}
               timelineRef={pricingRef}
               customVariants={revealVariants}
-              className="border border-dashed border-[#6c47ff] px-2.5 py-1 rounded-xl bg-[#f2efff] text-[#5a36e6] inline-block"
+              className="border border-dashed border-[#a78bfa] px-2.5 py-1 rounded-xl bg-[#6c47ff]/20 text-[#e9d5ff] inline-block"
             >
               content
             </TimelineContent>
@@ -326,7 +305,7 @@ export default function PricingSection({
             animationNum={2}
             timelineRef={pricingRef}
             customVariants={revealVariants}
-            className="sm:text-base text-sm text-[#6b6b73] sm:w-[75%] w-[90%] mx-auto leading-relaxed"
+            className="sm:text-base text-sm text-slate-300 sm:w-[75%] w-[90%] mx-auto leading-relaxed"
           >
             Every new account starts with 3 free credits and free browser-side C2PA stripping.
             Upgrade via NOWPayments crypto when you need higher monthly capacity, REST API keys, or
@@ -348,7 +327,7 @@ export default function PricingSection({
           <div
             role="status"
             aria-live="polite"
-            className="mt-5 mx-auto max-w-md rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-center text-[13px] text-[#b91c1c]"
+            className="mt-5 mx-auto max-w-md rounded-xl border border-rose-400/40 bg-rose-950/70 px-4 py-3 text-center text-[13px] text-rose-200 backdrop-blur-md"
           >
             {error}
           </div>
@@ -372,36 +351,36 @@ export default function PricingSection({
                 className="flex"
               >
                 <Card
-                  className={`relative flex flex-col w-full rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
+                  className={`bf-card relative flex flex-col w-full p-6 text-[#edf0f5] ${
                     plan.popular
-                      ? "border-[#6c47ff] ring-2 ring-[#6c47ff] bg-[#f6f3ff] shadow-[0_24px_60px_-24px_rgba(108,71,255,0.5)] hover:shadow-[0_28px_72px_-20px_rgba(108,71,255,0.62)]"
-                      : "border-[#ebebeb] bg-white shadow-hairline hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.22)]"
+                      ? "ring-2 ring-[#a78bfa]/80 !border-[#a78bfa]/70 shadow-[0_24px_65px_-20px_rgba(102,51,238,0.55)]"
+                      : ""
                   }`}
                 >
                   <CardHeader className="text-left p-0 mb-5">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-3xl font-semibold text-[#0d0d0d]">{plan.name}</h3>
+                      <h3 className="text-3xl font-semibold text-white">{plan.name}</h3>
                       {plan.popular && (
                         <span className="bg-[#6c47ff] text-white px-3 py-1 rounded-full text-xs font-semibold">
                           Popular
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-[#6b6b73] mt-2 min-h-[40px]">{plan.description}</p>
+                    <p className="text-sm text-slate-300 mt-2 min-h-[40px]">{plan.description}</p>
                     <div className="flex items-baseline pt-3">
-                      <span className="text-4xl font-bold text-[#0d0d0d] inline-flex items-baseline">
+                      <span className="text-4xl font-bold text-white inline-flex items-baseline">
                         $
                         <NumberFlow
                           value={isYearly ? plan.yearlyPrice : plan.price}
                           className="text-4xl font-bold"
                         />
                       </span>
-                      <span className="text-[#6b6b73] ml-1.5 text-sm">
+                      <span className="text-slate-300 ml-1.5 text-sm">
                         /{isYearly ? "year" : "month"}
                       </span>
                     </div>
                     {isYearly && (
-                      <p className="text-xs font-medium text-[#5a36e6] mt-1">
+                      <p className="text-xs font-medium text-[#c4b5fd] mt-1">
                         ${Math.round(plan.yearlyPrice / 12)}/mo billed yearly
                       </p>
                     )}
@@ -413,10 +392,10 @@ export default function PricingSection({
                       disabled={anyBusy}
                       aria-busy={mainBusy}
                       onClick={() => void handleCheckout(plan.id, false)}
-                      className={`w-full mb-2.5 py-3.5 px-4 text-[16px] font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 ${
+                      className={`w-full mb-2.5 py-3.5 px-4 text-[16px] font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                         plan.popular
-                          ? "bg-gradient-to-t from-[#5a36e6] to-[#6c47ff] hover:from-[#4f2dd4] hover:to-[#5a36e6] shadow-lg shadow-[#6c47ff]/35 border border-[#9e7aff]/60 text-white"
-                          : "bg-gradient-to-t from-[#0d0d0d] to-[#2e2e36] hover:from-[#000000] hover:to-[#1f1f26] shadow-md shadow-black/20 border border-[#3a3a44] text-white"
+                          ? "btn-gradient text-white"
+                          : "bg-white/10 hover:bg-white/15 border border-white/15 text-white"
                       }`}
                     >
                       {mainBusy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -428,32 +407,32 @@ export default function PricingSection({
                       disabled={anyBusy}
                       aria-busy={trialBusy}
                       onClick={() => void handleCheckout(plan.id, true)}
-                      className="w-full mb-4 py-1.5 text-[12.5px] font-medium text-[#6c47ff] hover:text-[#5a36e6] hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
+                      className="w-full mb-4 py-1.5 text-[12.5px] font-medium text-[#c4b5fd] hover:text-white hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
                       {trialBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Or try 1 day for $1 via NOWPayments
                     </button>
 
-                    <ul className="space-y-3 font-medium py-4 border-t border-[#e7e1ff]/80">
+                    <ul className="space-y-3 font-medium py-4 border-t border-white/10">
                       {plan.features.map((feature, featureIndex) => (
                         <li key={featureIndex} className="flex items-center">
-                          <span className="text-[#6c47ff] grid place-content-center mr-3 shrink-0">
+                          <span className="text-[#a78bfa] grid place-content-center mr-3 shrink-0">
                             {feature.icon}
                           </span>
-                          <span className="text-sm text-[#0d0d0d]">{feature.text}</span>
+                          <span className="text-sm text-slate-100">{feature.text}</span>
                         </li>
                       ))}
                     </ul>
 
-                    <div className="space-y-3 pt-4 mt-auto border-t border-[#e7e1ff]/80">
-                      <h4 className="font-semibold text-sm text-[#0d0d0d]">{plan.includes[0]}</h4>
+                    <div className="space-y-3 pt-4 mt-auto border-t border-white/10">
+                      <h4 className="font-semibold text-sm text-white">{plan.includes[0]}</h4>
                       <ul className="space-y-2.5">
                         {plan.includes.slice(1).map((item, idx) => (
                           <li key={idx} className="flex items-center">
-                            <span className="h-5 w-5 bg-[#f2efff] border border-[#6c47ff]/50 rounded-full grid place-content-center mr-3 shrink-0">
-                              <CheckCheck className="h-3.5 w-3.5 text-[#6c47ff]" />
+                            <span className="h-5 w-5 bg-[#6c47ff]/25 border border-[#a78bfa]/50 rounded-full grid place-content-center mr-3 shrink-0">
+                              <CheckCheck className="h-3.5 w-3.5 text-[#c4b5fd]" />
                             </span>
-                            <span className="text-sm text-[#6b6b73]">{item}</span>
+                            <span className="text-sm text-slate-300">{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -471,22 +450,22 @@ export default function PricingSection({
           animationNum={7}
           timelineRef={pricingRef}
           customVariants={revealVariants}
-          className="mt-2 rounded-2xl border border-[#e7e1ff] bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-hairline transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+          className="bf-card mt-2 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
         >
           <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2efff] text-[#6c47ff]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6c47ff]/25 text-[#c4b5fd]">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-[17px] font-semibold text-[#0d0d0d]">
+                <h3 className="text-[17px] font-semibold text-white">
                   {proCfg.name} — {proCfg.credits.toLocaleString()} credits / month
                 </h3>
-                <span className="rounded-full bg-[#f2efff] px-2.5 py-0.5 text-[11px] font-semibold text-[#6c47ff]">
+                <span className="rounded-full bg-[#6c47ff]/25 border border-[#a78bfa]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#e9d5ff]">
                   ${isYearly ? proCfg.yearlyTotalUsd : proCfg.monthlyUsd}/{isYearly ? "year" : "month"}
                 </span>
               </div>
-              <p className="mt-1 text-[13.5px] text-[#6b6b73]">
+              <p className="mt-1 text-[13.5px] text-slate-300">
                 {proCfg.description} ({proCfg.capacityLabel})
               </p>
             </div>
@@ -498,7 +477,7 @@ export default function PricingSection({
               disabled={busyKey !== null}
               aria-busy={busyKey === `pro:${isYearly ? "yearly" : "monthly"}`}
               onClick={() => void handleCheckout(proCfg.id, false)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-[13.5px] font-semibold text-white hover:bg-[#5a36e6] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
+              className="btn-gradient inline-flex h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13.5px] font-semibold text-white cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {busyKey === `pro:${isYearly ? "yearly" : "monthly"}` && (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -510,7 +489,7 @@ export default function PricingSection({
               disabled={busyKey !== null}
               aria-busy={busyKey === "pro:trial"}
               onClick={() => void handleCheckout(proCfg.id, true)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e7e1ff] bg-[#faf9ff] px-4 text-[13px] font-semibold text-[#5a36e6] hover:border-[#6c47ff] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-[13px] font-semibold text-[#e9d5ff] hover:border-[#a78bfa] hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {busyKey === "pro:trial" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               $1 1-day trial
@@ -522,7 +501,7 @@ export default function PricingSection({
           <div className="mt-8 text-center">
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5a36e6] hover:text-[#4524c7] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6c47ff] focus-visible:ring-offset-2 rounded"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c4b5fd] hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa] focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded"
             >
               Compare plans in detail →
             </Link>
