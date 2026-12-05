@@ -19,6 +19,7 @@ import { BRAND, SUPPORTED_MODEL_CHIPS } from "../../shared/config";
 import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
 import { SeoHead } from "../components/SeoHead";
 import { ToolCard } from "../components/ToolCard";
+import PricingSection from "../components/ui/pricing-section";
 
 function HeroPlatformIcons() {
   return (
@@ -519,109 +520,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 7. FREE AND PREMIUM (white) */}
-      <section className="border-t border-[#ebebeb] bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-[860px] px-4 sm:px-6">
-          <div className="mx-auto max-w-[640px] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6c47ff]">
-              Free and Paid Plans
-            </p>
-            <h2 className="mt-2.5 text-title text-[#0d0d0d]">
-              Start with 3 free credits. Upgrade when you scale.
-            </h2>
-            <p className="mt-3 text-body text-[#6b6b73]">
-              Browser scanning and C2PA stripping are always free. Paid plans unlock ongoing
-              credits, REST API keys, and MCP access.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {/* Free card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#ebebeb] bg-white p-6 shadow-hairline">
-              <div>
-                <p className="text-[13px] font-semibold text-[#6b6b73]">Free</p>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-[36px] font-bold tracking-tight text-[#0d0d0d]">$0</span>
-                  <span className="text-[13px] text-[#8a8a93]">no card needed</span>
-                </div>
-                <p className="mt-2 text-[14px] text-[#6b6b73]">
-                  Every new account starts with 3 free credits. Browser scans and C2PA stripping
-                  stay free.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-[13px]">
-                  <li className="flex items-center gap-2 text-[#0d0d0d]">
-                    <Check className="h-4 w-4 text-[#16a34a]" /> 3 free credits on signup
-                  </li>
-                  <li className="flex items-center gap-2 text-[#0d0d0d]">
-                    <Check className="h-4 w-4 text-[#16a34a]" /> Free in-browser C2PA &amp; EXIF
-                    stripping
-                  </li>
-                  <li className="flex items-center gap-2 text-[#0d0d0d]">
-                    <Check className="h-4 w-4 text-[#16a34a]" /> Scan and preview every file
-                  </li>
-                  <li className="flex items-center gap-2 text-[#0d0d0d]">
-                    <Check className="h-4 w-4 text-[#16a34a]" /> PNG preserved for PNG inputs
-                  </li>
-                  <li className="flex items-center gap-2 text-[#8a8a93]">
-                    <X className="h-4 w-4" /> High-volume monthly credits
-                  </li>
-                </ul>
-              </div>
-              <Link
-                to="/login"
-                className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[#ebebeb] bg-white text-[14px] font-semibold text-[#0d0d0d] hover:bg-[#f4f4f6] transition-colors"
-              >
-                Start free <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            {/* Paid card */}
-            <div className="relative flex flex-col justify-between rounded-2xl border border-[#6c47ff] bg-white p-6 shadow-brand-glow">
-              <span className="absolute -top-3 left-6 rounded-full bg-[#6c47ff] px-3 py-0.5 text-[11px] font-semibold text-white">
-                $1 · 1-day trial
-              </span>
-              <div>
-                <p className="text-[13px] font-semibold text-[#6c47ff]">Paid Plans</p>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-[36px] font-bold tracking-tight text-[#0d0d0d]">$7+</span>
-                  <span className="text-[13px] text-[#8a8a93]">/mo billed yearly</span>
-                </div>
-                <p className="mt-2 text-[14px] text-[#6b6b73]">
-                  500 to 4,000 monthly credits across the website, REST API, and MCP server via
-                  NOWPayments crypto.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-[13px] text-[#0d0d0d]">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6c47ff]" /> 500–4,000 credits / month
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6c47ff]" /> Diffusion regeneration + C2PA strip
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6c47ff]" /> Batch up to 10 images + ZIP export
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6c47ff]" /> Up to 10 personal bf_ API keys
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6c47ff]" /> Claude Code, Codex &amp; Cursor MCP
-                  </li>
-                </ul>
-              </div>
-              <Link
-                to="/pricing"
-                className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#6c47ff] text-[14px] font-semibold text-white hover:bg-[#5a36e6] transition-colors"
-              >
-                See plans <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
-          <p className="mt-5 text-center text-[12px] text-[#8a8a93]">
-            Scanning and local previews are always free on every plan.
-          </p>
-        </div>
-      </section>
+      {/* 7. PRICING SECTION (Redesigned Motion + NumberFlow + NOWPayments) */}
+      <PricingSection compact redirectAfterLogin="/pricing" />
 
       {/* 8. UNDER THE HOOD (tint) */}
       <section className="border-t border-[#ebebeb] bg-[#faf9ff] py-16 sm:py-24">
