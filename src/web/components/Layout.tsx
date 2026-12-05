@@ -382,8 +382,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Floating Bottom Dock Pill + Upward Mobile Sheet */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center px-4 sm:bottom-5">
-        {/* Upward Mobile Sheet */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center px-3 sm:bottom-5 sm:px-4">
+        {/* Upward Mobile Sheet (centered, viewport-clamped, scrollable) */}
         {mobileOpen && (
           <div
             ref={mobileSheetRef}
@@ -391,7 +391,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation menu"
-            className="pointer-events-auto mb-2.5 w-full max-w-[440px] overflow-hidden rounded-[24px] border border-white/10 bg-[#0c1018]/92 text-[#edf0f5] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl md:hidden"
+            className="pointer-events-auto mb-2.5 w-[min(400px,calc(100vw-24px))] max-h-[calc(100dvh-112px)] overflow-y-auto overscroll-contain rounded-[24px] border border-white/15 bg-[#0c1018]/94 text-[#edf0f5] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl md:hidden"
           >
             <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8d95a6]">
@@ -407,23 +407,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <a
                       href={l.to}
                       onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[52px] items-center gap-3 rounded-[16px] px-3 text-[#c5ccd8] transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                      className="flex min-h-[48px] items-center gap-3 rounded-[16px] px-3 text-[#c5ccd8] transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.05] font-mono text-[11px] text-[#9aa3b4]">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-[16px] tracking-[-0.01em]">{l.label}</span>
+                      <span className="text-[15px] tracking-[-0.01em]">{l.label}</span>
                     </a>
                   ) : (
                     <Link
                       to={l.to}
                       onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[52px] items-center gap-3 rounded-[16px] px-3 text-[#c5ccd8] transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                      className="flex min-h-[48px] items-center gap-3 rounded-[16px] px-3 text-[#c5ccd8] transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                     >
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.05] font-mono text-[11px] text-[#9aa3b4]">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-[16px] tracking-[-0.01em]">{l.label}</span>
+                      <span className="text-[15px] tracking-[-0.01em]">{l.label}</span>
                     </Link>
                   )}
                 </li>
@@ -433,12 +433,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex min-h-[52px] items-center gap-3 rounded-[16px] px-3 text-[#c4b5fd] transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                    className="flex min-h-[48px] items-center gap-3 rounded-[16px] px-3 text-[#c4b5fd] transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
                   >
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#6c47ff]/20 font-mono text-[11px] text-[#c4b5fd]">
                       AD
                     </span>
-                    <span className="text-[16px] tracking-[-0.01em]">Admin Panel</span>
+                    <span className="text-[15px] tracking-[-0.01em]">Admin Panel</span>
                   </Link>
                 </li>
               )}
@@ -500,7 +500,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Desktop Links */}
           <div className="mx-1 hidden items-center md:flex">
-            {/* Tools upward dropdown */}
+            {/* Tools upward dropdown (viewport-centered so it never clips off-screen) */}
             <div className="relative" ref={toolsRef}>
               <button
                 type="button"
@@ -518,7 +518,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {toolsOpen && (
                 <div
                   role="menu"
-                  className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[560px] rounded-2xl border border-white/15 bg-[#0a0f1f]/96 p-3 shadow-2xl backdrop-blur-2xl"
+                  className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[min(560px,calc(100vw-24px))] max-h-[calc(100dvh-120px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#0a0f1f]/96 p-3 shadow-2xl backdrop-blur-2xl"
                 >
                   <div className="mb-2 flex items-center justify-between px-2">
                     <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">

@@ -3,24 +3,27 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, KeyRound, Terminal } from "lucide-react";
 import { BRAND, CREDIT_COSTS } from "../../shared/config";
 import { SEO_PAGES } from "../../shared/seo";
+import {
+  AiEcosystemStrip,
+  ChatGptLogo,
+  ClaudeLogo,
+  CodexLogo,
+  CursorLogo,
+} from "../components/AiBrandLogos";
 import { SeoHead } from "../components/SeoHead";
 
-type ClientId = "claude" | "cursor" | "vscode" | "windsurf" | "cline" | "zed" | "chatgpt" | "gemini-cli" | "continue";
+type ClientId = "chatgpt" | "codex" | "cursor" | "claude" | "vscode" | "windsurf" | "cline" | "zed" | "gemini-cli" | "continue";
 
 function ClientIcon({ id }: { id: ClientId }) {
   switch (id) {
-    case "claude":
-      return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-          <path d="M12 2.5 14.3 9l6.7 1.2-5.1 4.4 1.5 6.9L12 17.8 6.6 21.5l1.5-6.9L3 10.2 9.7 9 12 2.5Z" />
-        </svg>
-      );
+    case "chatgpt":
+      return <ChatGptLogo className="h-4 w-4 text-emerald-300" />;
+    case "codex":
+      return <CodexLogo className="h-4 w-4 text-cyan-300" />;
     case "cursor":
-      return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-          <path d="M4.5 3.5 19.5 10l-6.6 2.2-2.2 6.6L4.5 3.5Z" />
-        </svg>
-      );
+      return <CursorLogo className="h-4 w-4 text-violet-300" />;
+    case "claude":
+      return <ClaudeLogo className="h-4 w-4 text-amber-300" />;
     case "vscode":
       return (
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -47,13 +50,6 @@ function ClientIcon({ id }: { id: ClientId }) {
           <path d="M4 5h16v3L9.5 16H20v3H4v-3l10.5-8H4V5Z" />
         </svg>
       );
-    case "chatgpt":
-      return (
-        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M8.5 10.5 12 8.5l3.5 2v4L12 16.5l-3.5-2v-4Z" />
-        </svg>
-      );
     case "gemini-cli":
       return (
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -77,11 +73,21 @@ const CLIENTS: {
   snippet: string;
 }[] = [
   {
-    id: "claude",
-    name: "Claude Code",
-    configPath: "Terminal (CLI)",
-    snippet: `claude mcp add --transport http beverlyflow https://beverlyflow.xyz/api/mcp \\
-  --header "Authorization: Bearer bf_your_api_key"`,
+    id: "chatgpt",
+    name: "ChatGPT",
+    configPath: "Settings → Connectors → Add Custom MCP",
+    snippet: `Name: BeverlyFlow
+MCP Server URL: https://beverlyflow.xyz/mcp
+Authentication: Bearer Token
+Token: bf_your_api_key`,
+  },
+  {
+    id: "codex",
+    name: "Codex",
+    configPath: "~/.codex/config.toml",
+    snippet: `[mcp_servers.beverlyflow]
+url = "https://beverlyflow.xyz/mcp"
+bearer_token_env_var = "BEVERLYFLOW_API_KEY"`,
   },
   {
     id: "cursor",
@@ -90,13 +96,20 @@ const CLIENTS: {
     snippet: `{
   "mcpServers": {
     "beverlyflow": {
-      "url": "https://beverlyflow.xyz/api/mcp",
+      "url": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
     }
   }
 }`,
+  },
+  {
+    id: "claude",
+    name: "Claude Code",
+    configPath: "Terminal (CLI)",
+    snippet: `claude mcp add --transport http beverlyflow https://beverlyflow.xyz/mcp \\
+  --header "Authorization: Bearer bf_your_api_key"`,
   },
   {
     id: "vscode",
@@ -106,7 +119,7 @@ const CLIENTS: {
   "servers": {
     "beverlyflow": {
       "type": "http",
-      "url": "https://beverlyflow.xyz/api/mcp",
+      "url": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
@@ -121,7 +134,7 @@ const CLIENTS: {
     snippet: `{
   "mcpServers": {
     "beverlyflow": {
-      "serverUrl": "https://beverlyflow.xyz/api/mcp",
+      "serverUrl": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
@@ -137,7 +150,7 @@ const CLIENTS: {
   "mcpServers": {
     "beverlyflow": {
       "type": "streamableHttp",
-      "url": "https://beverlyflow.xyz/api/mcp",
+      "url": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
@@ -152,7 +165,7 @@ const CLIENTS: {
     snippet: `{
   "context_servers": {
     "beverlyflow": {
-      "url": "https://beverlyflow.xyz/api/mcp",
+      "url": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
@@ -161,21 +174,13 @@ const CLIENTS: {
 }`,
   },
   {
-    id: "chatgpt",
-    name: "ChatGPT / Codex",
-    configPath: "~/.codex/config.toml",
-    snippet: `[mcp_servers.beverlyflow]
-url = "https://beverlyflow.xyz/api/mcp"
-bearer_token_env_var = "BEVERLYFLOW_API_KEY"`,
-  },
-  {
     id: "gemini-cli",
     name: "Gemini CLI",
     configPath: "~/.gemini/settings.json",
     snippet: `{
   "mcpServers": {
     "beverlyflow": {
-      "httpUrl": "https://beverlyflow.xyz/api/mcp",
+      "httpUrl": "https://beverlyflow.xyz/mcp",
       "headers": {
         "Authorization": "Bearer bf_your_api_key"
       }
@@ -193,7 +198,7 @@ schema: v1
 mcpServers:
   - name: beverlyflow
     type: streamable-http
-    url: https://beverlyflow.xyz/api/mcp
+    url: https://beverlyflow.xyz/mcp
     requestOptions:
       headers:
         Authorization: Bearer bf_your_api_key`,
@@ -228,14 +233,14 @@ function CopyBtn({ text }: { text: string }) {
 
 export function McpPage() {
   const seo = SEO_PAGES["/mcp"];
-  const [clientId, setClientId] = useState<ClientId>("claude");
+  const [clientId, setClientId] = useState<ClientId>("chatgpt");
   const current = CLIENTS.find((c) => c.id === clientId) ?? CLIENTS[0];
 
   return (
     <div className="bg-transparent text-[#edf0f5]">
       <SeoHead title={seo.title} description={seo.description} path="/mcp" seoConfig={seo} />
 
-      <section className="relative overflow-hidden border-b border-white/10 bg-transparent pt-14 pb-16">
+      <section className="relative overflow-hidden border-b border-white/10 bg-transparent pt-10 pb-16">
         <div className="relative mx-auto max-w-[980px] px-5 text-center">
           <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
             Remote Streamable-HTTP MCP Server
@@ -245,9 +250,10 @@ export function McpPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-[660px] text-base leading-relaxed text-slate-300">
             One remote endpoint (
-            <code className="text-[#e9d5ff]">https://{BRAND.domain}/api/mcp</code>) authenticated
+            <code className="text-[#e9d5ff]">https://{BRAND.domain}/mcp</code>) authenticated
             with your personal <code className="text-[#e9d5ff]">bf_</code> API key.
           </p>
+          <AiEcosystemStrip label="Native MCP support for" className="mt-6" />
 
           {/* 9 Client Tabs with SVG Icons */}
           <div

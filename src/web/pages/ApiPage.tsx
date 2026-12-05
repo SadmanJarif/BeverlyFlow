@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, KeyRound, Terminal } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { TOOLS_REGISTRY } from "../../shared/tools";
+import { AiEcosystemStrip } from "../components/AiBrandLogos";
 import { SeoHead } from "../components/SeoHead";
 
 const STEPS = [
@@ -64,9 +65,10 @@ export function ApiPage() {
             scoped <code className="text-[#c4b5fd]">bf_</code> keys, consistent JSON envelopes, and
             full OpenAPI 3.1 docs.
           </p>
+          <AiEcosystemStrip label="Ready for AI agents & IDEs" className="mt-6" />
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              to="/dashboard#api-keys"
+              to="/dashboard/api"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#6c47ff] px-5 text-sm font-semibold text-white hover:bg-[#5a36e6]"
             >
               <KeyRound className="h-4 w-4" /> Get your API key
