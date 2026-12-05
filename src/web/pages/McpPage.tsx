@@ -359,7 +359,7 @@ export function McpPage() {
               Images: <strong className="text-white">{CREDIT_COSTS.api_image} credits</strong> ·
               Audio:{" "}
               <strong className="text-white">{CREDIT_COSTS.api_audio_per_minute} cr/min</strong> ·
-              Video: <strong className="text-white">Coming soon</strong>. Failed jobs refund
+              Video: <strong className="text-white">Live in browser</strong> (FFmpeg WASM at /tools/video-watermark-remover). Failed jobs refund
               automatically.
             </p>
           </div>

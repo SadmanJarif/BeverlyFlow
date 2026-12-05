@@ -198,7 +198,7 @@ export const PLANS: readonly SubscriptionPlan[] = [
     features: [
       "500 credits / month",
       "Diffusion regeneration & C2PA stripping",
-      "Image REST API & MCP server access (video coming soon)",
+      "REST API, MCP server & 1080p video cleaner",
       "Batch up to 20 images at once",
       "PNG output preserved for PNG inputs",
       "Email support",

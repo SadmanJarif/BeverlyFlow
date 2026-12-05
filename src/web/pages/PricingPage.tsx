@@ -74,7 +74,7 @@ export function PricingPage() {
               </h3>
               <p className="mt-2 text-[13px] text-slate-300 leading-relaxed">
                 Web visible logo removal uses 1 credit, Deep Clean uses 3 credits, and REST API /
-                MCP image passes use 5 credits per image. Video watermark removal is coming soon.
+                MCP image passes use 5 credits per image. Browser-local MP4/MOV/WebM video cleaning is live (10s free preview / 60s 1080p on paid plans).
                 Failed jobs refund automatically.
               </p>
             </div>

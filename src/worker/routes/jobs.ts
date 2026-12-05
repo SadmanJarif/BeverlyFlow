@@ -14,6 +14,7 @@ import { jobs } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
 import { runDeepCleanRegeneration, runVisibleLogoRemoval } from "../lib/ai-image";
 import {
+  appendLedgerEntry,
   chargeCredits,
   ensureDailyFreeRefill,
   getCreditBalance,
@@ -631,4 +632,130 @@ jobsRoutes.delete("/:id", async (c) => {
     .where(eq(jobs.id, row.id));
 
   return c.json({ deleted: true, objectsRemoved: keys.length });
+});
+
+/**
+ * POST /api/jobs/video/reserve
+ * Reserves credits for client-side FFmpeg WASM video cleaning (5 credits for 1080p/60s paid run,
+ * or 0 credits for 720p/10s free preview when unpaid/insufficient credits).
+ */
+jobsRoutes.post("/video/reserve", async (c) => {
+  const user = c.get("user");
+  const raw = (await c.req.json().catch(() => ({}))) as {
+    fileName?: string;
+    durationSec?: number;
+    fileSizeBytes?: number;
+  };
+  const fileName = String(raw.fileName || "video.mp4").slice(0, 180);
+  const durationSec = Math.max(1, Math.min(60, Math.round(Number(raw.durationSec || 10))));
+
+  if (!user) {
+    return c.json({
+      jobId: `vid_free_${crypto.randomUUID().slice(0, 10)}`,
+      mode: "free_preview",
+      maxHeight: 720,
+      maxDurationSec: 10,
+      cost: 0,
+      locked: false,
+    });
+  }
+
+  const db = getDb(c.env.DB);
+  const cost = 5;
+  const balance = await getCreditBalance(db, user.id);
+  const paid = await isPaidUser(db, user.id);
+
+  if (balance < cost) {
+    return c.json({
+      jobId: `vid_preview_${crypto.randomUUID().slice(0, 10)}`,
+      mode: "free_preview",
+      maxHeight: 720,
+      maxDurationSec: 10,
+      cost: 0,
+      locked: !paid,
+      creditsRemaining: balance,
+    });
+  }
+
+  const jobId = `vid_${crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`;
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+  await db.insert(jobs).values({
+    id: jobId,
+    userId: user.id,
+    type: "deep_clean",
+    status: "processing",
+    inputKey: null,
+    outputKey: null,
+    params: JSON.stringify({
+      originalFileName: fileName,
+      originalMimeType: "video/mp4",
+      durationSec,
+      mode: "video_wasm_1080p",
+    }),
+    cost,
+    error: null,
+    createdAt: now,
+    expiresAt,
+  });
+
+  await appendLedgerEntry(db, {
+    userId: user.id,
+    delta: -cost,
+    reason: "video_clean_reserve",
+    ref: `video:${jobId}:reserve`,
+  });
+
+  return c.json({
+    jobId,
+    mode: "paid_1080p",
+    maxHeight: 1080,
+    maxDurationSec: 60,
+    cost,
+    locked: false,
+    creditsRemaining: balance - cost,
+  });
+});
+
+/**
+ * POST /api/jobs/video/confirm
+ * Confirms client-side FFmpeg WASM video completion or refunds reserved credits on failure.
+ */
+jobsRoutes.post("/video/confirm", async (c) => {
+  const user = c.get("user");
+  if (!user) return c.json({ ok: true });
+
+  const raw = (await c.req.json().catch(() => ({}))) as {
+    jobId?: string;
+    succeeded?: boolean;
+    error?: string;
+  };
+  const jobId = String(raw.jobId || "").trim();
+  if (!jobId || !jobId.startsWith("vid_")) return c.json({ ok: true });
+
+  const db = getDb(c.env.DB);
+  const row = await db.select().from(jobs).where(eq(jobs.id, jobId)).get();
+  if (!row || row.userId !== user.id) return c.json({ ok: true });
+
+  if (raw.succeeded) {
+    await db.update(jobs).set({ status: "completed" }).where(eq(jobs.id, jobId));
+    return c.json({ ok: true, status: "completed" });
+  }
+
+  await db
+    .update(jobs)
+    .set({ status: "failed", error: raw.error || "Client-side video encoding failed" })
+    .where(eq(jobs.id, jobId));
+
+  if (row.cost > 0) {
+    await appendLedgerEntry(db, {
+      userId: user.id,
+      delta: row.cost,
+      reason: "video_clean_refund",
+      ref: `video:${jobId}:refund`,
+    });
+  }
+
+  return c.json({ ok: true, status: "failed", refunded: row.cost });
 });

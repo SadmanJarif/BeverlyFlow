@@ -112,14 +112,32 @@ const TermsPage = lazyWithRetry(() =>
 const PrivacyPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.PrivacyPage }))
 );
+const PrivacyPolicyRedirect = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.PrivacyPolicyRedirect }))
+);
 const RefundPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.RefundPage }))
+);
+const RefundRedirect = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.RefundRedirect }))
 );
 const CancellationPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.CancellationPage }))
 );
 const FulfillmentPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.FulfillmentPage }))
+);
+const CookiePolicyPage = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.CookiePolicyPage }))
+);
+const AcceptableUsePage = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.AcceptableUsePage }))
+);
+const DmcaPage = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.DmcaPage }))
+);
+const DisclaimerPage = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.DisclaimerPage }))
 );
 const ContactPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.ContactPage }))
@@ -170,12 +188,16 @@ export function App() {
                 <Route path="/blog/:slug" element={<BlogPostPage />} />
 
                 <Route path="/terms" element={<TermsPage />} />
-                <Route path="/privacy-policy" element={<PrivacyPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicyRedirect />} />
                 <Route path="/refund-policy" element={<RefundPage />} />
-                <Route path="/refund" element={<RefundPage />} />
+                <Route path="/refund" element={<RefundRedirect />} />
                 <Route path="/cancellation-policy" element={<CancellationPage />} />
                 <Route path="/fulfillment-policy" element={<FulfillmentPage />} />
+                <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+                <Route path="/acceptable-use" element={<AcceptableUsePage />} />
+                <Route path="/dmca" element={<DmcaPage />} />
+                <Route path="/disclaimer" element={<DisclaimerPage />} />
                 <Route path="/contact" element={<ContactPage />} />
 
                 <Route path="/admin" element={<AdminPage />} />

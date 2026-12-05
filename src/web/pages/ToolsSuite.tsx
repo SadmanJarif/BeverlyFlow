@@ -13,10 +13,13 @@ import {
   Upload,
 } from "lucide-react";
 import { BRAND } from "../../shared/config";
+import { getToolArticleBySlug } from "../../shared/tool-articles";
 import { getToolBySlug, TOOLS_REGISTRY, type ToolDefinition } from "../../shared/tools";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { SeoHead } from "../components/SeoHead";
+import { ToolArticleSection } from "../components/ToolArticleSection";
 import { ToolCard } from "../components/ToolCard";
+import { VideoCleanerCard } from "../components/VideoCleanerCard";
 import { GLOW_HUES, GlowCard } from "../components/ui/glow-card";
 import { inspectFileInBrowser, type LocalScanResult } from "../lib/browser-scan";
 import { loadImageFromFile, triggerBlobDownload } from "../lib/image-processing";
@@ -522,6 +525,8 @@ export function ToolWorkspacePage() {
               Browse live image tools
             </Link>
           </div>
+        ) : tool.slug === "video-watermark-remover" ? (
+          <VideoCleanerCard />
         ) : tool.slug === "metadata-inspector" ? (
           <MetadataInspectorWidget />
         ) : tool.slug === "ai-image-scan" ? (
@@ -601,6 +606,10 @@ export function ToolWorkspacePage() {
           </div>
         )}
       </div>
+      {(() => {
+        const article = getToolArticleBySlug(tool.slug);
+        return article ? <ToolArticleSection article={article} /> : null;
+      })()}
     </div>
   );
 }

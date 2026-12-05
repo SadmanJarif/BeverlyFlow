@@ -38,7 +38,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "What formats and file sizes are supported?",
     answer:
-      "Images: JPEG, PNG, and WebP up to 50 MB (animated PNG and animated WebP are rejected because cleaning would flatten animation). PNG inputs export as lossless PNG. Video watermark removal is coming soon.",
+      "Images: JPEG, PNG, and WebP up to 50 MB (animated PNG and animated WebP are rejected because cleaning would flatten animation). PNG inputs export as lossless PNG. Videos: MP4, MOV, and WebM up to 100 MB cleaned locally in your browser via FFmpeg WebAssembly.",
   },
   {
     question: "How many free credits do new accounts receive?",
@@ -48,7 +48,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "How do credits work across the website, REST API, and MCP server?",
     answer:
-      "On the website, visible logo removal costs 1 credit and Deep Clean costs 3 credits. Paid image passes on the REST API and MCP server use 5 credits per image (video watermark removal is coming soon). Failed removals automatically refund their credits.",
+      "On the website, visible logo removal costs 1 credit, Deep Clean costs 3 credits, and browser-local video cleaning uses 10 credits per clip (up to 60s 1080p on paid plans). Paid image passes on the REST API and MCP server use 5 credits per image. Failed removals automatically refund their credits.",
   },
   {
     question: "Will diffusion regeneration change my image quality?",

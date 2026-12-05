@@ -56,7 +56,7 @@ const DISPLAY_PLANS: DisplayPlan[] = [
     features: [
       { text: `${starterCfg.credits.toLocaleString()} credits / month`, icon: <Zap size={18} /> },
       { text: "Up to 100 AI image cleanings / month", icon: <ImageIcon size={18} /> },
-      { text: "Image REST API & MCP (video coming soon)", icon: <Bot size={18} /> },
+      { text: "REST API, MCP & 1080p video cleaner", icon: <Bot size={18} /> },
     ],
     includes: [
       "Starter includes:",

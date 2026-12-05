@@ -12,6 +12,7 @@ import { BRAND, SOCIALS } from "../../shared/config";
 import { TOOLS_REGISTRY } from "../../shared/tools";
 import { useAuth } from "../lib/auth-context";
 import { BrandLogo } from "./BrandLogo";
+import { CookieBanner } from "./CookieBanner";
 
 const DOCK_LINKS = [
   { to: "/pricing", label: "Pricing" },
@@ -43,10 +44,10 @@ const FOOTER_COLS = [
   {
     h: "Developers",
     links: [
-      { label: "REST API", to: "/developers" },
-      { label: "MCP", to: "/mcp" },
-      { label: "Docs", to: "/docs", external: true },
-      { label: "API keys", to: "/dashboard#api-keys" },
+      { label: "REST API", to: "/docs/api" },
+      { label: "MCP", to: "/docs/mcp" },
+      { label: "OpenAPI Docs", to: "/docs", external: true },
+      { label: "API keys", to: "/dashboard/api" },
       { label: "Blog", to: "/blog" },
     ],
   },
@@ -54,9 +55,12 @@ const FOOTER_COLS = [
     h: "Legal",
     links: [
       { label: "Terms", to: "/terms" },
-      { label: "Privacy", to: "/privacy-policy" },
+      { label: "Privacy", to: "/privacy" },
       { label: "Refunds", to: "/refund-policy" },
-      { label: "Cancellation", to: "/cancellation-policy" },
+      { label: "Acceptable Use", to: "/acceptable-use" },
+      { label: "Cookies", to: "/cookie-policy" },
+      { label: "DMCA", to: "/dmca" },
+      { label: "Disclaimer", to: "/disclaimer" },
       { label: "Contact", to: "/contact" },
     ],
   },
@@ -676,6 +680,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
       </div>
+      <CookieBanner />
     </div>
   );
 }

@@ -304,26 +304,34 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     apiPath: "/api/v1/video-watermark-remover",
     mcpTool: "remove_video_watermark",
     name: "Video Watermark Remover",
-    shortDesc: "Frame-aware cleaning for MP4/MOV clips (Veo, Sora, Runway). Currently in development.",
-    tagline: "Coming soon — we do not fake video cleaning.",
+    shortDesc: "Strip C2PA container metadata and run browser-local FFmpeg SynthID cleaning on MP4, MOV & WebM.",
+    tagline: "Live browser-local FFmpeg WASM video cleaning — 720p free preview or 1080p up to 60 s on paid plans.",
     longIntro:
-      "Temporal-consistent video watermark removal requires dedicated GPU frame pipelines beyond single-image Workers AI passes. Rather than faking video processing, this tool is honestly labelled Coming soon while we complete our video pipeline.",
-    credits: 15,
-    creditLabel: "Coming soon",
-    status: "coming_soon",
-    honestNote: "Coming soon. Video frame processing is not live yet and is never faked.",
+      "Upload MP4, MOV, or WebM clips up to 100 MB (10 s / 720p free preview, or 60 s / 1080p on paid plans). BeverlyFlow strips C2PA and container metadata and runs a light frame resampling, regrain, and audio re-encode pass directly in your browser using FFmpeg WebAssembly.",
+    credits: 5,
+    creditLabel: "Free 720p / 5 cr 1080p",
+    status: "live",
+    honestNote:
+      "Runs locally in your browser with FFmpeg WebAssembly: strips container metadata (-map_metadata -1) and applies calibrated frame resampling/regrain designed to disrupt invisible watermarks.",
     hue: 38,
     checklist: [
-      "Planned: MP4 & MOV up to 30 seconds",
-      "Planned: C2PA container strip + frame pass",
-      "Status: Coming soon (not live yet)",
+      "MP4, MOV & WebM up to 100 MB (60 s paid / 10 s free)",
+      "Strips C2PA, XMP & container metadata locally",
+      "Frame resampling, subtle regrain & AAC audio re-encode",
     ],
-    seoTitle: "Video Watermark Remover (Coming Soon) | BeverlyFlow",
-    seoDescription: "Frame-consistent AI video watermark remover for MP4 and MOV clips — coming soon to BeverlyFlow.",
+    seoTitle: "AI Video Watermark & SynthID Cleaner | BeverlyFlow",
+    seoDescription:
+      "Clean C2PA container metadata and disrupt invisible SynthID watermarks in MP4, MOV, and WebM AI videos right in your browser.",
     faqs: [
       {
-        question: "Is Video Watermark Remover live right now?",
-        answer: "No — it is honestly marked Coming soon. All 9 image tools on BeverlyFlow are live today.",
+        question: "What video formats and lengths are supported?",
+        answer:
+          "MP4, MOV, and WebM up to 100 MB — up to 10 s (720p) free preview, or 60 s (1080p) on paid plans.",
+      },
+      {
+        question: "Is my video uploaded to BeverlyFlow servers?",
+        answer:
+          "No. Video metadata stripping and frame re-encoding run locally in your browser using FFmpeg WebAssembly.",
       },
     ],
   },

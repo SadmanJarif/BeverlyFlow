@@ -4,6 +4,11 @@ import { z } from "zod";
 import { BRAND } from "../shared/config";
 import { isAdminPanelRole } from "../shared/rbac";
 import { buildFaqJsonLd, SEO_PAGES, TOOL_LANDING_PATHS } from "../shared/seo";
+import {
+  buildToolArticleJsonLd,
+  getToolArticleByPath,
+  renderToolArticleSsrHtml,
+} from "../shared/tool-articles";
 import { getDb } from "./db";
 import { contactMessages, couponRedemptions, coupons, jobs, users, v1Removals } from "./db/schema";
 import type { AppVariables, WorkerEnv } from "./env";
@@ -421,8 +426,11 @@ app.get("/sitemap.xml", (c) => {
     { path: "/tools/image-resizer-converter", priority: "0.8", freq: "weekly" },
     { path: "/tools/quality-report", priority: "0.8", freq: "weekly" },
     { path: "/tools/batch", priority: "0.8", freq: "weekly" },
+    { path: "/tools/video-watermark-remover", priority: "0.9", freq: "weekly" },
     { path: "/pricing", priority: "0.9", freq: "weekly" },
     { path: "/developers", priority: "0.8", freq: "weekly" },
+    { path: "/docs/api", priority: "0.8", freq: "weekly" },
+    { path: "/docs/mcp", priority: "0.8", freq: "weekly" },
     { path: "/mcp", priority: "0.9", freq: "weekly" },
     { path: "/docs", priority: "0.8", freq: "weekly" },
     { path: "/ai-text-rewriter", priority: "0.8", freq: "weekly" },
@@ -433,10 +441,13 @@ app.get("/sitemap.xml", (c) => {
     { path: "/blog", priority: "0.7", freq: "weekly" },
     { path: "/blog/ai-info-labels-and-synthid-guide", priority: "0.8", freq: "monthly" },
     { path: "/terms", priority: "0.4", freq: "monthly" },
-    { path: "/privacy-policy", priority: "0.4", freq: "monthly" },
+    { path: "/privacy", priority: "0.4", freq: "monthly" },
     { path: "/refund-policy", priority: "0.4", freq: "monthly" },
-    { path: "/cancellation-policy", priority: "0.4", freq: "monthly" },
     { path: "/fulfillment-policy", priority: "0.4", freq: "monthly" },
+    { path: "/cookie-policy", priority: "0.4", freq: "monthly" },
+    { path: "/acceptable-use", priority: "0.4", freq: "monthly" },
+    { path: "/dmca", priority: "0.4", freq: "monthly" },
+    { path: "/disclaimer", priority: "0.4", freq: "monthly" },
   ];
 
   const urls = paths
@@ -483,6 +494,10 @@ const KNOWN_SPA_PATHS = new Set([
   "/refund",
   "/cancellation-policy",
   "/fulfillment-policy",
+  "/cookie-policy",
+  "/acceptable-use",
+  "/dmca",
+  "/disclaimer",
   "/contact",
   ...TOOL_LANDING_PATHS,
 ]);
@@ -546,7 +561,71 @@ app.get("*", async (c) => {
     });
   }
 
+  const toolArticle = getToolArticleByPath(path);
   const seo = SEO_PAGES[path];
+
+  if (toolArticle) {
+    const canonical = `${(c.env.APP_URL || BRAND.url).replace(/\/$/, "")}${toolArticle.path}`;
+    const jsonLd = JSON.stringify(buildToolArticleJsonLd(toolArticle));
+    const ssrArticleHtml = renderToolArticleSsrHtml(toolArticle);
+
+    return new HTMLRewriter()
+      .on("title", {
+        element(el) {
+          el.setInnerContent(toolArticle.seoTitle);
+        },
+      })
+      .on('meta[name="description"]', {
+        element(el) {
+          el.setAttribute("content", toolArticle.seoDescription);
+        },
+      })
+      .on('link[rel="canonical"]', {
+        element(el) {
+          el.setAttribute("href", canonical);
+        },
+      })
+      .on('meta[property="og:title"]', {
+        element(el) {
+          el.setAttribute("content", toolArticle.seoTitle);
+        },
+      })
+      .on('meta[property="og:description"]', {
+        element(el) {
+          el.setAttribute("content", toolArticle.seoDescription);
+        },
+      })
+      .on('meta[property="og:url"]', {
+        element(el) {
+          el.setAttribute("content", canonical);
+        },
+      })
+      .on('meta[name="twitter:title"]', {
+        element(el) {
+          el.setAttribute("content", toolArticle.seoTitle);
+        },
+      })
+      .on('meta[name="twitter:description"]', {
+        element(el) {
+          el.setAttribute("content", toolArticle.seoDescription);
+        },
+      })
+      .on("head", {
+        element(el) {
+          el.append(
+            `<script id="beverlyflow-jsonld" type="application/ld+json">${jsonLd}</script>`,
+            { html: true }
+          );
+        },
+      })
+      .on("#root", {
+        element(el) {
+          el.setInnerContent(ssrArticleHtml, { html: true });
+        },
+      })
+      .transform(assetResponse);
+  }
+
   if (!seo) {
     return assetResponse;
   }

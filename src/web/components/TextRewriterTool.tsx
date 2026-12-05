@@ -2,11 +2,13 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, FileText, Loader2, Lock, Sparkles } from "lucide-react";
 import { BRAND, calculateTextCredits, LIMITS } from "../../shared/config";
+import { getToolArticleBySlug } from "../../shared/tool-articles";
 import type { RewriteTone, TextRewriteResponse } from "../../shared/types";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { computeWordDiff } from "../lib/image-processing";
 import { SeoHead } from "./SeoHead";
+import { ToolArticleSection } from "./ToolArticleSection";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -205,26 +207,30 @@ export function TextRewriterTool() {
 }
 
 export function TextRewriterPage() {
+  const article = getToolArticleBySlug("ai-text-rewriter");
   return (
     <div className="bg-transparent text-[#edf0f5]">
       <SeoHead
-        title={`AI Text Rewriter | ${BRAND.name}`}
-        description="Rewrite stiff AI-assisted prose into natural, human-sounding drafts with side-by-side word diff."
+        title={article?.seoTitle || `AI Text Rewriter | ${BRAND.name}`}
+        description={
+          article?.seoDescription ||
+          "Rewrite stiff AI-assisted prose into natural, human-sounding drafts with side-by-side word diff."
+        }
         path="/ai-text-rewriter"
       />
-      <section className="mx-auto max-w-[820px] px-5 pt-14 pb-20">
+      <section className="mx-auto max-w-[820px] px-5 pt-14 pb-10">
         <div className="text-center mb-8">
           <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
             Text Humanizer
           </span>
           <h1 className="bf-display mt-3 text-white">AI Text Rewriter</h1>
           <p className="mx-auto mt-4 max-w-[600px] text-base leading-relaxed text-slate-300">
-            Rewrite robotic AI drafts into clear, natural prose powered by OpenRouter with automatic
-            Cloudflare Workers AI fallback.
+            Rewrite robotic AI drafts into clear, natural prose powered by Cloudflare Workers AI.
           </p>
         </div>
         <TextRewriterTool />
       </section>
+      {article && <ToolArticleSection article={article} />}
     </div>
   );
 }

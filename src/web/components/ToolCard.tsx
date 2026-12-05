@@ -959,23 +959,32 @@ export function ToolCard({
                   checkerboard={Boolean(primary.localScan?.hasTransparency)}
                 />
               ) : phase === "locked" ? (
-                <div className="relative flex min-h-[290px] flex-col items-center justify-center rounded-[14px] bg-[#6c47ff]/15 border border-[#a78bfa]/40 p-6 text-center">
-                  <p className="text-[14px] font-semibold text-[#c4b5fd]">Processing complete.</p>
-                  <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5 text-[12px] font-semibold text-white border border-white/15">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#a78bfa]" />
-                    <span>Watermarks disrupted</span>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="relative flex min-h-[290px] overflow-hidden flex-col items-center justify-center rounded-2xl border border-[#a78bfa]/40 p-6 text-center">
+                  {primary.loaded && (
+                    <img
+                      src={primary.loaded.objectUrl}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover blur-xl scale-105 opacity-55"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-[#0d0a1f]/55 backdrop-blur-md" />
+                  <div className="relative z-10 flex flex-col items-center">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3.5 py-1 text-[12px] font-semibold text-emerald-200 border border-emerald-400/40">
+                      <span>SynthID</span>
+                      <Check className="h-3.5 w-3.5 text-emerald-300" />
+                    </div>
+                    <p className="mt-3 text-[16px] font-bold text-white">Processing complete.</p>
+                    <p className="mt-2 max-w-[240px] text-[12px] text-slate-200">
+                      {me?.authenticated
+                        ? "Unlock your cleaned download with the $1 trial, a credit top-up, or any plan."
+                        : "Create a free account (3 free credits) to download your cleaned file."}
+                    </p>
                   </div>
-                  <p className="mt-4 max-w-[240px] text-[12px] text-slate-300">
-                    {me?.authenticated
-                      ? "Unlock your cleaned download with the $1 trial, a credit top-up, or any plan."
-                      : "Create a free account (3 free credits) to download your cleaned file."}
-                  </p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   <div
-                    className={`relative overflow-hidden rounded-[14px] border border-white/15 flex items-center justify-center min-h-[290px] ${
+                    className={`relative overflow-hidden rounded-2xl border border-white/15 flex items-center justify-center min-h-[290px] ${
                       primary.localScan?.hasTransparency ? "bf-checker" : "bg-[#090b12]"
                     }`}
                   >
@@ -1008,9 +1017,12 @@ export function ToolCard({
                     )}
 
                     {phase === "scanned" && !brushMode && (
-                      <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/80 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-semibold text-white">
-                        <span>{primary.localScan?.hasC2pa ? "● C2PA" : "— C2PA"}</span>
-                        <span className="text-[#c4b5fd]">● SynthID</span>
+                      <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-[#0c0a1d]/85 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-semibold text-white">
+                        <span className="text-emerald-300">
+                          {primary.localScan?.hasC2pa ? "✓ C2PA" : "— C2PA"}
+                        </span>
+                        <span className="text-white/30">·</span>
+                        <span className="text-rose-400">● SynthID</span>
                       </div>
                     )}
                   </div>
@@ -1249,15 +1261,21 @@ export function ToolCard({
                         )}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[13px] font-semibold text-white">SynthID / Pixels</p>
+                        <p className="text-[13px] font-semibold text-white">SynthID</p>
                         <p className="text-[11.5px] text-slate-400 truncate">
                           {phase === "removing"
-                            ? "Running diffusion pass…"
+                            ? elapsedSec < 2
+                              ? "Preparing your file…"
+                              : elapsedSec < 5
+                                ? "Analyzing pixels…"
+                                : elapsedSec < 9
+                                  ? "Removing watermark…"
+                                  : "Finalizing…"
                             : phase === "locked"
-                              ? "Unlocks with 3 free credits or $1 trial"
+                              ? "Clean file ready to unlock"
                               : phase === "done"
-                                ? "Diffusion pass completed"
-                                : "Invisible pixel-level watermark signal"}
+                                ? "Invisible watermark disrupted"
+                                : "Invisible watermark from Google AI"}
                         </p>
                       </div>
                     </div>
@@ -1267,7 +1285,7 @@ export function ToolCard({
                           ? "text-emerald-300"
                           : phase === "removing"
                             ? "font-mono text-slate-300"
-                            : "text-amber-300"
+                            : "text-rose-300"
                       }`}
                     >
                       {phase === "removing"
@@ -1275,20 +1293,34 @@ export function ToolCard({
                         : phase === "locked"
                           ? "🔒 Ready"
                           : phase === "done"
-                            ? "Disrupted"
-                            : "Check pixels"}
+                            ? "Removed"
+                            : "Still in the pixels"}
                     </span>
                   </div>
                 </div>
 
                 {phase === "removing" && (
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <div className="animate-step-sweep h-full w-1/3 rounded-full bg-[#a78bfa]" />
+                  <div className="mt-3 space-y-1.5">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div className="animate-step-sweep h-full w-1/3 rounded-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300" />
+                    </div>
+                    <div className="flex items-center justify-between text-[10.5px] text-slate-400">
+                      <span>
+                        {elapsedSec < 2
+                          ? "Stage 1/4 · Preparing your file"
+                          : elapsedSec < 5
+                            ? "Stage 2/4 · Analyzing pixels"
+                            : elapsedSec < 9
+                              ? "Stage 3/4 · Removing watermark"
+                              : "Stage 4/4 · Finalizing"}
+                      </span>
+                      <span className="font-mono">{formatTime(elapsedSec)}</span>
+                    </div>
                   </div>
                 )}
 
                 {phase === "scanned" && (
-                  <label className="mt-3 flex items-center justify-between rounded-[10px] border border-white/10 bg-black/40 px-3 py-2 text-[12px] cursor-pointer">
+                  <label className="mt-3 flex items-center justify-between rounded-[10px] border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] cursor-pointer">
                     <span className="text-slate-200 font-medium">
                       Also erase visible corner sparkle (mask-composited)
                     </span>
@@ -1304,27 +1336,30 @@ export function ToolCard({
                 <div
                   className={`mt-3 flex items-center gap-3 rounded-[12px] border px-3.5 py-2.5 text-[12px] ${
                     phase === "done" || phase === "locked"
-                      ? "border-emerald-400/30 bg-emerald-950/40"
+                      ? "border-emerald-400/30 bg-emerald-950/35"
                       : phase === "removing"
-                        ? "border-[#a78bfa]/35 bg-[#6c47ff]/15"
-                        : "border-white/12 bg-black/45"
+                        ? "border-violet-400/35 bg-violet-500/12"
+                        : "border-rose-400/25 bg-rose-500/[0.08]"
                   }`}
                 >
                   <PlatformMiniStrip />
                   <div>
-                    <p className="font-semibold text-white">
+                    <p className="font-semibold text-white flex items-center gap-1.5">
+                      {phase === "scanned" && (
+                        <span className="inline-block h-2 w-2 rounded-full bg-rose-400 shrink-0" />
+                      )}
                       {phase === "done" || phase === "locked"
                         ? "Clean file ready"
                         : phase === "removing"
-                          ? "Running cleaning pass"
-                          : "Platforms inspect C2PA & pixel marks"}
+                          ? "Removing SynthID"
+                          : "SynthID stays embedded."}
                     </p>
                     <p className="text-slate-300 text-[11.5px]">
                       {phase === "done" || phase === "locked"
-                        ? "C2PA stripped & pass complete. Files auto-delete in 24h."
+                        ? "C2PA stripped & pixel pass complete. Files auto-delete in 24h."
                         : phase === "removing"
-                          ? "Stripping metadata and running edge diffusion."
-                          : "Instagram, TikTok & X read C2PA headers on upload."}
+                          ? "Your clean file replaces the preview once finalized."
+                          : "X, Instagram and TikTok can still flag it as AI-generated."}
                     </p>
                   </div>
                 </div>
@@ -1353,12 +1388,12 @@ export function ToolCard({
                         {c2paFirst
                           ? "Strip C2PA Free in Browser"
                           : me?.authenticated
-                            ? `Clean ${isBatch ? `${items.length} Images` : "Image"} (${
+                            ? `Remove SynthID${isBatch ? ` (${items.length})` : ""} · ${
                                 (strokes.length > 0
                                   ? CREDIT_COSTS.logo_remove
                                   : CREDIT_COSTS.deep_clean) * items.length
-                              } cr)`
-                            : "Clean Watermark"}
+                              } cr`
+                            : "Remove SynthID"}
                       </button>
                     </div>
                     {!c2paFirst && (
@@ -1367,7 +1402,7 @@ export function ToolCard({
                         onClick={() => void runBrowserC2paStrip()}
                         className="w-full text-center text-[12px] font-medium text-slate-300 underline underline-offset-2 hover:text-white cursor-pointer"
                       >
-                        Or strip C2PA / EXIF metadata only (free, in-browser)
+                        Download without C2PA (free, metadata-stripped)
                       </button>
                     )}
                   </>
@@ -1401,15 +1436,15 @@ export function ToolCard({
                         onClick={() =>
                           navigate(
                             me?.authenticated
-                              ? "/dashboard#subscription"
+                              ? "/dashboard/billing"
                               : "/signup?redirect_uri=/"
                           )
                         }
                         className="btn-gradient inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold text-white cursor-pointer"
                       >
                         {me?.authenticated
-                          ? "Unlock with $1 trial or top-up"
-                          : "Sign up free (3 credits)"}
+                          ? "Unlock clean file ($1 trial or top-up)"
+                          : "Unlock clean file (3 free credits)"}
                       </button>
                     </div>
                     <button
@@ -1417,7 +1452,7 @@ export function ToolCard({
                       onClick={() => void runBrowserC2paStrip()}
                       className="w-full text-center text-[12px] font-medium text-slate-300 underline underline-offset-2 hover:text-white cursor-pointer"
                     >
-                      Try the free browser C2PA strip instead
+                      Download without C2PA (free)
                     </button>
                   </div>
                 )}
@@ -1515,6 +1550,26 @@ export function ToolCard({
         <div className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-emerald-300 font-medium">
           <ShieldCheck className="h-4 w-4" />
           <span>Checked locally in your browser · {BRAND.name}</span>
+        </div>
+      )}
+
+      {!compactHero && !bareDropzone && (
+        <div className="mt-5 border-t border-white/10 pt-4 text-center">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-400 mb-2.5">
+            CLEARS THE HIDDEN WATERMARK FROM
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {["Google Gemini", "Nano Banana Pro", "Veo 3", "Imagen 4", "ChatGPT / DALL·E", "Adobe Firefly"].map(
+              (gen) => (
+                <span
+                  key={gen}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300"
+                >
+                  {gen}
+                </span>
+              )
+            )}
+          </div>
         </div>
       )}
 

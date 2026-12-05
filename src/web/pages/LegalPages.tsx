@@ -1,10 +1,13 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { Check, Loader2, Mail, Send } from "lucide-react";
 import { BRAND } from "../../shared/config";
-import { SEO_PAGES } from "../../shared/seo";
 import { SeoHead } from "../components/SeoHead";
-import { TurnstileWidget } from "../components/TurnstileWidget";
-import { useAuth } from "../lib/auth-context";
+
+const EFFECTIVE_DATE = "December 6, 2026";
+const OPERATOR_NAME = "HeyDots";
+const OWNER_NAME = "Sadman Mubassir Jarif";
+const CONTACT_EMAIL = "sadmanmubassir@gmail.com";
 
 function LegalShell({
   title,
@@ -17,27 +20,34 @@ function LegalShell({
   path: string;
   children: React.ReactNode;
 }) {
-  const seo = SEO_PAGES[path];
   return (
     <div className="bg-transparent text-[#edf0f5]">
-      <SeoHead
-        title={seo?.title ?? `${title} | ${BRAND.name}`}
-        description={seo?.description ?? description}
-        path={path}
-        seoConfig={seo}
-      />
-      <div className="mx-auto max-w-[780px] px-5 pt-14 pb-20">
-        <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#a78bfa]">
-          Legal &amp; Policies
-        </span>
-        <h1 className="bf-title mt-2 text-left text-white">{title}</h1>
-        <p className="mt-2 text-[13px] text-slate-400">
-          Last updated: December 5, 2026 · {BRAND.domain} · Not affiliated with Google, Meta,
-          ByteDance, or OpenAI.
+      <SeoHead title={`${title} — ${BRAND.name}`} description={description} path={path} />
+      <div className="mx-auto max-w-3xl px-5 pt-12 pb-24">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c4b5fd]">
+          Legal · {BRAND.name}
         </p>
-        <div className="bf-card mt-8 p-6 sm:p-9 space-y-5 text-[15px] leading-[1.75] text-slate-300 [&_h2]:pt-3 [&_h2]:text-[18px] [&_h2]:font-semibold [&_h2]:text-white [&_strong]:text-white [&_a]:text-[#c4b5fd] [&_code]:rounded [&_code]:bg-[#6c47ff]/25 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[#e9d5ff]">
+        <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">{title}</h1>
+        <p className="mt-2 text-xs text-slate-300">
+          Effective Date: {EFFECTIVE_DATE} · Operated by {OPERATOR_NAME} ({OWNER_NAME}, Bangladesh)
+        </p>
+        <article className="bf-card mt-8 p-6 sm:p-9 space-y-5 text-[15px] leading-[1.78] text-slate-200 [&_h2]:pt-4 [&_h2]:text-[19px] [&_h2]:font-bold [&_h2]:text-white [&_h3]:pt-2 [&_h3]:text-[16px] [&_h3]:font-semibold [&_h3]:text-white [&_strong]:text-white [&_a]:text-[#c4b5fd] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_code]:rounded [&_code]:bg-[#6c47ff]/25 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[#e9d5ff]">
           {children}
-        </div>
+        </article>
+        <nav
+          aria-label="Legal navigation"
+          className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300"
+        >
+          <Link to="/terms" className="hover:text-white underline">Terms</Link>
+          <Link to="/privacy" className="hover:text-white underline">Privacy</Link>
+          <Link to="/refund-policy" className="hover:text-white underline">Refund Policy</Link>
+          <Link to="/fulfillment-policy" className="hover:text-white underline">Fulfillment</Link>
+          <Link to="/cookie-policy" className="hover:text-white underline">Cookies</Link>
+          <Link to="/acceptable-use" className="hover:text-white underline">Acceptable Use</Link>
+          <Link to="/dmca" className="hover:text-white underline">DMCA</Link>
+          <Link to="/disclaimer" className="hover:text-white underline">Disclaimer</Link>
+          <Link to="/contact" className="hover:text-white underline">Contact</Link>
+        </nav>
       </div>
     </div>
   );
@@ -47,35 +57,85 @@ export function TermsPage() {
   return (
     <LegalShell
       title="Terms of Service"
-      description="Terms of Service for BeverlyFlow image cleaning, API, MCP server, and credit plans."
+      description="Terms of Service governing accounts, prepaid credits, NOWPayments crypto billing, user ownership, and acceptable use of BeverlyFlow."
       path="/terms"
     >
       <p>
-        By accessing or using <strong>{BRAND.name}</strong> ({BRAND.domain}), including our web application, REST API (<code>/api/v1</code>), and MCP server (<code>/api/mcp</code>), you agree to these Terms of Service.
+        Welcome to <strong>{BRAND.name}</strong> ({BRAND.url}), a digital image utility and developer
+        API operated by <strong>{OPERATOR_NAME}</strong>, owned by <strong>{OWNER_NAME}</strong>{" "}
+        (Bangladesh). By creating an account, accessing the website, or calling our REST API or MCP
+        server, you agree to these Terms of Service and our{" "}
+        <Link to="/acceptable-use">Acceptable Use Policy</Link>.
       </p>
-      <h2>1. Ownership &amp; Lawful Use</h2>
+
+      <h2>1. Accounts &amp; Eligibility</h2>
       <p>
-        You represent and warrant that you own or hold all necessary rights and permissions for every file or text you process through {BRAND.name}. You retain full ownership of your inputs and outputs. You may not use {BRAND.name} for fraud, impersonation, non-consensual intimate imagery, copyright infringement, or evading legally mandated disclosures.
+        You must be at least 13 years old (or 16 years old in the European Economic Area) to create
+        an account. You are responsible for safeguarding your login credentials and any{" "}
+        <code>bf_</code> API keys issued under your account. Promptly notify{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> if you suspect unauthorized access.
       </p>
-      <h2>2. Honest Service Capabilities</h2>
+
+      <h2>2. Plans, Prepaid Periods &amp; Credits</h2>
       <p>
-        Browser-side metadata stripping removes embedded C2PA, XMP, EXIF, and PNG metadata chunks directly on your device. Server-side cleaning uses mask-respecting corner logo removal and Cloudflare Workers AI diffusion regeneration. <em>{BRAND.honestDisclaimer}</em>
+        New accounts receive 3 free starter credits plus browser-local C2PA/EXIF metadata inspection
+        and stripping. Paid plans (Starter, Grow, Scale, Pro) and one-time credit packs operate as{" "}
+        <strong>prepaid periods</strong> settled via <strong>NOWPayments</strong> cryptocurrency
+        checkout. A confirmed payment activates or extends your prepaid period and credits your
+        account ledger immediately. Because crypto transfers are one-off payments, plans do not
+        auto-debit without your action; you may renew manually, cancel at period end, or switch
+        plans anytime inside <Link to="/dashboard/billing">Billing</Link>.
       </p>
-      <h2>3. Accounts, Credits &amp; API Keys</h2>
+
+      <h2>3. User Content Ownership &amp; Limited Processing License</h2>
       <p>
-        New accounts receive 3 free credits with no payment method required. Paid plans and $1 one-day trials are billed in cryptocurrency via NOWPayments. Keep your personal <code>bf_</code> API keys confidential; you are responsible for activity authenticated with your keys.
+        <strong>You retain 100% ownership and copyright</strong> of every file you upload, process,
+        or export. You grant {OPERATOR_NAME} only a temporary, non-exclusive, revocable license to
+        store, transform, and deliver your file back to you for the sole purpose of fulfilling your
+        requested job. We never sell your images or use them to train AI models.
       </p>
-      <h2>4. Suspension</h2>
+
+      <h2>4. Prohibited Uses</h2>
       <p>
-        We may rate-limit, suspend, or terminate accounts that abuse free quotas, attempt to bypass security controls, or violate these Terms.
+        You may only process images, text, or media that you own or have legal permission to edit.
+        Removing watermarks to infringe copyright, pass off synthetic media deceptively, create
+        disinformation, impersonate individuals, harass others, or process unlawful content is
+        strictly prohibited under our <Link to="/acceptable-use">Acceptable Use Policy</Link>.
       </p>
-      <h2>5. Contact</h2>
+
+      <h2>5. Intellectual Property</h2>
       <p>
-        Questions regarding these Terms can be sent to{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
-        </a>
-        .
+        All BeverlyFlow branding, interface code, API specifications, documentation, and underlying
+        software remain the exclusive property of {OPERATOR_NAME} ({OWNER_NAME}).
+      </p>
+
+      <h2>6. Disclaimers &amp; Limitation of Liability</h2>
+      <p>
+        BeverlyFlow is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties
+        of merchantability, fitness for a particular purpose, or guaranteed outcomes against
+        third-party AI detection systems. To the maximum extent permitted by law, {OPERATOR_NAME}&apos;s
+        aggregate liability arising out of or relating to the service will not exceed the total fees
+        you paid to BeverlyFlow during the three (3) months preceding the claim.
+      </p>
+
+      <h2>7. Termination</h2>
+      <p>
+        You may cancel your plan or delete your account at any time. We may suspend or terminate
+        accounts that violate these Terms, abuse API rate limits, or engage in fraud or copyright
+        infringement.
+      </p>
+
+      <h2>8. Governing Law &amp; Changes</h2>
+      <p>
+        These Terms are governed by the laws of <strong>Bangladesh</strong>, without regard to
+        conflict-of-law principles. We may update these Terms periodically; material changes will be
+        reflected by an updated effective date at the top of this page.
+      </p>
+
+      <h2>9. Contact</h2>
+      <p>
+        Questions regarding these Terms may be directed to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </LegalShell>
   );
@@ -85,155 +145,357 @@ export function PrivacyPage() {
   return (
     <LegalShell
       title="Privacy Policy"
-      description="How BeverlyFlow handles uploaded files, local browser scans, private storage, and retention."
-      path="/privacy-policy"
+      description="How BeverlyFlow collects, processes, retains, and protects your account data and uploaded files."
+      path="/privacy"
     >
       <p>
-        <strong>{BRAND.name}</strong> runs on Cloudflare&apos;s global edge network and is designed for minimal data retention.
+        <strong>{BRAND.name}</strong> (operated by <strong>{OPERATOR_NAME}</strong>, owner{" "}
+        <strong>{OWNER_NAME}</strong>, Bangladesh) is designed around minimal data collection and
+        short file retention. This Privacy Policy explains what we collect, how your files are
+        processed, and the rights available to you.
       </p>
-      <h2>1. Local Browser Scanning &amp; Metadata Stripping</h2>
+
+      <h2>1. Information We Collect</h2>
+      <ul>
+        <li>
+          <strong>Account Data:</strong> Name, email address, hashed password (or Google OAuth
+          identifier), and authentication session cookies.
+        </li>
+        <li>
+          <strong>Uploaded Files:</strong> Browser-local metadata scans and C2PA stripping run
+          entirely inside your browser without uploading files. Server-side cleaning jobs upload
+          your image temporarily to Cloudflare Workers / private storage solely to process your job.
+        </li>
+        <li>
+          <strong>Billing &amp; Payment Status:</strong> Plan tier, credit ledger entries, invoice
+          numbers, and NOWPayments transaction statuses. We never collect or store credit card
+          numbers or private crypto wallet keys.
+        </li>
+        <li>
+          <strong>Operational &amp; Security Logs:</strong> IP address for rate-limiting and abuse
+          prevention, API key prefixes (SHA-256 hashed), and essential cookies.
+        </li>
+      </ul>
+
+      <h2>2. How Images Are Processed &amp; 24-Hour Auto-Deletion</h2>
       <p>
-        Initial credential inspection (C2PA, XMP, EXIF, and corner sparkle checks) and free metadata stripping execute locally inside your browser. Files processed locally are not uploaded to our servers.
+        Server-side image passes are processed via <strong>Cloudflare Workers</strong> and{" "}
+        <strong>Cloudflare Workers AI</strong>. Uploaded inputs and cleaned outputs are stored
+        privately behind time-limited signed URLs and are{" "}
+        <strong>automatically deleted within 24 hours</strong> by our hourly cleanup worker (or
+        immediately when you click Delete in your dashboard).{" "}
+        <strong>We never use your images to train AI models.</strong>
       </p>
-      <h2>2. Private Server Storage &amp; Automatic Deletion</h2>
+
+      <h2>3. Sub-Processors</h2>
+      <ul>
+        <li>
+          <strong>Cloudflare, Inc.</strong> — Edge hosting, D1 database, Workers AI inference, and
+          temporary private file storage.
+        </li>
+        <li>
+          <strong>NOWPayments</strong> — Cryptocurrency invoice creation and HMAC-SHA512 IPN
+          settlement notifications.
+        </li>
+        <li>
+          <strong>Google LLC</strong> — Optional Google OAuth sign-in.
+        </li>
+        <li>
+          <strong>Resend</strong> — Optional transactional email delivery (verification codes and
+          renewal notices when configured).
+        </li>
+      </ul>
+
+      <h2>4. Retention &amp; Your Rights (GDPR / CCPA)</h2>
       <p>
-        Files submitted for server-side cleaning, REST API jobs, or MCP tool calls are stored privately (never publicly listed) and accessed only via short-lived signed URLs. Website job files auto-delete after 24 hours via an hourly Cloudflare Cron Trigger; API/MCP results auto-delete after 7 days.
+        Account records and billing invoices are retained while your account is active and as
+        required for tax and accounting compliance. Regardless of where you reside (including the EU,
+        UK, and California), you have the right to access, correct, export, or delete your personal
+        data. Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to exercise any privacy
+        right; we respond within 30 days.
       </p>
-      <h2>3. Account, Billing &amp; Security Data</h2>
+
+      <h2>5. Children&apos;s Privacy</h2>
       <p>
-        We store your email address, hashed API keys (SHA-256), session records, credit ledger, payment references, and job metadata in Cloudflare D1. Cryptocurrency payments are processed by NOWPayments; we do not store private wallet keys or card numbers.
-      </p>
-      <h2>4. Account Deletion</h2>
-      <p>
-        You may permanently delete your account, active API keys, and stored job artifacts at any time from your{" "}
-        <Link to="/dashboard" className="text-[#6c47ff] hover:underline">
-          Account page
-        </Link>{" "}
-        or by emailing{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
-        </a>
-        .
+        BeverlyFlow is not intended for children under 13 years of age (or under 16 in the EU/EEA).
+        We do not knowingly collect personal information from children. If you believe a minor has
+        created an account, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> for
+        immediate removal.
       </p>
     </LegalShell>
   );
+}
+
+export function PrivacyPolicyRedirect() {
+  return <Navigate to="/privacy" replace />;
 }
 
 export function RefundPage() {
   return (
     <LegalShell
-      title="Refund Policy"
-      description="Automatic credit refunds for failed jobs and eligibility for plan and trial refunds."
+      title="Refund & Cancellation Policy"
+      description="BeverlyFlow's 7-day unused-credits refund policy, crypto refund handling, and prepaid plan cancellation rules."
       path="/refund-policy"
     >
-      <h2>1. Automatic Refunds for Failed Jobs</h2>
       <p>
-        If any website, REST API, or MCP cleaning job fails due to a server or upstream model error, {BRAND.name} automatically refunds the deducted credits to your account ledger.
+        BeverlyFlow sells digital credits and prepaid plan periods settled via NOWPayments
+        cryptocurrency checkout. We keep our refund and cancellation rules clear and fair.
       </p>
-      <h2>2. Plan &amp; Trial Refund Requests</h2>
+
+      <h2>1. 7-Day Refund Window on Unused Credits</h2>
       <p>
-        You may request a refund within <strong>3 days</strong> of a plan or $1 trial payment if you have not substantially consumed the granted credits. Email{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
-        </a>{" "}
-        with your account email and NOWPayments order ID.
+        <strong>Unused credits are refundable within 7 days of purchase.</strong> If you purchased a
+        plan or top-up pack and have not spent the credits granted by that payment, contact us
+        within 7 calendar days for a refund review.
       </p>
-      <h2>3. Cryptocurrency Settlement Note</h2>
+
+      <h2>2. Used Credits &amp; Technical Failures</h2>
       <p>
-        Approved refunds for cryptocurrency payments are issued in the USD-equivalent value at the time of settlement, minus non-recoverable network gas fees where applicable.
+        Once credits have been consumed on completed AI inference jobs, they are non-refundable
+        because third-party GPU compute has already been incurred. However, if a job fails due to a
+        technical error on our side, credits are{" "}
+        <strong>automatically refunded to your balance</strong>. If a billing or technical failure
+        was not automatically credited, email us and we will restore the credits or issue a refund.
       </p>
+
+      <h2>3. Cryptocurrency Refund Method</h2>
+      <p>
+        Because NOWPayments settles on-chain crypto transactions, approved refunds are returned to
+        your original wallet address (or an equivalent USDT/USDC address you confirm via your
+        account email), <strong>minus standard blockchain network gas fees</strong>.
+      </p>
+
+      <h2>4. Prepaid Plan Cancellation</h2>
+      <p>
+        You can cancel your active plan anytime from{" "}
+        <Link to="/dashboard/billing">Dashboard → Billing</Link>. Canceling sets{" "}
+        <code>cancel_at_period_end = true</code>: you retain full access and remaining credits until
+        the end of your current prepaid period, and you can resume your plan anytime prior to
+        expiry.
+      </p>
+
+      <h2>5. How to Request a Refund</h2>
+      <ol>
+        <li>
+          Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the email address on
+          your BeverlyFlow account.
+        </li>
+        <li>Include your invoice number (e.g. <code>BF-2026...</code>) and NOWPayments reference.</li>
+        <li>Provide the wallet address and network for crypto return if requesting a wallet refund.</li>
+      </ol>
+      <p>We review all refund requests within 2 business days.</p>
     </LegalShell>
   );
 }
 
+export function RefundRedirect() {
+  return <Navigate to="/refund-policy" replace />;
+}
+
 export function CancellationPage() {
-  return (
-    <LegalShell
-      title="Cancellation Policy"
-      description="How BeverlyFlow trials and monthly/yearly billing cycles can be canceled anytime."
-      path="/cancellation-policy"
-    >
-      <h2>1. Cancel Anytime</h2>
-      <p>
-        Because {BRAND.name} processes plan billing via explicit NOWPayments cryptocurrency invoices, we never auto-debit a card or bank account without your approval. You can stop renewing at any time without penalty.
-      </p>
-      <h2>2. $1 One-Day Trials</h2>
-      <p>
-        A $1 trial grants immediate plan access and credits for 24 hours. If you choose not to continue to a full monthly or yearly cycle, simply do not pay a renewal invoice—your account reverts automatically without recurring charges.
-      </p>
-      <h2>3. Account Closure</h2>
-      <p>
-        You can delete your account and revoke all API keys immediately from{" "}
-        <Link to="/dashboard" className="text-[#6c47ff] hover:underline">
-          Account settings
-        </Link>
-        , or contact{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
-        </a>
-        .
-      </p>
-    </LegalShell>
-  );
+  return <Navigate to="/refund-policy" replace />;
 }
 
 export function FulfillmentPage() {
   return (
     <LegalShell
       title="Fulfillment Policy"
-      description="Instant digital delivery of BeverlyFlow credits, API access, and plan trials."
+      description="Digital delivery timing for BeverlyFlow credits, prepaid plans, API keys, and cleaned image exports."
       path="/fulfillment-policy"
     >
-      <h2>1. Instant Digital Delivery</h2>
       <p>
-        {BRAND.name} is a 100% digital software service. Credits, plan upgrades, and API/MCP access are fulfilled automatically as soon as NOWPayments confirms your cryptocurrency payment via our verified HMAC-SHA512 IPN webhook.
+        All BeverlyFlow plans, credit packs, API access, and cleaned media downloads are delivered
+        100% digitally—no physical goods are shipped.
       </p>
-      <h2>2. Confirmation Timing</h2>
+      <h2>1. Instant Credit &amp; Plan Delivery</h2>
       <p>
-        Most transactions confirm within 1–10 minutes depending on the selected blockchain network. Refresh your{" "}
-        <Link to="/dashboard" className="text-[#6c47ff] hover:underline">
-          Account page
-        </Link>{" "}
-        to see your updated credit balance.
+        Once NOWPayments broadcasts a confirmed or finished status to our HMAC-SHA512 verified IPN
+        webhook, credits and your prepaid plan period are applied automatically to your account
+        (typically within 1–5 minutes depending on blockchain confirmation speed).
       </p>
-      <h2>3. Missing Credits Support</h2>
+      <h2>2. Output Delivery &amp; 24-Hour Download Window</h2>
       <p>
-        If your transaction is confirmed on-chain and credits have not appeared after 15 minutes, email{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
-        </a>{" "}
-        with your order ID and transaction hash.
+        Browser-local metadata stripping exports instantaneously on your device. Server-side image
+        cleaning outputs are available immediately in the workspace and in{" "}
+        <Link to="/dashboard/jobs">Dashboard → Jobs</Link> for 24 hours before automatic deletion.
+      </p>
+      <h2>3. Delayed Settlement Support</h2>
+      <p>
+        If your crypto transfer has confirmed on-chain but your balance has not updated within 30
+        minutes, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your invoice ID
+        for manual verification.
+      </p>
+    </LegalShell>
+  );
+}
+
+export function CookiePolicyPage() {
+  return (
+    <LegalShell
+      title="Cookie Policy"
+      description="How BeverlyFlow uses essential authentication cookies and local storage preferences."
+      path="/cookie-policy"
+    >
+      <p>
+        BeverlyFlow uses minimal cookies and browser local storage to keep your account secure and
+        remember interface preferences. We do not run invasive third-party advertising trackers.
+      </p>
+      <h2>1. Essential &amp; Authentication Cookies</h2>
+      <p>
+        Better Auth sets an HTTP-only, Secure session cookie when you sign in so you stay logged in
+        across page loads and API calls. Disabling essential cookies will prevent signing in.
+      </p>
+      <h2>2. Functional Preferences</h2>
+      <p>
+        We store lightweight keys in browser <code>localStorage</code> to remember whether you
+        dismissed the quick-start tip or accepted this cookie notice.
+      </p>
+      <h2>3. Controlling Cookies</h2>
+      <p>
+        You can clear or block cookies at any time through your browser settings (Chrome, Safari,
+        Firefox, Edge). For privacy questions, email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </LegalShell>
+  );
+}
+
+export function AcceptableUsePage() {
+  return (
+    <LegalShell
+      title="Acceptable Use Policy"
+      description="Responsible-use rules for processing images, metadata, and media on BeverlyFlow."
+      path="/acceptable-use"
+    >
+      <p>
+        BeverlyFlow is built for legitimate metadata hygiene, privacy protection, and cleaning
+        creative assets you own or are licensed to modify. By using BeverlyFlow, you agree to abide
+        by the following rules.
+      </p>
+      <h2>1. Ownership &amp; Rights Required</h2>
+      <p>
+        You may only upload and process images, text, or future video files that{" "}
+        <strong>you created, own, or hold explicit legal permission to edit</strong>.
+      </p>
+      <h2>2. Strictly Prohibited Conduct</h2>
+      <ul>
+        <li>
+          Removing watermarks, credits, or provenance data from copyrighted stock photos, artwork,
+          or third-party media without authorization.
+        </li>
+        <li>
+          Passing off synthetic or AI-generated content deceptively in journalism, legal evidence,
+          financial documents, or regulated contexts where disclosure is required by law or platform
+          policy.
+        </li>
+        <li>
+          Creating or distributing disinformation, deepfake impersonation, harassment, non-consensual
+          intimate imagery, or any illegal content.
+        </li>
+        <li>
+          Circumventing rate limits, scraping endpoints, probing admin routes, or automating abuse.
+        </li>
+      </ul>
+      <h2>3. Enforcement</h2>
+      <p>
+        Violations of this Acceptable Use Policy result in immediate account suspension or permanent
+        termination without refund. Report abuse to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </LegalShell>
+  );
+}
+
+export function DmcaPage() {
+  return (
+    <LegalShell
+      title="DMCA & Copyright Policy"
+      description="How copyright holders can submit a DMCA takedown notice or counter-notice to BeverlyFlow."
+      path="/dmca"
+    >
+      <p>
+        {OPERATOR_NAME} respects intellectual property rights and complies with the Digital
+        Millennium Copyright Act (DMCA) and applicable international copyright laws. Note that
+        user-uploaded files are private and automatically deleted within 24 hours; we do not host
+        public galleries of user uploads.
+      </p>
+      <h2>1. Submitting a DMCA Takedown Notice</h2>
+      <p>
+        Send a written notice to our designated copyright contact at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> containing:
+      </p>
+      <ol>
+        <li>Your physical or electronic signature and full contact details.</li>
+        <li>Identification of the copyrighted work claimed to have been infringed.</li>
+        <li>Specific URLs or identifiers of the material you believe is infringing.</li>
+        <li>
+          A statement of good-faith belief that the disputed use is not authorized by the copyright
+          owner, its agent, or the law.
+        </li>
+        <li>
+          A statement under penalty of perjury that the information is accurate and you are
+          authorized to act on behalf of the copyright owner.
+        </li>
+      </ol>
+      <h2>2. Counter-Notice Procedure</h2>
+      <p>
+        If your account or material was removed by mistake, you may send a written counter-notice to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> identifying the material, stating
+        under penalty of perjury that removal was a mistake, and providing your consent to
+        jurisdiction.
+      </p>
+    </LegalShell>
+  );
+}
+
+export function DisclaimerPage() {
+  return (
+    <LegalShell
+      title="Disclaimer"
+      description="Important technical and legal disclaimers regarding BeverlyFlow watermark removal and metadata tools."
+      path="/disclaimer"
+    >
+      <h2>1. No Guarantee of Third-Party Detection Outcomes</h2>
+      <p>
+        AI provenance standards (such as C2PA), invisible watermarking algorithms (such as Google
+        SynthID), and platform-side classifiers evolve continuously. While BeverlyFlow removes
+        embedded metadata headers cleanly in your browser and applies controlled pixel-level
+        cleaning passes, <strong>we do not guarantee 100% undetectability</strong> or specific
+        outcomes on any third-party social network, marketplace, or automated detector.
+      </p>
+      <h2>2. Not Legal Advice</h2>
+      <p>
+        Guides, blog articles, and tool descriptions on BeverlyFlow are provided for general
+        informational purposes only and do not constitute legal advice. You are solely responsible
+        for complying with copyright laws, platform disclosure policies, and local regulations.
+      </p>
+      <h2>3. Service Availability</h2>
+      <p>
+        Features labeled &ldquo;Coming soon&rdquo; are in active
+        development and are not part of current live service commitments.
       </p>
     </LegalShell>
   );
 }
 
 export function ContactPage() {
-  const { me } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
-  const submit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErr(null);
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          subject,
-          body,
-          turnstileToken: turnstileToken || undefined,
-        }),
+        body: JSON.stringify({ name, email, subject, body }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json.error || "Could not send message.");
@@ -242,8 +504,8 @@ export function ContactPage() {
       setEmail("");
       setSubject("");
       setBody("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send message.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Could not send message.");
     } finally {
       setBusy(false);
     }
@@ -251,82 +513,95 @@ export function ContactPage() {
 
   return (
     <LegalShell
-      title="Contact BeverlyFlow"
-      description="Reach BeverlyFlow support for billing, API/MCP questions, or account requests."
+      title="Contact Support"
+      description="Contact BeverlyFlow (HeyDots) for billing, refunds, API/MCP questions, privacy requests, or DMCA notices."
       path="/contact"
     >
       <p>
-        Send us a message below or email{" "}
-        <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-[#6c47ff] hover:underline">
-          {BRAND.supportEmail}
+        Need help with billing, refunds, API integration, or privacy requests? Reach{" "}
+        <strong>{OPERATOR_NAME}</strong> directly at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 font-semibold">
+          <Mail className="h-4 w-4" />
+          {CONTACT_EMAIL}
         </a>{" "}
-        directly. Include your account email (and NOWPayments order ID for billing inquiries).
+        or send a message below.
       </p>
 
       {sent ? (
-        <div className="rounded-2xl border border-emerald-400/35 bg-emerald-950/60 p-5 text-[14px] text-emerald-200">
-          Thanks! Your message has been received. We&apos;ll reply by email soon.
+        <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/15 p-4 text-sm text-emerald-100 flex items-center gap-2.5">
+          <Check className="h-5 w-5 text-emerald-300 shrink-0" />
+          <span>Message received! We typically reply within 1–2 business days.</span>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-4 space-y-4 rounded-2xl border border-white/10 bg-black/45 p-5 sm:p-6">
-          <div className="grid sm:grid-cols-2 gap-4">
+        <form onSubmit={onSubmit} className="space-y-4 pt-2">
+          {err && (
+            <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-200">
+              {err}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[12.5px] font-semibold text-white">Name</label>
+              <label htmlFor="c-name" className="block text-xs font-semibold text-slate-200 mb-1.5">
+                Your name
+              </label>
               <input
+                id="c-name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
-                className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none"
+                placeholder="Alex Rivera"
               />
             </div>
             <div>
-              <label className="block text-[12.5px] font-semibold text-white">Email</label>
+              <label htmlFor="c-email" className="block text-xs font-semibold text-slate-200 mb-1.5">
+                Email address
+              </label>
               <input
+                id="c-email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none"
                 placeholder="you@example.com"
-                className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[12.5px] font-semibold text-white">Subject</label>
+            <label htmlFor="c-subject" className="block text-xs font-semibold text-slate-200 mb-1.5">
+              Subject
+            </label>
             <input
+              id="c-subject"
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Billing, API/MCP, or support question"
-              className="mt-1 h-10 w-full rounded-[10px] border border-white/15 bg-black/60 px-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none"
+              placeholder="Billing question, refund request, API help…"
             />
           </div>
           <div>
-            <label className="block text-[12.5px] font-semibold text-white">Message</label>
+            <label htmlFor="c-body" className="block text-xs font-semibold text-slate-200 mb-1.5">
+              Message
+            </label>
             <textarea
+              id="c-body"
               required
-              rows={4}
+              rows={5}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="How can we help?"
-              className="mt-1 w-full rounded-[10px] border border-white/15 bg-black/60 p-3 text-[14px] text-white placeholder:text-slate-500 focus:border-[#a78bfa] focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-white/5 p-3.5 text-sm text-white placeholder:text-slate-400 focus:border-[#a78bfa] focus:outline-none"
+              placeholder="Tell us how we can help…"
             />
           </div>
-          {me?.turnstileSiteKey && (
-            <TurnstileWidget siteKey={me.turnstileSiteKey} onToken={setTurnstileToken} />
-          )}
-          {error && (
-            <div className="rounded-[10px] border border-rose-400/35 bg-rose-950/60 px-3.5 py-2 text-[13px] text-rose-200">
-              {error}
-            </div>
-          )}
           <button
             type="submit"
             disabled={busy}
-            className="btn-gradient inline-flex h-11 items-center justify-center rounded-[10px] px-6 text-[14px] font-semibold text-white disabled:opacity-60 cursor-pointer"
+            className="btn-gradient inline-flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
           >
-            {busy ? "Sending..." : "Send message"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            Send message
           </button>
         </form>
       )}
