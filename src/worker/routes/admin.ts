@@ -184,6 +184,40 @@ adminRoutes.get("/waitlist", async (c) => {
   });
 });
 
+adminRoutes.get("/payments", async (c) => {
+  const db = getDb(c.env.DB);
+  const rows = await db
+    .select({
+      id: payments.id,
+      provider: payments.provider,
+      providerRef: payments.providerRef,
+      userId: payments.userId,
+      userEmail: users.email,
+      amount: payments.amount,
+      credits: payments.credits,
+      status: payments.status,
+      createdAt: payments.createdAt,
+    })
+    .from(payments)
+    .leftJoin(users, eq(payments.userId, users.id))
+    .orderBy(desc(payments.createdAt))
+    .limit(100);
+
+  return c.json({
+    payments: rows.map((r) => ({
+      id: r.id,
+      provider: r.provider,
+      providerRef: r.providerRef,
+      userId: r.userId,
+      userEmail: r.userEmail ?? "unknown",
+      amount: r.amount,
+      credits: r.credits,
+      status: r.status,
+      createdAt: r.createdAt.toISOString(),
+    })),
+  });
+});
+
 const grantSchema = z.object({
   userId: z.string().min(1),
   delta: z.number().int().min(-10000).max(100000).refine((v) => v !== 0, "Delta cannot be zero"),

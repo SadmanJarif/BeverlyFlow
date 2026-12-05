@@ -1,8 +1,9 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clipboard,
   Download,
   Eraser,
   FileSearch,
@@ -17,9 +18,11 @@ import {
   X,
 } from "lucide-react";
 import {
+  BRAND,
   CREDIT_COSTS,
   DEEP_CLEAN_STRENGTHS,
   LIMITS,
+  SUPPORTED_MODEL_CHIPS,
   type DeepCleanStrengthKey,
 } from "../../shared/config";
 import type { JobRecord, ScanReport } from "../../shared/types";
@@ -178,6 +181,27 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
       setError("Could not load demo sample image.");
     }
   };
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (activeTab === "batch") return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const pasted = item.getAsFile();
+          if (pasted) {
+            e.preventDefault();
+            void handleSelectFile(pasted);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   /** Free browser-only metadata strip (3/day per IP without login, unlimited when signed in) */
   const handleMetadataStrip = async () => {
@@ -475,11 +499,13 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
               <Upload className="h-6 w-6" />
             </div>
             <p className="text-base sm:text-lg font-semibold text-white">
-              Drop an AI image here, or click to upload
+              Drop an AI image here, click to browse, or press Ctrl+V to paste
             </p>
-            <p className="mt-1.5 text-xs sm:text-sm text-zinc-400 max-w-md">
-              PNG, JPG, or WebP up to 15 MB. Works without login for Free Scan &amp; Browser
-              Metadata Strip (3/day).
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-400 max-w-lg">
+              PNG, JPG, or WebP up to 15 MB.{" "}
+              <strong className="text-zinc-200">
+                Free scan. You pay only for the pixel pass.
+              </strong>
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <Button
@@ -504,6 +530,19 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
                 <Sparkles className="h-3.5 w-3.5 text-blue-400" />
                 Try Demo Gemini Sample
               </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 max-w-xl">
+              <span className="text-[11px] text-zinc-500 mr-1 flex items-center gap-1">
+                <Clipboard className="h-3 w-3" /> Works on exports from:
+              </span>
+              {SUPPORTED_MODEL_CHIPS.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-white/10 bg-zinc-900/90 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300"
+                >
+                  {chip}
+                </span>
+              ))}
             </div>
           </div>
         )}
@@ -578,52 +617,116 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
           </div>
         )}
 
-        {/* TAB 1: FREE SCAN REPORT CARD */}
+        {/* TAB 1: LIVE 3-LAYER SCAN PANEL */}
         <TabsContent value="scan">
           {scanReport && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-zinc-950/90 border border-white/8 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">C2PA / JUMBF</p>
-                  <p
-                    className={`mt-1 text-sm font-semibold ${
-                      scanReport.hasC2pa ? "text-red-400" : "text-emerald-400"
-                    }`}
-                  >
-                    {scanReport.hasC2pa ? "Detected" : "None"}
-                  </p>
+              {/* 3-layer cards: Visible Logo, C2PA/Metadata, SynthID-class signal */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Layer 1: Visible Logo */}
+                <div className="rounded-xl bg-zinc-950/90 border border-white/10 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        1. Visible Logo
+                      </span>
+                      <Badge
+                        variant={
+                          scanReport.sparkleHeuristic.likelyDetected ? "destructive" : "success"
+                        }
+                      >
+                        {scanReport.sparkleHeuristic.likelyDetected
+                          ? `Likely (${Math.round(scanReport.sparkleHeuristic.confidence * 100)}%)`
+                          : "Not detected"}
+                      </Badge>
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
+                      {scanReport.sparkleHeuristic.reason}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                    <span className="text-xs font-mono text-blue-300">
+                      {CREDIT_COSTS.logo_remove} credit
+                    </span>
+                    <Button
+                      size="sm"
+                      variant={scanReport.sparkleHeuristic.likelyDetected ? "default" : "outline"}
+                      onClick={() => setActiveTab("logo_remove")}
+                    >
+                      Fix Logo
+                    </Button>
+                  </div>
                 </div>
-                <div className="rounded-xl bg-zinc-950/90 border border-white/8 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">EXIF / XMP</p>
-                  <p
-                    className={`mt-1 text-sm font-semibold ${
-                      scanReport.hasExif || scanReport.hasXmp ? "text-amber-300" : "text-emerald-400"
-                    }`}
-                  >
-                    {scanReport.hasExif || scanReport.hasXmp ? "Present" : "None"}
-                  </p>
+
+                {/* Layer 2: C2PA / EXIF / XMP Metadata */}
+                <div className="rounded-xl bg-zinc-950/90 border border-white/10 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        2. C2PA / Metadata
+                      </span>
+                      <Badge
+                        variant={
+                          scanReport.hasC2pa || scanReport.hasGoogleAiSignature || scanReport.hasOpenAiSignature
+                            ? "destructive"
+                            : scanReport.hasExif || scanReport.hasXmp
+                              ? "warning"
+                              : "success"
+                        }
+                      >
+                        {scanReport.hasC2pa
+                          ? "C2PA Present"
+                          : scanReport.hasExif || scanReport.hasXmp
+                            ? "EXIF / XMP Found"
+                            : "Clean"}
+                      </Badge>
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
+                      {scanReport.detectedGenerator
+                        ? `Generator signature: ${scanReport.detectedGenerator}.`
+                        : "Inspects JUMBF/C2PA manifests, EXIF, XMP, and PNG prompt chunks."}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                    <span className="text-xs font-mono text-emerald-400">0 credits (Free)</span>
+                    <Button size="sm" variant="secondary" onClick={() => setActiveTab("metadata")}>
+                      Strip Free
+                    </Button>
+                  </div>
                 </div>
-                <div className="rounded-xl bg-zinc-950/90 border border-white/8 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">AI Generator</p>
-                  <p className="mt-1 text-sm font-semibold text-white truncate">
-                    {scanReport.detectedGenerator || "Not flagged"}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-zinc-950/90 border border-white/8 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                    Corner Sparkle
-                  </p>
-                  <p
-                    className={`mt-1 text-sm font-semibold ${
-                      scanReport.sparkleHeuristic.likelyDetected
-                        ? "text-red-400"
-                        : "text-emerald-400"
-                    }`}
-                  >
-                    {scanReport.sparkleHeuristic.likelyDetected
-                      ? `Likely (${Math.round(scanReport.sparkleHeuristic.confidence * 100)}%)`
-                      : "Unlikely"}
-                  </p>
+
+                {/* Layer 3: SynthID / Invisible Pixel Signal */}
+                <div className="rounded-xl bg-zinc-950/90 border border-white/10 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        3. SynthID / Pixel Signal
+                      </span>
+                      <Badge
+                        variant={
+                          scanReport.hasGoogleAiSignature || scanReport.sparkleHeuristic.likelyDetected
+                            ? "warning"
+                            : "secondary"
+                        }
+                      >
+                        {scanReport.hasGoogleAiSignature || scanReport.sparkleHeuristic.likelyDetected
+                          ? "Likely Present"
+                          : "Unverifiable"}
+                      </Badge>
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
+                      Imperceptible pixel patterns survive metadata strips. Deep Clean runs a light
+                      regeneration pass to disrupt them.
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                    <span className="text-xs font-mono text-blue-300">
+                      {CREDIT_COSTS.deep_clean} credits
+                    </span>
+                    <Button size="sm" onClick={() => setActiveTab("deep_clean")}>
+                      Deep Clean
+                    </Button>
+                  </div>
                 </div>
               </div>
 
@@ -637,6 +740,7 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
                   <div>
                     <p className="text-sm font-medium text-white">Scan Summary</p>
                     <p className="mt-1 text-xs sm:text-sm text-zinc-400">{scanReport.summary}</p>
+                    <p className="mt-1 text-[11px] text-zinc-500">{BRAND.honestDisclaimer}</p>
                   </div>
                 </div>
 
@@ -671,18 +775,6 @@ export function ImageCleanerTool({ defaultTab = "scan" }: ImageCleanerToolProps)
                     </div>
                   </div>
                 )}
-
-                <div className="mt-4 flex flex-wrap gap-2.5">
-                  <Button size="sm" onClick={() => setActiveTab("metadata")}>
-                    Strip Metadata Free (0 credits)
-                  </Button>
-                  <Button size="sm" variant="secondary" onClick={() => setActiveTab("logo_remove")}>
-                    Remove Visible Logo ({CREDIT_COSTS.logo_remove} credit)
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setActiveTab("deep_clean")}>
-                    Deep Clean ({CREDIT_COSTS.deep_clean} credits)
-                  </Button>
-                </div>
               </div>
             </div>
           )}

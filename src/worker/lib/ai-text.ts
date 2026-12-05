@@ -186,7 +186,17 @@ async function rewriteChunkWorkersAi(
     ],
   })) as { response?: string; choices?: { message?: { content?: string } }[] };
 
-  const content = resp.response ?? resp.choices?.[0]?.message?.content ?? "";
+  const rawResp = resp.response ?? resp.choices?.[0]?.message?.content ?? "";
+  if (rawResp && typeof rawResp === "object" && "sentences" in rawResp) {
+    const arr = (rawResp as { sentences?: unknown }).sentences;
+    if (Array.isArray(arr) && arr.length > 0) {
+      return {
+        sentences: arr.map((item) => String(item).trim()).filter(Boolean),
+        model,
+      };
+    }
+  }
+  const content = typeof rawResp === "string" ? rawResp : JSON.stringify(rawResp);
   if (!content.trim()) {
     throw new Error("Workers AI returned an empty rewrite response.");
   }

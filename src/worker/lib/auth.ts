@@ -59,10 +59,12 @@ async function sendResendMagicLink(
 
 export function createAuth(env: WorkerEnv, requestUrl?: string) {
   const db = getDb(env.DB);
-  const origin = requestUrl ? new URL(requestUrl).origin : env.APP_URL || "http://localhost:8787";
-  const baseURL = env.APP_URL && !origin.includes("localhost") && !origin.includes("127.0.0.1")
-    ? env.APP_URL
-    : origin;
+  const configuredUrl = env.BETTER_AUTH_URL || env.APP_URL || "https://beverlyflow.xyz";
+  const origin = requestUrl ? new URL(requestUrl).origin : configuredUrl;
+  const baseURL =
+    origin.includes("localhost") || origin.includes("127.0.0.1") || origin.includes(".workers.dev")
+      ? origin
+      : configuredUrl;
 
   const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
@@ -74,12 +76,19 @@ export function createAuth(env: WorkerEnv, requestUrl?: string) {
     trustedOrigins: Array.from(
       new Set([
         baseURL,
-        env.APP_URL || "https://beverlyflow.xyz",
+        configuredUrl,
+        "https://beverlyflow.xyz",
+        "https://www.beverlyflow.xyz",
         "http://localhost:5173",
         "http://localhost:8787",
         "http://127.0.0.1:8787",
       ])
     ),
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: false,
+      minPasswordLength: 8,
+    },
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema: {

@@ -152,3 +152,16 @@ export const payments = sqliteTable(
     index("payments_user_idx").on(table.userId, table.createdAt),
   ]
 );
+
+/** Private file storage fallback when R2 is not yet activated on the Cloudflare account */
+export const filesStore = sqliteTable(
+  "files_store",
+  {
+    key: text("key").primaryKey(),
+    contentType: text("content_type").notNull(),
+    dataB64: text("data_b64").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("files_store_expires_idx").on(table.expiresAt)]
+);
+

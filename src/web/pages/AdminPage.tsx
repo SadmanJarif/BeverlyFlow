@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, PlusCircle, ShieldCheck, Users } from "lucide-react";
-import type { AdminStatsResponse, AdminUserRow } from "../../shared/types";
+import { CreditCard, Loader2, PlusCircle, ShieldCheck, Users } from "lucide-react";
+import type { AdminStatsResponse, AdminUserRow, PaymentRecord } from "../../shared/types";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { SeoHead } from "../components/SeoHead";
@@ -13,6 +13,7 @@ export function AdminPage() {
   const { me, loading } = useAuth();
   const [stats, setStats] = useState<AdminStatsResponse | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [jobs, setJobs] = useState<
     {
       id: string;
@@ -32,15 +33,17 @@ export function AdminPage() {
   const loadAll = useCallback(async () => {
     setFetching(true);
     try {
-      const [s, u, j, w] = await Promise.all([
+      const [s, u, j, p, w] = await Promise.all([
         api.adminStats(),
         api.adminUsers(),
         api.adminJobs(),
+        api.adminPayments(),
         api.adminWaitlist(),
       ]);
       setStats(s.stats);
       setUsers(u.users);
       setJobs(j.jobs);
+      setPayments(p.payments);
       setWaitlist(w.waitlist);
     } finally {
       setFetching(false);
@@ -109,8 +112,8 @@ export function AdminPage() {
             </p>
           </Card>
           <Card className="p-4">
-            <p className="text-xs text-zinc-400">Waitlist Signups</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.waitlistCount}</p>
+            <p className="text-xs text-zinc-400">Credits Spent</p>
+            <p className="mt-1 text-2xl font-bold text-blue-300">{stats.totalCreditsSpent}</p>
           </Card>
           <Card className="p-4">
             <p className="text-xs text-zinc-400">Completed Revenue</p>
@@ -165,6 +168,46 @@ export function AdminPage() {
                         Grant
                       </Button>
                     </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Payments */}
+      <Card>
+        <div className="flex items-center gap-2 mb-4">
+          <CreditCard className="h-4 w-4 text-[#3B82F6]" />
+          <h2 className="text-base font-semibold text-white">Payments ({payments.length})</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-white/10 text-zinc-400">
+                <th className="py-2 pr-4">User</th>
+                <th className="py-2 pr-4">Provider</th>
+                <th className="py-2 pr-4">Amount</th>
+                <th className="py-2 pr-4">Credits</th>
+                <th className="py-2 pr-4">Status</th>
+                <th className="py-2">Created</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06]">
+              {payments.map((p) => (
+                <tr key={p.id}>
+                  <td className="py-2 pr-4 text-zinc-200">{p.userEmail}</td>
+                  <td className="py-2 pr-4 capitalize text-zinc-300">{p.provider}</td>
+                  <td className="py-2 pr-4 text-white">${(p.amount / 100).toFixed(2)}</td>
+                  <td className="py-2 pr-4 text-blue-300">+{p.credits}</td>
+                  <td className="py-2 pr-4">
+                    <Badge variant={p.status === "completed" ? "success" : "secondary"}>
+                      {p.status}
+                    </Badge>
+                  </td>
+                  <td className="py-2 text-zinc-500">
+                    {new Date(p.createdAt).toLocaleString()}
                   </td>
                 </tr>
               ))}

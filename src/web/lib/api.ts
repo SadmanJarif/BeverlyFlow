@@ -48,6 +48,75 @@ export const api = {
     });
   },
 
+  async signInEmail(email: string, password: string): Promise<void> {
+    const res = await fetch("/api/auth/sign-in/email", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    await parseResponse(res);
+  },
+
+  async signUpEmail(
+    name: string,
+    email: string,
+    password: string,
+    turnstileToken?: string
+  ): Promise<void> {
+    const res = await fetch("/api/auth/sign-up/email", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(turnstileToken ? { "x-turnstile-token": turnstileToken } : {}),
+      },
+      body: JSON.stringify({ name, email, password }),
+    });
+    await parseResponse(res);
+  },
+
+  async deleteAccount(): Promise<{ deleted: boolean }> {
+    const res = await fetch("/api/auth/account", {
+      method: "DELETE",
+      credentials: "include",
+    });
+    return parseResponse(res);
+  },
+
+  async listPayments(): Promise<{
+    payments: {
+      id: string;
+      provider: string;
+      providerRef: string;
+      userId: string;
+      amount: number;
+      credits: number;
+      status: string;
+      createdAt: string;
+    }[];
+  }> {
+    const res = await fetch("/api/payments", { credentials: "include" });
+    return parseResponse(res);
+  },
+
+  async adminPayments(): Promise<{
+    payments: {
+      id: string;
+      provider: string;
+      providerRef: string;
+      userId: string;
+      userEmail: string;
+      amount: number;
+      credits: number;
+      status: string;
+      createdAt: string;
+    }[];
+  }> {
+    const res = await fetch("/api/admin/payments", { credentials: "include" });
+    return parseResponse(res);
+  },
+
   async sendMagicLink(email: string, turnstileToken?: string): Promise<void> {
     const res = await fetch("/api/auth/sign-in/magic-link", {
       method: "POST",

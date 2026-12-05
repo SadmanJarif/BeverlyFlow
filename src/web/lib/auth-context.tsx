@@ -33,6 +33,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isPaidUser: false,
         isAdmin: false,
         paymentsEnabled: false,
+        creemEnabled: false,
+        nowPaymentsEnabled: false,
         turnstileSiteKey: "",
         googleAuthEnabled: false,
         resendEnabled: false,

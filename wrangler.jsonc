@@ -4,6 +4,16 @@
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    {
+      "pattern": "beverlyflow.xyz",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.beverlyflow.xyz",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
@@ -26,17 +36,18 @@
     {
       "binding": "DB",
       "database_name": "beverlyflow-db",
-      // Replace with the UUID returned by `npx wrangler d1 create beverlyflow-db`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "2c19a4f4-82ba-453d-8bbe-9fefd1a14672",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "FILES",
-      "bucket_name": "beverlyflow-files"
-    }
-  ],
+  // Enable R2 in Cloudflare Dashboard -> R2, run `npx wrangler r2 bucket create beverlyflow-files`,
+  // then uncomment this block to switch private file storage from D1 files_store to R2:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "FILES",
+  //     "bucket_name": "beverlyflow-files"
+  //   }
+  // ],
   "ai": {
     "binding": "AI"
   },
@@ -45,10 +56,11 @@
   },
   "vars": {
     "APP_URL": "https://beverlyflow.xyz",
-    "PAYMENTS_ENABLED": "false",
-    "ADMIN_EMAIL": "admin@beverlyflow.xyz",
+    "BETTER_AUTH_URL": "https://beverlyflow.xyz",
+    "PAYMENTS_ENABLED": "true",
+    "ADMIN_EMAIL": "sadmanmubassir@gmail.com",
     "RESEND_FROM_EMAIL": "BeverlyFlow <noreply@beverlyflow.xyz>",
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "TURNSTILE_SITE_KEY": "",
     "CREEM_API_BASE": "https://api.creem.io",
     "NOWPAYMENTS_API_BASE": "https://api.nowpayments.io",
     "AI_LOCAL_MOCK": "false"

@@ -1,15 +1,17 @@
 export interface WorkerEnv {
   DB: D1Database;
-  FILES: R2Bucket;
+  /** Optional R2 bucket; when R2 is not yet enabled on the Cloudflare account, storage falls back to D1 files_store */
+  FILES?: R2Bucket;
   AI: Ai;
   ASSETS: Fetcher;
 
   // Config vars
   APP_URL: string;
+  BETTER_AUTH_URL?: string;
   PAYMENTS_ENABLED: string;
   ADMIN_EMAIL: string;
   RESEND_FROM_EMAIL: string;
-  TURNSTILE_SITE_KEY: string;
+  TURNSTILE_SITE_KEY?: string;
   CREEM_API_BASE?: string;
   NOWPAYMENTS_API_BASE?: string;
   AI_LOCAL_MOCK?: string;
@@ -20,7 +22,7 @@ export interface WorkerEnv {
 
   // Secrets (from .dev.vars locally or `wrangler secret put` in production)
   BETTER_AUTH_SECRET: string;
-  FILE_SIGNING_SECRET: string;
+  FILE_SIGNING_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   RESEND_API_KEY?: string;
@@ -34,6 +36,7 @@ export interface WorkerEnv {
   CREEM_PRODUCT_MONTHLY?: string;
   NOWPAYMENTS_API_KEY?: string;
   NOWPAYMENTS_IPN_SECRET?: string;
+  NOWPAYMENTS_PUBLIC_KEY?: string;
 }
 
 export interface SessionUser {

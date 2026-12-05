@@ -40,18 +40,32 @@ export async function appendLedgerEntry(
     ref?: string | null;
   }
 ): Promise<boolean> {
+  if (params.ref) {
+    const existing = await db
+      .select({ id: creditsLedger.id })
+      .from(creditsLedger)
+      .where(eq(creditsLedger.ref, params.ref))
+      .get();
+    if (existing) return false;
+  }
+
   try {
-    await db.insert(creditsLedger).values({
-      id: crypto.randomUUID(),
-      userId: params.userId,
-      delta: params.delta,
-      reason: params.reason,
-      ref: params.ref ?? null,
-      createdAt: new Date(),
-    });
+    await db
+      .insert(creditsLedger)
+      .values({
+        id: crypto.randomUUID(),
+        userId: params.userId,
+        delta: params.delta,
+        reason: params.reason,
+        ref: params.ref ?? null,
+        createdAt: new Date(),
+      })
+      .onConflictDoNothing({ target: creditsLedger.ref });
     return true;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const causeMsg =
+      err instanceof Error && err.cause instanceof Error ? err.cause.message : "";
+    const msg = `${err instanceof Error ? err.message : String(err)} ${causeMsg}`;
     if (params.ref && (msg.includes("UNIQUE") || msg.includes("constraint"))) {
       return false;
     }
@@ -78,6 +92,17 @@ export async function ensureDailyFreeRefill(
   userId: string
 ): Promise<{ grantedNow: boolean; alreadyGrantedToday: boolean }> {
   const today = getUtcDateKey();
+
+  // Do not grant daily refill on the same UTC day the user received their 3-credit signup bonus
+  const signupRow = await db
+    .select({ createdAt: creditsLedger.createdAt })
+    .from(creditsLedger)
+    .where(eq(creditsLedger.ref, `signup_bonus:${userId}`))
+    .get();
+  if (signupRow && getUtcDateKey(signupRow.createdAt) === today) {
+    return { grantedNow: false, alreadyGrantedToday: false };
+  }
+
   const ref = `daily_refill:${userId}:${today}`;
 
   const existing = await db

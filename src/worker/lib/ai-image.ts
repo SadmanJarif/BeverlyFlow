@@ -218,25 +218,26 @@ export async function runVisibleLogoRemoval(
     };
   }
 
-  const prompt =
+  const fluxPrompt =
     "Edit input image 0 by completely removing the small visible star/sparkle watermark logo located in the white masked area indicated by input image 1 (bottom-right corner). Seamlessly reconstruct the natural background texture, lighting, and color under the removed mark while keeping the rest of the photograph 100% unchanged.";
 
   try {
     const result = isFlux2Model(modelId)
       ? await runFlux2Multipart(env, modelId, {
-          prompt,
+          prompt: fluxPrompt,
           imageBytes: params.modelImageBytes,
           imageMime: params.modelImageMime,
-          maskBytes: params.maskBytes,
+          maskBytes: params.maskBytes.byteLength > 0 ? params.maskBytes : undefined,
           width: dims.width,
           height: dims.height,
           guidance: 3.2,
         })
       : await runStableDiffusionModel(env, modelId, {
-          prompt: "clean natural background texture matching surroundings, seamless photorealistic fill, no logo, no watermark, no star icon",
+          prompt:
+            "clean natural background texture matching surroundings, seamless photorealistic fill, no logo, no watermark, no star icon",
           negativePrompt: "watermark, sparkle, star icon, logo, text, badge, artifact, blur",
           imageBytes: params.modelImageBytes,
-          maskBytes: params.maskBytes,
+          maskBytes: params.maskBytes.byteLength > 0 ? params.maskBytes : undefined,
           strength: 0.92,
           guidance: 7.5,
           width: dims.width,
@@ -252,6 +253,29 @@ export async function runVisibleLogoRemoval(
       outputHeight: dims.height,
     };
   } catch (err) {
+    if (!isFlux2Model(modelId)) {
+      console.warn(
+        `[Workers AI] Primary model ${modelId} failed, falling back to ${AI_MODELS.flux2Fallback}:`,
+        err
+      );
+      const fallback = await runFlux2Multipart(env, AI_MODELS.flux2Fallback, {
+        prompt: fluxPrompt,
+        imageBytes: params.modelImageBytes,
+        imageMime: params.modelImageMime,
+        maskBytes: params.maskBytes.byteLength > 0 ? params.maskBytes : undefined,
+        width: dims.width,
+        height: dims.height,
+        guidance: 3.2,
+      });
+      return {
+        bytes: fallback.bytes,
+        mimeType: fallback.mimeType,
+        modelUsed: AI_MODELS.flux2Fallback,
+        mode: "workers_ai",
+        outputWidth: dims.width,
+        outputHeight: dims.height,
+      };
+    }
     console.error("[Workers AI] Logo removal failed:", err);
     throw err;
   }
@@ -324,6 +348,29 @@ export async function runDeepCleanRegeneration(
       outputHeight: dims.height,
     };
   } catch (err) {
+    if (!isFlux2Model(modelId)) {
+      console.warn(
+        `[Workers AI] Primary model ${modelId} failed, falling back to ${AI_MODELS.flux2Fallback}:`,
+        err
+      );
+      const fallback = await runFlux2Multipart(env, AI_MODELS.flux2Fallback, {
+        prompt,
+        imageBytes: params.modelImageBytes,
+        imageMime: params.modelImageMime,
+        maskBytes: params.removeLogo ? params.maskBytes : undefined,
+        width: dims.width,
+        height: dims.height,
+        guidance: preset.fluxGuidance,
+      });
+      return {
+        bytes: fallback.bytes,
+        mimeType: fallback.mimeType,
+        modelUsed: AI_MODELS.flux2Fallback,
+        mode: "workers_ai",
+        outputWidth: dims.width,
+        outputHeight: dims.height,
+      };
+    }
     console.error("[Workers AI] Deep Clean failed:", err);
     throw err;
   }

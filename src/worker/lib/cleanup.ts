@@ -3,11 +3,12 @@ import type { JobParams } from "../../shared/types";
 import { getDb } from "../db";
 import { jobs } from "../db/schema";
 import type { WorkerEnv } from "../env";
+import { deletePrivateFiles, purgeExpiredFallbackFiles } from "./storage";
 
 /**
  * Hourly Cron Trigger job (`0 * * * *`):
- * Finds all jobs past their 24h `expires_at` timestamp that still reference R2 keys,
- * permanently deletes those R2 objects, and clears keys in D1 while retaining 30-day job metadata.
+ * Finds all jobs past their 24h `expires_at` timestamp that still reference stored keys,
+ * permanently deletes those objects from R2 (or D1 files_store fallback), and clears keys in D1.
  */
 export async function purgeExpiredFiles(env: WorkerEnv): Promise<{
   jobsProcessed: number;
@@ -47,10 +48,10 @@ export async function purgeExpiredFiles(env: WorkerEnv): Promise<{
     const keys = Array.from(keysToDelete);
     if (keys.length > 0) {
       try {
-        await env.FILES.delete(keys);
+        await deletePrivateFiles(env, keys);
         objectsDeleted += keys.length;
       } catch (err) {
-        console.error(`[Cron] Failed to delete R2 objects for job ${job.id}:`, err);
+        console.error(`[Cron] Failed to delete objects for job ${job.id}:`, err);
         continue;
       }
     }
@@ -67,6 +68,8 @@ export async function purgeExpiredFiles(env: WorkerEnv): Promise<{
       })
       .where(eq(jobs.id, job.id));
   }
+
+  await purgeExpiredFallbackFiles(env).catch(() => {});
 
   return {
     jobsProcessed: expiredJobs.length,

@@ -89,9 +89,23 @@ export interface AuthMeResponse {
   isPaidUser: boolean;
   isAdmin: boolean;
   paymentsEnabled: boolean;
+  creemEnabled: boolean;
+  nowPaymentsEnabled: boolean;
   turnstileSiteKey: string;
   googleAuthEnabled: boolean;
   resendEnabled: boolean;
+}
+
+export interface PaymentRecord {
+  id: string;
+  provider: string;
+  providerRef: string;
+  userId: string;
+  userEmail?: string;
+  amount: number;
+  credits: number;
+  status: string;
+  createdAt: string;
 }
 
 export interface CreditsLedgerEntry {

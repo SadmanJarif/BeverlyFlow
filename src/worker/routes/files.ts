@@ -1,13 +1,13 @@
 import { Hono } from "hono";
 import type { AppVariables, WorkerEnv } from "../env";
 import { verifySignedFileUrl } from "../lib/signing";
+import { getPrivateFile } from "../lib/storage";
 
 export const filesRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
 
 /**
  * GET /api/files/:key
- * Serves private R2 objects ONLY when presented with a valid, non-expired HMAC-SHA256 signature.
- * Buckets are never exposed publicly.
+ * Serves private objects ONLY when presented with a valid, non-expired HMAC-SHA256 signature.
  */
 filesRoutes.get("/:key{.+}", async (c) => {
   const rawKey = c.req.param("key");
@@ -16,7 +16,6 @@ filesRoutes.get("/:key{.+}", async (c) => {
   const sig = c.req.query("sig");
   const download = c.req.query("download");
 
-  // Prevent path traversal
   if (!key || key.includes("..") || key.startsWith("/")) {
     return c.json({ error: "Invalid file key" }, 400);
   }
@@ -27,13 +26,13 @@ filesRoutes.get("/:key{.+}", async (c) => {
     return c.json({ error: check.reason || "Invalid or expired download link" }, 403);
   }
 
-  const obj = await c.env.FILES.get(key);
+  const obj = await getPrivateFile(c.env, key);
   if (!obj) {
     return c.json({ error: "File has expired or been deleted" }, 404);
   }
 
   const headers = new Headers();
-  headers.set("Content-Type", obj.httpMetadata?.contentType || "application/octet-stream");
+  headers.set("Content-Type", obj.contentType || "application/octet-stream");
   headers.set("Cache-Control", "private, max-age=300");
   headers.set("X-Content-Type-Options", "nosniff");
   if (download) {

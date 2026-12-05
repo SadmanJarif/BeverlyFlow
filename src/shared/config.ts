@@ -8,33 +8,28 @@ export const BRAND = {
   name: "BeverlyFlow",
   domain: "beverlyflow.xyz",
   url: "https://beverlyflow.xyz",
-  supportEmail: "support@beverlyflow.xyz",
-  tagline: "Clean your AI images in seconds",
+  supportEmail: "sadmanmubassir@gmail.com",
+  tagline: "Stop platforms flagging your AI images",
+  honestDisclaimer:
+    "We disrupt SynthID-class signals; removal is not guaranteed. Keep your original.",
 } as const;
 
 /**
- * AI Model IDs (verified against Cloudflare Workers AI & OpenRouter catalogs).
- *
- * NOTE on Cloudflare Workers AI image models:
- * Cloudflare deprecated `@cf/runwayml/stable-diffusion-v1-5-inpainting` on 2026-11-20
- * and retired `@cf/runwayml/stable-diffusion-v1-5-img2img` from the live catalog.
- * The active Cloudflare Workers AI image editing/regeneration model is
- * `@cf/black-forest-labs/flux-2-klein-4b` (multipart form-data with `input_image_0`).
- *
- * Our Worker adapter (`src/worker/lib/ai-image.ts`) supports BOTH:
- * - FLUX.2 models (`@cf/black-forest-labs/flux-2-klein-4b`, `@cf/black-forest-labs/flux-2-dev`, `@cf/black-forest-labs/flux-2-klein-9b`)
- * - Legacy Stable Diffusion models (`@cf/runwayml/stable-diffusion-v1-5-img2img`, `@cf/runwayml/stable-diffusion-v1-5-inpainting`)
- * Swap the model IDs below at any time without changing application code.
+ * AI Model IDs (swappable in one place or via env vars AI_IMG2IMG_MODEL / AI_INPAINT_MODEL).
+ * If Cloudflare returns 410/deprecated on SD v1.5, `src/worker/lib/ai-image.ts` automatically
+ * falls back to `flux2Fallback` (@cf/black-forest-labs/flux-2-klein-4b) so jobs stay live.
  */
 export const AI_MODELS = {
-  /** Image-to-image regeneration pass for Deep Clean (swappable, e.g. @cf/black-forest-labs/flux-2-klein-4b) */
+  /** Image-to-image regeneration pass for Deep Clean */
   img2img: "@cf/runwayml/stable-diffusion-v1-5-img2img",
-  /** Visible logo removal / masked region inpainting (swappable, e.g. @cf/black-forest-labs/flux-2-klein-4b) */
+  /** Visible logo removal / masked region inpainting */
   inpaint: "@cf/runwayml/stable-diffusion-v1-5-inpainting",
+  /** Active Cloudflare Workers AI image editing fallback when SD v1.5 returns 410 Gone */
+  flux2Fallback: "@cf/black-forest-labs/flux-2-klein-4b",
   /** Primary OpenRouter free model for AI Text Rewriter (falls back on 429 or missing key) */
   openRouterText: "nvidia/nemotron-3.5-lightning:free",
   /** Fallback Cloudflare Workers AI Llama instruct model (free daily neuron allowance) */
-  workersAiTextFallback: "@cf/meta/llama-3.1-8b-instruct-fp8",
+  workersAiTextFallback: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 } as const;
 
 export type DeepCleanStrengthKey = "low" | "medium" | "high";
@@ -44,17 +39,15 @@ export const DEEP_CLEAN_STRENGTHS: Record<
   {
     label: string;
     description: string;
-    /** Used for Stable Diffusion img2img models (0.0 - 1.0) */
     sdStrength: number;
-    /** Used for FLUX.2 guidance parameter */
     fluxGuidance: number;
-    /** Prompt guidance for faithful regeneration */
     prompt: string;
   }
 > = {
   low: {
     label: "Low",
-    description: "Recommended — preserves original appearance while lightly re-synthesizing micro-textures.",
+    description:
+      "Recommended — preserves original appearance while lightly re-synthesizing micro-textures.",
     sdStrength: 0.18,
     fluxGuidance: 2.6,
     prompt:
@@ -62,7 +55,7 @@ export const DEEP_CLEAN_STRENGTHS: Record<
   },
   medium: {
     label: "Medium",
-    description: "Balanced regeneration pass for stronger disruption of invisible watermarks.",
+    description: "Balanced regeneration pass for stronger disruption of SynthID-class signals.",
     sdStrength: 0.32,
     fluxGuidance: 3.5,
     prompt:
@@ -70,7 +63,8 @@ export const DEEP_CLEAN_STRENGTHS: Record<
   },
   high: {
     label: "High",
-    description: "Maximum regeneration pass — strongest disruption; subtle texture variations may appear.",
+    description:
+      "Maximum regeneration pass — strongest disruption; subtle texture variations may appear.",
     sdStrength: 0.46,
     fluxGuidance: 4.6,
     prompt:
@@ -87,48 +81,33 @@ export const CREDIT_COSTS = {
 } as const;
 
 export const CREDITS_POLICY = {
-  /** Free credits granted automatically when a new user signs up */
-  signupBonus: 5,
+  /** Free credits granted automatically on signup (no card needed) */
+  signupBonus: 3,
   /** Free daily refill granted once per UTC day to signed-in users */
   dailyFreeRefill: 1,
 } as const;
 
 export const LIMITS = {
-  /** Maximum uploaded image file size (15 MB) */
   maxImageBytes: 15 * 1024 * 1024,
-  /** Allowed image MIME types */
   allowedImageTypes: ["image/png", "image/jpeg", "image/webp"] as readonly string[],
-  /** Free metadata strips per day per IP (no login required) */
   metadataStripPerDayPerIp: 3,
-  /** Free scans per day per IP */
-  scanPerDayPerIp: 30,
-  /** Visible logo removals per day for free users */
+  scanPerDayPerIp: 40,
   logoRemovePerDayFree: 5,
-  /** Visible logo removals per day for paid users */
   logoRemovePerDayPaid: 100,
-  /** Deep clean jobs per day per user */
   deepCleanPerDayPerUser: 100,
-  /** Text rewrites per day per user */
   textRewritesPerDayPerUser: 60,
-  /** Maximum images per batch for paid users */
   maxBatchPaid: 10,
-  /** Maximum images per batch for free users */
   maxBatchFree: 1,
-  /** Maximum word count for AI Text Rewrite */
   maxTextWords: 2000,
-  /** Hours before R2 input/output files are automatically deleted by Cron */
   fileExpiryHours: 24,
-  /** Signed R2 URL expiration in seconds (15 minutes) */
   signedUrlTtlSeconds: 900,
-  /** Days of job metadata retained in user Dashboard */
   jobHistoryDays: 30,
-  /** Default bottom-right sparkle mask size percentage */
   defaultMaskPercent: 12,
   minMaskPercent: 5,
   maxMaskPercent: 30,
 } as const;
 
-export type PackId = "starter" | "pro" | "studio" | "monthly";
+export type PackId = "starter" | "plus" | "max" | "creator" | "pro" | "studio";
 
 export interface PricingPack {
   id: PackId;
@@ -139,6 +118,7 @@ export interface PricingPack {
   billing: "one_time" | "monthly";
   badge?: string;
   neverExpires: boolean;
+  cryptoSupported: boolean;
   features: string[];
   description: string;
 }
@@ -146,71 +126,119 @@ export interface PricingPack {
 export const PRICING_PACKS: readonly PricingPack[] = [
   {
     id: "starter",
-    name: "Starter",
+    name: "Starter Pack",
     priceUsd: 4.99,
     priceCents: 499,
-    credits: 50,
+    credits: 25,
     billing: "one_time",
     neverExpires: true,
-    description: "Flexible pay-as-you-go pack for occasional cleanups.",
+    cryptoSupported: true,
+    description: "Pay once, use anytime. Great for testing Deep Clean & logo removal.",
     features: [
-      "50 credits (never expire)",
-      "Up to 16 Deep Cleans or 50 Logo Removals",
-      "Unlocks 10-image Batch Upload",
-      "PNG + JPG full-resolution exports",
+      "25 credits (never expire)",
+      "Up to 8 Deep Cleans or 25 Logo Removals",
+      "Unlocks 10-image Batch Queue",
+      "Full-resolution PNG + JPG exports",
     ],
   },
   {
-    id: "pro",
-    name: "Pro",
+    id: "plus",
+    name: "Plus Pack",
     priceUsd: 14.99,
     priceCents: 1499,
-    credits: 200,
+    credits: 120,
     billing: "one_time",
     badge: "Most Popular",
     neverExpires: true,
-    description: "Built for creators shipping AI visuals every week.",
+    cryptoSupported: true,
+    description: "Best balance for creators shipping AI visuals every week.",
     features: [
-      "200 credits (never expire)",
-      "Up to 66 Deep Cleans or 200 Logo Removals",
+      "120 credits (never expire)",
+      "40 Deep Cleans or 120 Logo Removals",
       "10-image Batch Queue unlocked",
-      "AI Text Rewriter included (1 credit / 500 words)",
+      "AI Text Rewriter included (1 cr / 500 words)",
     ],
   },
   {
-    id: "studio",
-    name: "Studio",
-    priceUsd: 39.99,
-    priceCents: 3999,
-    credits: 600,
+    id: "max",
+    name: "Max Pack",
+    priceUsd: 49.0,
+    priceCents: 4900,
+    credits: 500,
     billing: "one_time",
     badge: "Best Value",
     neverExpires: true,
-    description: "High-volume credit pack for design teams and agencies.",
+    cryptoSupported: true,
+    description: "High-volume credit pack for studios, agencies, and heavy workflows.",
     features: [
-      "600 credits (never expire)",
-      "Lowest cost per Deep Clean ($0.20/image)",
+      "500 credits (never expire)",
+      "Lowest per-credit rate ($0.098 / credit)",
       "10-image Batch Queue unlocked",
       "Priority Cloudflare edge processing",
     ],
   },
   {
-    id: "monthly",
-    name: "Creator Monthly",
-    priceUsd: 9.99,
-    priceCents: 999,
-    credits: 150,
+    id: "creator",
+    name: "Creator",
+    priceUsd: 9.0,
+    priceCents: 900,
+    credits: 100,
     billing: "monthly",
-    badge: "Subscription",
     neverExpires: false,
-    description: "Predictable monthly allowance billed through Creem.",
+    cryptoSupported: true,
+    description: "100 credits for 30 days. Billed one month at a time via crypto invoice.",
     features: [
-      "150 credits every month",
+      "100 credits (1-month pass)",
+      "No auto-renewal surprise charges",
       "10-image Batch Queue unlocked",
-      "Includes daily +1 free credit bonus",
-      "Cancel anytime from billing link",
+      "Card auto-billing coming soon",
     ],
   },
+  {
+    id: "pro",
+    name: "Pro",
+    priceUsd: 19.0,
+    priceCents: 1900,
+    credits: 250,
+    billing: "monthly",
+    badge: "Popular Plan",
+    neverExpires: false,
+    cryptoSupported: true,
+    description: "250 credits for active publishers and agencies. Pay 1 month via crypto.",
+    features: [
+      "250 credits (1-month pass)",
+      "No auto-renewal lock-in",
+      "10-image Batch Queue unlocked",
+      "Card auto-billing coming soon",
+    ],
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    priceUsd: 49.0,
+    priceCents: 4900,
+    credits: 750,
+    billing: "monthly",
+    neverExpires: false,
+    cryptoSupported: true,
+    description: "750 credits for production teams. Pay 1 month at a time via crypto.",
+    features: [
+      "750 credits (1-month pass)",
+      "Lowest monthly cost per Deep Clean",
+      "10-image Batch Queue unlocked",
+      "Card auto-billing coming soon",
+    ],
+  },
+] as const;
+
+export const SUPPORTED_MODEL_CHIPS = [
+  "ChatGPT",
+  "GPT Image",
+  "Gemini",
+  "Nano Banana",
+  "Nano Banana Pro",
+  "Imagen",
+  "Veo",
 ] as const;
 
 export function getPackById(id: string): PricingPack | undefined {

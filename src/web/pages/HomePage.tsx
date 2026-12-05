@@ -1,17 +1,19 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Briefcase,
+  CheckCircle2,
   Clock,
   Eraser,
   FileSearch,
-  FileText,
-  Layers,
+  Image as ImageIcon,
   Lock,
+  Megaphone,
   ShieldCheck,
   Sparkles,
   Wand2,
 } from "lucide-react";
-import { CREDIT_COSTS, PRICING_PACKS } from "../../shared/config";
+import { BRAND, CREDIT_COSTS, PRICING_PACKS } from "../../shared/config";
 import { HOME_FAQS, SEO_PAGES } from "../../shared/seo";
 import { BeforeAfterSlider } from "../components/BeforeAfterSlider";
 import { ImageCleanerTool } from "../components/ImageCleanerTool";
@@ -22,43 +24,38 @@ import { Card } from "../components/ui/card";
 
 export function HomePage() {
   const seo = SEO_PAGES["/"];
+  const oneTimePacks = PRICING_PACKS.filter((p) => p.billing === "one_time");
 
-  const features = [
+  const detectorRows = [
     {
-      icon: ShieldCheck,
-      title: "Browser Metadata Strip",
-      cost: "Free (0 credits)",
-      desc: "Strips C2PA Content Credentials, EXIF, XMP, and PNG prompt chunks locally in your browser with zero quality loss.",
+      detector: "C2PA Content Credentials",
+      signal: "Signed JUMBF manifest",
+      original: "Present",
+      after: "Removed",
     },
     {
-      icon: Eraser,
-      title: "Visible Logo Remove",
-      cost: `${CREDIT_COSTS.logo_remove} credit`,
-      desc: "Auto-masks the bottom-right Gemini / Nano Banana sparkle with adjustable % size and brush refinement before AI inpainting.",
+      detector: "EXIF / XMP / PNG Chunks",
+      signal: "Generator prompt & software tags",
+      original: "Present",
+      after: "Stripped",
     },
     {
-      icon: Wand2,
-      title: "Deep Clean Regeneration",
-      cost: `${CREDIT_COSTS.deep_clean} credits`,
-      desc: "Combines metadata strip, logo removal, and a low-strength img2img pass that disrupts invisible watermarks like SynthID.",
+      detector: "Visible Corner Sparkle",
+      signal: "Gemini / Nano Banana bottom-right mark",
+      original: "Visible",
+      after: "Inpainted Clean",
     },
     {
-      icon: FileText,
-      title: "AI Text Rewriter",
-      cost: `${CREDIT_COSTS.text_per_500_words} cr / 500 words`,
-      desc: "Paste up to 2,000 words for sentence-by-sentence natural rewriting with word-level diff view and meaning preservation.",
+      detector: "Platform “Made with AI” Check",
+      signal: "Container provenance label",
+      original: "Labeled",
+      after: "No metadata label",
     },
     {
-      icon: Layers,
-      title: "10-Image Batch Queue",
-      cost: "Paid packs",
-      desc: "Drop up to 10 images and process them sequentially with per-file status and full-resolution PNG + JPG downloads.",
-    },
-    {
-      icon: Lock,
-      title: "Private 24h Auto-Delete",
-      cost: "Always on",
-      desc: "Files live in a private Cloudflare R2 bucket served only via short-lived signed URLs and purged automatically after 24h.",
+      detector: "SynthID-class Pixel Signal",
+      signal: "Invisible frequency-domain pattern",
+      original: "Embedded",
+      after: "Disrupted (best-effort)*",
     },
   ];
 
@@ -66,10 +63,10 @@ export function HomePage() {
     <div className="bf-hero-radial">
       <SeoHead title={seo.title} description={seo.description} path="/" seoConfig={seo} />
 
-      {/* HERO + IN-HERO DRAG & DROP TOOL */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-16 sm:pt-16">
+      {/* HERO + IN-HERO UPLOAD ZONE */}
+      <section id="tools" className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-16 sm:pt-16">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
             {seo.h1}
           </h1>
           <p className="mt-4 text-base sm:text-lg text-zinc-400 leading-relaxed">
@@ -77,167 +74,245 @@ export function HomePage() {
           </p>
         </div>
 
-        {/* Interactive Upload + Cleaner directly in Hero */}
         <div className="mt-8">
           <ImageCleanerTool defaultTab="scan" />
         </div>
 
-        {/* Trust Row */}
+        {/* Trust row */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
           <div className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-zinc-950/60 px-4 py-3 text-xs sm:text-sm text-zinc-300">
             <Clock className="h-4 w-4 text-[#3B82F6]" />
-            <span>Files auto-deleted after 24 hours</span>
+            <span>Private storage · auto-deleted in 24h</span>
           </div>
           <div className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-zinc-950/60 px-4 py-3 text-xs sm:text-sm text-zinc-300">
             <ShieldCheck className="h-4 w-4 text-[#3B82F6]" />
-            <span>No quality loss on metadata strip</span>
+            <span>Zero quality loss on metadata strip</span>
           </div>
           <div className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-zinc-950/60 px-4 py-3 text-xs sm:text-sm text-zinc-300">
             <Lock className="h-4 w-4 text-[#3B82F6]" />
-            <span>Private R2 storage &amp; signed URLs</span>
+            <span>3 free credits on signup · no card needed</span>
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS (3 STEPS) */}
+      {/* 4 STEPS */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            How BeverlyFlow works
+            Four steps from flagged export to clean file
           </h2>
           <p className="mt-2 text-sm text-zinc-400">
-            Transparent inspection first, then choose the lightest pass you actually need.
+            Free scan first so you always see what&apos;s inside before spending a single credit.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               step: "01",
               icon: FileSearch,
-              title: "Scan for AI tags & sparkles",
-              desc: "Drop any PNG, JPG, or WebP. We inspect binary headers for C2PA manifests, EXIF/XMP tags, 'Made with Google AI' strings, and corner sparkles.",
+              title: "Drop or paste image",
+              desc: "Drag & drop or Ctrl+V any ChatGPT, Gemini, Nano Banana, Imagen, or Veo still (PNG, JPG, WebP).",
             },
             {
               step: "02",
               icon: Sparkles,
-              title: "Strip, inpaint, or regenerate",
-              desc: "Run free browser-side Metadata Strip, erase visible corner logos with an editable mask, or run Deep Clean to disrupt invisible watermarks.",
+              title: "Free 3-layer scan",
+              desc: "We check visible corner sparkles, C2PA/EXIF/XMP headers, and SynthID-class risk indicators.",
             },
             {
               step: "03",
-              icon: ShieldCheck,
-              title: "Compare & download privately",
-              desc: "Inspect pixel fidelity with the before/after slider, download full-resolution PNG + JPG, or click Delete Now anytime.",
+              icon: Wand2,
+              title: "Run the exact pass",
+              desc: "Strip metadata free in your browser, inpaint corner logos (1 cr), or run Deep Clean (3 cr).",
+            },
+            {
+              step: "04",
+              icon: CheckCircle2,
+              title: "Zoom, compare & save",
+              desc: "Inspect with the 2x before/after slider, download full-res PNG + JPG, or click Delete Now.",
             },
           ].map((item) => (
-            <Card key={item.step} className="relative">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-400">
-                  <item.icon className="h-5 w-5" />
+            <Card key={item.step} className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-400">
+                  <item.icon className="h-4 w-4" />
                 </div>
                 <span className="font-mono text-xs text-zinc-500">{item.step}</span>
               </div>
-              <h3 className="text-base font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{item.desc}</p>
+              <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+              <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* BEFORE / AFTER DEMO SLIDER */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 space-y-4">
-            <Badge>Interactive Preview</Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Clean corner sparkles &amp; hidden tags without ruining detail
-            </h2>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Drag the divider across the studio coffee photo to compare the original Gemini-style
-              export (with bottom-right sparkle &amp; embedded AI metadata) against the cleaned
-              output.
+      {/* WHAT EACH MARK IS EXPLAINER */}
+      <section id="learn" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
+        <div className="max-w-2xl mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            What&apos;s actually hidden inside an AI image
+          </h2>
+          <p className="mt-2 text-sm text-zinc-400">
+            Removing the corner icon cleans what humans see—but platforms read two deeper layers.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <Eraser className="h-5 w-5 text-[#3B82F6]" />
+              <Badge variant="secondary">{CREDIT_COSTS.logo_remove} credit</Badge>
+            </div>
+            <h3 className="text-base font-semibold text-white">Visible Corner Sparkle</h3>
+            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+              Gemini and Nano Banana stamp a translucent four-point star in the bottom-right corner.
+              Our adjustable corner mask + brush editor inpaints the exact background texture back.
             </p>
-            <ul className="space-y-2 text-sm text-zinc-300">
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
-                Original resolution preserved via aspect-locked upscaling
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
-                Default Low strength keeps lighting, textures, and edges intact
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
-                Exports both lossless PNG and 95% quality JPG
-              </li>
-            </ul>
+          </Card>
+
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <ShieldCheck className="h-5 w-5 text-[#3B82F6]" />
+              <Badge variant="success">0 credits (Free)</Badge>
+            </div>
+            <h3 className="text-base font-semibold text-white">C2PA, EXIF &amp; XMP Metadata</h3>
+            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+              ChatGPT, DALL·E, Firefly, and Gemini attach signed JUMBF/C2PA manifests and
+              &ldquo;Made with Google AI&rdquo; headers. Browser canvas re-encoding strips 100% of
+              them locally with zero quality loss.
+            </p>
+          </Card>
+
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <Wand2 className="h-5 w-5 text-[#3B82F6]" />
+              <Badge>{CREDIT_COSTS.deep_clean} credits</Badge>
+            </div>
+            <h3 className="text-base font-semibold text-white">SynthID-Class Pixel Signals</h3>
+            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+              Invisible watermarks live inside pixel frequency patterns and survive simple re-saves.
+              Deep Clean runs a low-strength regeneration pass to disrupt them while keeping your
+              original resolution.
+            </p>
+          </Card>
+        </div>
+      </section>
+
+      {/* DETECTOR REPORT TABLE + INTERACTIVE DEMO SLIDER */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-6 space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Detector report: Original vs After BeverlyFlow
+            </h2>
+            <p className="text-sm text-zinc-400">
+              Here is what provenance scanners pull out of an untouched AI export compared to a
+              cleaned file.
+            </p>
+
+            <Card className="p-0 overflow-hidden">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/10 bg-zinc-950/90 text-zinc-400">
+                    <th className="py-3 px-4">Layer / Check</th>
+                    <th className="py-3 px-3">Original</th>
+                    <th className="py-3 px-4">After BeverlyFlow</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {detectorRows.map((row) => (
+                    <tr key={row.detector}>
+                      <td className="py-3 px-4">
+                        <p className="font-medium text-white">{row.detector}</p>
+                        <p className="text-[11px] text-zinc-500">{row.signal}</p>
+                      </td>
+                      <td className="py-3 px-3 text-red-400 font-medium">{row.original}</td>
+                      <td className="py-3 px-4 text-emerald-400 font-medium">{row.after}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+            <p className="text-[11px] text-zinc-500">* {BRAND.honestDisclaimer}</p>
           </div>
-          <div className="lg:col-span-7">
+
+          <div className="lg:col-span-6 space-y-3">
             <BeforeAfterSlider
               beforeSrc="/demo-before.jpg"
               afterSrc="/demo-after.jpg"
               beforeLabel="Original (Sparkle + AI Tags)"
-              afterLabel="BeverlyFlow Cleaned"
+              afterLabel="After BeverlyFlow"
             />
+            <p className="text-xs text-zinc-500 text-center">
+              Drag the divider and click <strong className="text-zinc-300">2x</strong> to inspect
+              the bottom-right corner detail.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* FEATURE GRID */}
+      {/* USE CASES */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Every cleaning layer in one fast workspace
+            Built for creators who own their outputs
           </h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            Start with 5 free credits on sign-up plus +1 free credit every day.
-          </p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f) => (
-            <Card key={f.title} className="flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/25 text-blue-400">
-                    <f.icon className="h-5 w-5" />
-                  </div>
-                  <Badge variant="secondary">{f.cost}</Badge>
-                </div>
-                <h3 className="text-base font-semibold text-white">{f.title}</h3>
-                <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{f.desc}</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            {
+              icon: Briefcase,
+              title: "Client & agency deliverables",
+              desc: "Deliver spotless campaign mockups, product renders, and hero photography free of distracting corner sparkles and bloated tool metadata.",
+            },
+            {
+              icon: Megaphone,
+              title: "Social & editorial publishing",
+              desc: "Clean up AI-assisted thumbnails, blog headers, and brand visuals while keeping full resolution and crisp typography.",
+            },
+            {
+              icon: ImageIcon,
+              title: "Personal & studio libraries",
+              desc: "Strip heavy prompt JSON and camera-header noise from ComfyUI, ChatGPT, and Gemini libraries in seconds.",
+            },
+          ].map((u) => (
+            <Card key={u.title}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/25 text-blue-400 mb-4">
+                <u.icon className="h-5 w-5" />
               </div>
+              <h3 className="text-base font-semibold text-white">{u.title}</h3>
+              <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{u.desc}</p>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* PRICING PREVIEW */}
+      {/* PRICING TEASER */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Simple, transparent credit packs
+              Pay-as-you-go packs that never expire
             </h2>
             <p className="mt-2 text-sm text-zinc-400">
-              Credit packs never expire. Free tier includes 5 starter credits + 1 daily refill.
+              Start with 3 free credits on signup (no card). Pay with crypto anytime via NOWPayments.
             </p>
           </div>
           <Button variant="outline" asChild>
             <Link to="/pricing">
-              Full Pricing &amp; Waitlist
+              View all packs &amp; monthly plans
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PRICING_PACKS.map((pack) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {oneTimePacks.map((pack) => (
             <Card
               key={pack.id}
               className={`flex flex-col justify-between ${
-                pack.id === "pro" ? "border-blue-500/40" : ""
+                pack.id === "plus" ? "border-blue-500/45" : ""
               }`}
             >
               <div>
@@ -245,28 +320,30 @@ export function HomePage() {
                   <h3 className="text-base font-semibold text-white">{pack.name}</h3>
                   {pack.badge && <Badge>{pack.badge}</Badge>}
                 </div>
-                <div className="mt-2 flex items-baseline gap-1">
+                <div className="mt-2 flex items-baseline gap-1.5">
                   <span className="text-3xl font-extrabold text-white">
                     ${pack.priceUsd.toFixed(2)}
                   </span>
-                  <span className="text-xs text-zinc-400">
-                    {pack.billing === "monthly" ? "/mo" : "one-time"}
-                  </span>
+                  <span className="text-xs text-zinc-400">one-time</span>
                 </div>
-                <p className="mt-1 text-xs font-medium text-blue-400">
-                  {pack.credits} credits {pack.neverExpires ? "· never expire" : "/ month"}
+                <p className="mt-1 text-xs font-medium text-[#3B82F6]">
+                  {pack.credits} credits · never expire
                 </p>
                 <p className="mt-3 text-xs text-zinc-400">{pack.description}</p>
               </div>
-              <Button className="mt-5 w-full" variant={pack.id === "pro" ? "default" : "secondary"} asChild>
-                <Link to="/pricing">Choose {pack.name}</Link>
+              <Button
+                className="mt-5 w-full"
+                variant={pack.id === "plus" ? "default" : "secondary"}
+                asChild
+              >
+                <Link to="/pricing">Buy {pack.name}</Link>
               </Button>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* FAQ (15 QUESTIONS) */}
       <section className="mx-auto max-w-4xl px-4 sm:px-6 py-16 border-t border-white/[0.06]">
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-center mb-8">
           Frequently asked questions
@@ -279,19 +356,27 @@ export function HomePage() {
             </Card>
           ))}
         </div>
+      </section>
 
-        {/* Dedicated SEO tool links */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          {seo.relatedLinks.map((l) => (
-            <Link
-              key={l.path}
-              to={l.path}
-              className="rounded-lg border border-white/10 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-400 hover:text-white hover:border-blue-500/40 transition-colors"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
+      {/* FINAL CTA */}
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 pb-8">
+        <Card className="p-8 sm:p-10 text-center border-blue-500/30 bg-gradient-to-b from-blue-950/30 to-zinc-950/90">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            Free scan, no card needed
+          </h2>
+          <p className="mt-2 text-sm text-zinc-400 max-w-xl mx-auto">
+            See every hidden watermark layer in seconds. Create a free account for 3 starter
+            credits and pay only for the pixel pass.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Button size="lg" asChild>
+              <a href="#tools">Start Free Scan</a>
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link to="/login?mode=signup">Create Free Account (3 Credits)</Link>
+            </Button>
+          </div>
+        </Card>
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Coins, LayoutDashboard, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Coins, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { useAuth } from "../lib/auth-context";
 import { Button } from "./ui/button";
@@ -11,9 +11,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { to: "/", label: "Image Cleaner" },
-    { to: "/ai-text-rewriter", label: "AI Text Rewriter" },
+    { to: "/#tools", label: "Tools" },
     { to: "/pricing", label: "Pricing" },
+    { to: "/#learn", label: "Learn" },
+    { to: "/developers", label: "Developers" },
   ];
 
   return (
@@ -35,7 +36,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((item) => {
               const active = location.pathname === item.to;
-              return (
+              return item.to.startsWith("/#") ? (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors"
+                >
+                  {item.label}
+                </a>
+              ) : (
                 <Link
                   key={item.to}
                   to={item.to}
@@ -56,7 +65,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {me?.authenticated && me.user ? (
               <>
                 <Link
-                  to="/dashboard"
+                  to="/dashboard/billing"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors"
                 >
                   <Coins className="h-3.5 w-3.5" />
@@ -91,10 +100,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link to="/login">Sign in</Link>
                 </Button>
                 <Button size="sm" asChild>
-                  <Link to="/login">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Get 5 Free Credits
-                  </Link>
+                  <Link to="/login?mode=signup">Try free</Link>
                 </Button>
               </>
             )}
@@ -114,16 +120,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Mobile menu */}
         {mobileOpen && (
           <div className="md:hidden border-t border-white/10 bg-[#0A0A0A] px-4 py-4 space-y-2">
-            {navLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navLinks.map((item) =>
+              item.to.startsWith("/#") ? (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-white/5"
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
             <div className="pt-2 border-t border-white/10 flex flex-col gap-2">
               {me?.authenticated ? (
                 <>
@@ -155,9 +172,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Button>
                 </>
               ) : (
-                <Button asChild onClick={() => setMobileOpen(false)}>
-                  <Link to="/login">Sign in — 5 Free Credits</Link>
-                </Button>
+                <>
+                  <Button variant="outline" asChild onClick={() => setMobileOpen(false)}>
+                    <Link to="/login">Sign in</Link>
+                  </Button>
+                  <Button asChild onClick={() => setMobileOpen(false)}>
+                    <Link to="/login?mode=signup">Try free — 3 credits</Link>
+                  </Button>
+                </>
               )}
             </div>
           </div>
@@ -177,12 +199,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-zinc-400">
-                Fast, privacy-first AI image metadata stripping, visible watermark removal, light
-                regeneration, and natural text rewriting. Deployed 100% on Cloudflare.
+                Scan AI images free, strip C2PA/EXIF/XMP metadata in your browser, erase visible
+                corner logos, and run low-strength regeneration passes on Cloudflare.
               </p>
-              <p className="text-[11px] text-zinc-500">
-                Files are stored privately and auto-deleted after 24 hours.
-              </p>
+              <p className="text-[11px] text-zinc-500">{BRAND.honestDisclaimer}</p>
             </div>
 
             <div>
@@ -196,7 +216,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/nano-banana-watermark-remover" className="hover:text-white transition-colors">
+                  <Link
+                    to="/nano-banana-watermark-remover"
+                    className="hover:text-white transition-colors"
+                  >
                     Nano Banana Watermark Remover
                   </Link>
                 </li>
@@ -206,7 +229,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/ai-image-metadata-remover" className="hover:text-white transition-colors">
+                  <Link
+                    to="/ai-image-metadata-remover"
+                    className="hover:text-white transition-colors"
+                  >
                     AI Image Metadata Remover
                   </Link>
                 </li>
@@ -225,12 +251,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
-                Product
+                Product &amp; Developers
               </h4>
               <ul className="space-y-2 text-sm text-zinc-400">
                 <li>
                   <Link to="/pricing" className="hover:text-white transition-colors">
-                    Pricing &amp; Credit Packs
+                    Pricing &amp; Crypto Packs
                   </Link>
                 </li>
                 <li>
@@ -239,13 +265,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/login" className="hover:text-white transition-colors">
-                    Sign In
+                  <Link to="/developers" className="hover:text-white transition-colors">
+                    Developers &amp; API (Coming Soon)
                   </Link>
                 </li>
                 <li>
                   <Link to="/contact" className="hover:text-white transition-colors">
-                    Contact
+                    Contact ({BRAND.supportEmail})
                   </Link>
                 </li>
               </ul>
@@ -253,7 +279,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
-                Legal &amp; Safety
+                Legal
               </h4>
               <ul className="space-y-2 text-sm text-zinc-400">
                 <li>
@@ -267,8 +293,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/refund" className="hover:text-white transition-colors">
+                    Refund Policy
+                  </Link>
+                </li>
+                <li>
                   <Link to="/acceptable-use" className="hover:text-white transition-colors">
                     Acceptable Use Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-white transition-colors">
+                    Contact
                   </Link>
                 </li>
               </ul>
@@ -276,11 +312,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-            <p>© {new Date().getFullYear()} {BRAND.name} ({BRAND.domain}). All rights reserved.</p>
             <p>
-              Use only on content you own or have rights to process. Never for fraud or unlawful
-              impersonation.
+              © {new Date().getFullYear()} {BRAND.name} ({BRAND.domain}) · Not affiliated with
+              Google or OpenAI.
             </p>
+            <p>Use only on content you own or have rights to process. Files auto-delete in 24h.</p>
           </div>
         </div>
       </footer>

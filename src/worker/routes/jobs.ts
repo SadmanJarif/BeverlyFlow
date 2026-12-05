@@ -20,6 +20,7 @@ import {
 } from "../lib/credits";
 import { consumeDailyQuota, getClientIp } from "../lib/rate-limit";
 import { createSignedFileUrl } from "../lib/signing";
+import { deletePrivateFiles, putPrivateFile } from "../lib/storage";
 import { verifyTurnstileToken } from "../lib/turnstile";
 
 export const jobsRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
@@ -303,9 +304,12 @@ jobsRoutes.post("/", async (c) => {
     customMaskPainted,
   };
 
-  // Persist initial job record & private R2 input
-  await c.env.FILES.put(inputKey, fullImageBytes, {
-    httpMetadata: { contentType: imageFile.type },
+  // Persist initial job record & private input
+  await putPrivateFile(c.env, {
+    key: inputKey,
+    bytes: fullImageBytes,
+    contentType: imageFile.type,
+    expiresAt,
     customMetadata: { userId: user.id, jobId, expiresAt: expiresAt.toISOString() },
   });
 
@@ -349,8 +353,11 @@ jobsRoutes.post("/", async (c) => {
     const outExt = aiResult.mimeType === "image/jpeg" ? "jpg" : "png";
     const outputKey = `outputs/${user.id}/${jobId}.${outExt}`;
 
-    await c.env.FILES.put(outputKey, aiResult.bytes, {
-      httpMetadata: { contentType: aiResult.mimeType },
+    await putPrivateFile(c.env, {
+      key: outputKey,
+      bytes: aiResult.bytes,
+      contentType: aiResult.mimeType,
+      expiresAt,
       customMetadata: { userId: user.id, jobId, expiresAt: expiresAt.toISOString() },
     });
 
@@ -403,7 +410,7 @@ jobsRoutes.post("/", async (c) => {
 
 /**
  * POST /api/jobs/:id/variants
- * Stores full-resolution upscaled/composited PNG & JPG (95%) outputs in private R2
+ * Stores full-resolution upscaled/composited PNG & JPG (95%) outputs in private storage
  * so Dashboard re-downloads preserve exact original resolution in both PNG and JPG.
  */
 jobsRoutes.post("/:id/variants", async (c) => {
@@ -428,8 +435,11 @@ jobsRoutes.post("/:id/variants", async (c) => {
 
   if (pngFile instanceof File && pngFile.size > 0 && pngFile.size <= LIMITS.maxImageBytes) {
     const keyPng = `outputs/${user.id}/${row.id}-full.png`;
-    await c.env.FILES.put(keyPng, await pngFile.arrayBuffer(), {
-      httpMetadata: { contentType: "image/png" },
+    await putPrivateFile(c.env, {
+      key: keyPng,
+      bytes: new Uint8Array(await pngFile.arrayBuffer()),
+      contentType: "image/png",
+      expiresAt: row.expiresAt,
       customMetadata: { userId: user.id, jobId: row.id, expiresAt: row.expiresAt.toISOString() },
     });
     params.outputKeyPng = keyPng;
@@ -437,8 +447,11 @@ jobsRoutes.post("/:id/variants", async (c) => {
 
   if (jpgFile instanceof File && jpgFile.size > 0 && jpgFile.size <= LIMITS.maxImageBytes) {
     const keyJpg = `outputs/${user.id}/${row.id}-full.jpg`;
-    await c.env.FILES.put(keyJpg, await jpgFile.arrayBuffer(), {
-      httpMetadata: { contentType: "image/jpeg" },
+    await putPrivateFile(c.env, {
+      key: keyJpg,
+      bytes: new Uint8Array(await jpgFile.arrayBuffer()),
+      contentType: "image/jpeg",
+      expiresAt: row.expiresAt,
       customMetadata: { userId: user.id, jobId: row.id, expiresAt: row.expiresAt.toISOString() },
     });
     params.outputKeyJpg = keyJpg;
@@ -455,7 +468,7 @@ jobsRoutes.post("/:id/variants", async (c) => {
 
 /**
  * DELETE /api/jobs/:id
- * Immediately purges all R2 files associated with the job (Dashboard "Delete Now" button).
+ * Immediately purges all private files associated with the job (Dashboard "Delete Now" button).
  */
 jobsRoutes.delete("/:id", async (c) => {
   const user = c.get("user");
@@ -483,7 +496,7 @@ jobsRoutes.delete("/:id", async (c) => {
   );
 
   if (keys.length > 0) {
-    await c.env.FILES.delete(keys);
+    await deletePrivateFiles(c.env, keys);
   }
 
   delete params.outputKeyPng;

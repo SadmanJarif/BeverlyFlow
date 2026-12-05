@@ -19,46 +19,96 @@ export interface SeoPageConfig {
 
 export const HOME_FAQS: FaqItem[] = [
   {
-    question: "Does BeverlyFlow guarantee invisible watermarks like SynthID become undetectable?",
+    question: "Is invisible watermark (SynthID) removal guaranteed?",
     answer:
-      "No tool can honestly guarantee 100% undetectability across future detectors. BeverlyFlow's Deep Clean runs a light image-to-image regeneration pass that disrupts statistical invisible watermarks while preserving visual fidelity, alongside full C2PA, EXIF, and XMP stripping and visible logo removal.",
+      "No. We disrupt SynthID-class signals; removal is not guaranteed. Invisible watermarks are designed to survive edits and detectors evolve over time. Always keep your original file and validate results with any detector you rely on.",
   },
   {
-    question: "Is Metadata Strip really free with zero quality loss?",
+    question: "What is the difference between a visible logo, C2PA metadata, and SynthID?",
     answer:
-      "Yes. Metadata Strip runs 100% inside your browser by redrawing the image pixels onto a fresh HTML5 canvas and exporting clean PNG or high-quality JPG (95%). No server round-trip is required, and you get 3 free strips per day per IP with no account needed.",
+      "A visible logo is the corner sparkle icon rendered into pixels (e.g. Gemini / Nano Banana). C2PA / EXIF / XMP are file-header provenance tags attached to the container. SynthID is an imperceptible statistical signal woven across the image's pixel and frequency structure. Each layer requires its own cleaning step.",
   },
   {
-    question: "How does BeverlyFlow handle privacy and uploaded images?",
+    question: "What image formats and sizes are supported?",
     answer:
-      "Uploaded files are stored in a private Cloudflare R2 bucket that is never publicly accessible. Downloads are served only through short-lived HMAC-signed URLs from our Worker, you can click Delete Now anytime in your Dashboard, and an automated hourly Cron Trigger permanently purges all files after 24 hours.",
+      "BeverlyFlow supports PNG, JPEG/JPG, and WebP images up to 15 MB. You can drag and drop, click to browse, or paste directly from your clipboard (Ctrl+V / Cmd+V).",
   },
   {
-    question: "How do free credits and daily refills work?",
+    question: "Will cleaning reduce my image quality or resolution?",
     answer:
-      "Every new account receives 5 free credits immediately upon sign-up, plus a free daily refill of 1 credit each day you visit. Metadata stripping costs 0 credits, Visible Logo Remove costs 1 credit, Deep Clean costs 3 credits, and AI Text Rewrite costs 1 credit per 500 words.",
+      "Browser-side Metadata Strip is 100% lossless in PNG (and 95% quality in JPG) with zero pixel degradation. Visible Logo Remove edits only the masked corner. Deep Clean uses a low-strength default pass and upscales outputs back to your exact original resolution while preserving aspect ratio.",
   },
   {
-    question: "What content is allowed under BeverlyFlow's Acceptable Use Policy?",
+    question: "How much does a scan cost?",
     answer:
-      "You must own or have legal rights to every image or text you process. BeverlyFlow strictly prohibits fraud, impersonation, non-consensual deepfakes, copyright infringement, or evading legally mandated AI disclosure obligations.",
+      "Scanning is always free with no login and no credit card needed. You see every detected layer (visible logo, C2PA/EXIF/XMP metadata, and SynthID-class risk) before spending a single credit. You pay only for the pixel pass.",
+  },
+  {
+    question: "How many free credits do I get on signup?",
+    answer:
+      "Every new account starts with 3 free credits immediately—no credit card required—plus 1 free daily refill credit on subsequent days. Metadata stripping costs 0 credits, Visible Logo Remove costs 1 credit, Deep Clean costs 3 credits, and AI Text Rewrite costs 1 credit per 500 words.",
+  },
+  {
+    question: "Do one-time credit packs expire?",
+    answer:
+      "No. Credits purchased in Starter ($4.99 / 25 cr), Plus ($14.99 / 120 cr), and Max ($49 / 500 cr) packs never expire. Monthly plans (Creator, Pro, Studio) can be billed one month at a time via crypto invoice with zero auto-renewal surprises.",
+  },
+  {
+    question: "What payment methods do you accept?",
+    answer:
+      "We accept cryptocurrency payments live via NOWPayments (BTC, ETH, USDT, USDC, SOL, LTC, and 150+ coins) with instant automatic credit delivery on confirmation. Card subscriptions via Creem are coming soon.",
+  },
+  {
+    question: "What is your refund policy?",
+    answer:
+      "If any paid processing job fails on our servers, your credits are automatically refunded to your balance immediately. Unused credit packs purchased within 7 days may be refunded on request—see our Refund Policy or email sadmanmubassir@gmail.com.",
+  },
+  {
+    question: "Is watermark removal legal?",
+    answer:
+      "Legality depends on your jurisdiction, platform rules, and intended use. You may only process images you own or have rights to edit. Using BeverlyFlow for fraud, impersonation, non-consensual deepfakes, or evading legally mandated AI disclosures is strictly prohibited.",
+  },
+  {
+    question: "Can I undo a clean or recover the original file?",
+    answer:
+      "Cleaning creates a brand-new output file and never modifies your local original. You cannot reverse a cleaned image back into the original watermarked file, so always keep a copy of your original.",
+  },
+  {
+    question: "How does BeverlyFlow protect my privacy?",
+    answer:
+      "Browser Metadata Strip never uploads your pixels. Server-side AI jobs store files privately with short-lived HMAC-signed download URLs, you can click Delete Now anytime in Dashboard History, and an hourly cron automatically purges all stored files after 24 hours.",
+  },
+  {
+    question: "Can I clean multiple AI images in a batch?",
+    answer:
+      "Yes. Any credit pack or monthly pass unlocks our 10-image Batch Queue so you can process up to 10 images sequentially with per-file progress and full-resolution PNG + JPG downloads.",
+  },
+  {
+    question: "Does BeverlyFlow work on edited or heavily compressed images?",
+    answer:
+      "Yes, though best results come from uploading the original export straight from ChatGPT, Gemini, Nano Banana, Imagen, or Veo stills before social media re-compression.",
+  },
+  {
+    question: "Is BeverlyFlow affiliated with Google or OpenAI?",
+    answer:
+      "No. BeverlyFlow is an independent software tool and is not affiliated with, endorsed by, or sponsored by Google, DeepMind, or OpenAI.",
   },
 ];
 
 export const SEO_PAGES: Record<string, SeoPageConfig> = {
   "/": {
     path: "/",
-    title: "BeverlyFlow — Clean Your AI Images in Seconds",
+    title: "BeverlyFlow — Stop Platforms Flagging Your AI Images",
     description:
-      "Strip C2PA, EXIF, and XMP AI metadata, remove visible Gemini & Nano Banana sparkle watermarks, and run light AI regeneration to disrupt invisible watermarks. Files auto-deleted in 24h.",
-    h1: "Clean your AI images in seconds",
+      "Free AI image scan for C2PA/EXIF/XMP metadata, visible Gemini/Nano Banana sparkles, and SynthID-class signals. Browser metadata strip, logo inpainting, and Deep Clean pixel pass.",
+    h1: "Stop platforms flagging your AI images",
     subhead:
-      "Inspect AI provenance tags, strip C2PA/EXIF/XMP metadata in your browser, erase corner sparkle logos, and run light AI regeneration that disrupts invisible watermarks—privately on Cloudflare.",
+      "Scan any AI image free in seconds. Strip C2PA/EXIF/XMP metadata in your browser, erase visible corner sparkles, and run a low-strength pixel pass to disrupt SynthID-class signals.",
     defaultToolTab: "scan",
     highlights: [
-      "Files auto-deleted in 24h",
-      "Zero quality loss on metadata strip",
-      "Private signed delivery",
+      "Free scan — pay only for the pixel pass",
+      "3 free credits on signup, no card",
+      "Private 24h auto-delete",
     ],
     faqs: HOME_FAQS,
     relatedLinks: [

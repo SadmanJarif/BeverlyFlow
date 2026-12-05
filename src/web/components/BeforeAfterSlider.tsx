@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { MoveHorizontal } from "lucide-react";
+import { MoveHorizontal, ZoomIn } from "lucide-react";
 import { cn } from "../lib/utils";
 
 interface BeforeAfterSliderProps {
@@ -10,6 +10,8 @@ interface BeforeAfterSliderProps {
   className?: string;
 }
 
+const ZOOM_LEVELS = [1, 1.5, 2] as const;
+
 export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
@@ -18,6 +20,7 @@ export function BeforeAfterSlider({
   className,
 }: BeforeAfterSliderProps) {
   const [percent, setPercent] = useState(50);
+  const [zoom, setZoom] = useState<(typeof ZOOM_LEVELS)[number]>(1);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
 
@@ -30,6 +33,7 @@ export function BeforeAfterSlider({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("[data-zoom-controls]")) return;
     draggingRef.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     updateFromClientX(e.clientX);
@@ -56,25 +60,35 @@ export function BeforeAfterSlider({
         className
       )}
     >
-      {/* Base: After (Cleaned) full image */}
-      <img
-        src={afterSrc}
-        alt={afterLabel}
-        draggable={false}
-        className="block w-full h-auto max-h-[520px] object-contain mx-auto"
-      />
+      {/* Base: After (Cleaned) */}
+      <div
+        className="w-full transition-transform duration-200 origin-bottom-right"
+        style={{ transform: `scale(${zoom})` }}
+      >
+        <img
+          src={afterSrc}
+          alt={afterLabel}
+          draggable={false}
+          className="block w-full h-auto max-h-[520px] object-contain mx-auto"
+        />
+      </div>
 
-      {/* Clipped overlay: Before (Original) on the right/left split */}
+      {/* Clipped overlay: Before (Original) */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
       >
-        <img
-          src={beforeSrc}
-          alt={beforeLabel}
-          draggable={false}
-          className="block w-full h-full object-contain mx-auto"
-        />
+        <div
+          className="w-full h-full transition-transform duration-200 origin-bottom-right"
+          style={{ transform: `scale(${zoom})` }}
+        >
+          <img
+            src={beforeSrc}
+            alt={beforeLabel}
+            draggable={false}
+            className="block w-full h-full object-contain mx-auto"
+          />
+        </div>
       </div>
 
       {/* Labels */}
@@ -83,6 +97,31 @@ export function BeforeAfterSlider({
       </div>
       <div className="pointer-events-none absolute right-3 top-3 rounded-lg bg-blue-600/90 backdrop-blur px-2.5 py-1 text-xs font-medium text-white border border-blue-400/40">
         {afterLabel}
+      </div>
+
+      {/* Zoom controls (inspect bottom-right corner detail) */}
+      <div
+        data-zoom-controls
+        className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-xl bg-black/80 backdrop-blur border border-white/15 p-1"
+      >
+        <ZoomIn className="h-3.5 w-3.5 text-zinc-400 ml-1.5 mr-0.5" />
+        {ZOOM_LEVELS.map((lvl) => (
+          <button
+            key={lvl}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setZoom(lvl);
+            }}
+            className={`rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium transition-colors cursor-pointer ${
+              zoom === lvl
+                ? "bg-[#2563EB] text-white"
+                : "text-zinc-400 hover:text-white hover:bg-white/10"
+            }`}
+          >
+            {lvl}x
+          </button>
+        ))}
       </div>
 
       {/* Divider line & handle */}
