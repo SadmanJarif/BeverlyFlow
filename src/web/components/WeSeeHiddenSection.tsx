@@ -28,7 +28,7 @@ export function WeSeeHiddenSection() {
       aria-label="Invisible watermark detection showcase"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="relative isolate w-full overflow-hidden bg-transparent min-h-[580px] sm:min-h-[540px] md:min-h-[560px] md:max-h-[680px] flex flex-col justify-end md:justify-center"
+      className="relative isolate w-full overflow-hidden bg-transparent min-h-[760px] sm:min-h-[540px] md:min-h-[560px] md:max-h-[680px] flex flex-col justify-end md:justify-center"
     >
       {/* Full-bleed 4:3 statues + moon + torn-sky eye artwork (no zoom/scale crop, fades smoothly into page background) */}
       <div
@@ -92,7 +92,7 @@ export function WeSeeHiddenSection() {
       </div>
 
       {/* Foreground Copy + CTA + 3 Glass Stat Chips */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16 md:py-24">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-[340px] pb-12 sm:py-16 md:py-24">
         <div className="max-w-xl space-y-5">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0e0b22]/70 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200 backdrop-blur-md">
             <Eye className="h-3.5 w-3.5 text-[#38bdf8]" />
