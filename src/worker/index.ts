@@ -4,6 +4,7 @@ import { z } from "zod";
 import { BRAND } from "../shared/config";
 import { isAdminPanelRole } from "../shared/rbac";
 import { buildFaqJsonLd, SEO_PAGES, TOOL_LANDING_PATHS } from "../shared/seo";
+import { getSitemapEntries, isNoindexPath, renderSeoPageSsrHtml } from "../shared/seo-ssr";
 import {
   buildToolArticleJsonLd,
   getToolArticleByPath,
@@ -306,6 +307,7 @@ app.get("/docs", (c) => {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>API Docs | BeverlyFlow</title>
+    <meta name="robots" content="noindex,nofollow" />
     <meta name="description" content="Interactive OpenAPI 3.1 reference for the BeverlyFlow REST API (/api/v1) and MCP server (/api/mcp)." />
     <link rel="canonical" href="${BRAND.url}/docs" />
     <meta property="og:type" content="website" />
@@ -324,7 +326,7 @@ app.get("/docs", (c) => {
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   </body>
 </html>`;
-  return c.html(html, 200);
+  return c.html(html, 200, { "X-Robots-Tag": "noindex, nofollow" });
 });
 
 app.get("/robots.txt", (c) => {
@@ -375,7 +377,7 @@ BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, 
 - MCP Server Setup: ${base}/mcp
 - Blog & Technical Guides: ${base}/blog
 - Guide — AI Info Labels & SynthID: ${base}/blog/ai-info-labels-and-synthid-guide
-- Privacy Policy: ${base}/privacy-policy
+- Privacy Policy: ${base}/privacy
 - Terms of Service: ${base}/terms
 - Refund Policy: ${base}/refund-policy
 `;
@@ -410,53 +412,14 @@ app.get("/rss.xml", (c) => {
   });
 });
 
-app.get("/sitemap.xml", (c) => {
+app.on(["GET", "HEAD"], "/sitemap.xml", (c) => {
   const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
-  const today = new Date().toISOString().slice(0, 10);
-
-  const paths: { path: string; priority: string; freq: string }[] = [
-    { path: "/", priority: "1.0", freq: "weekly" },
-    { path: "/tools", priority: "0.9", freq: "weekly" },
-    { path: "/tools/metadata-remover", priority: "0.9", freq: "weekly" },
-    { path: "/tools/metadata-inspector", priority: "0.8", freq: "weekly" },
-    { path: "/tools/gemini-logo-remover", priority: "0.9", freq: "weekly" },
-    { path: "/tools/synthid-remover", priority: "0.9", freq: "weekly" },
-    { path: "/tools/ai-detection-cleaner", priority: "0.8", freq: "weekly" },
-    { path: "/tools/ai-image-scan", priority: "0.8", freq: "weekly" },
-    { path: "/tools/image-resizer-converter", priority: "0.8", freq: "weekly" },
-    { path: "/tools/quality-report", priority: "0.8", freq: "weekly" },
-    { path: "/tools/batch", priority: "0.8", freq: "weekly" },
-    { path: "/tools/video-watermark-remover", priority: "0.9", freq: "weekly" },
-    { path: "/pricing", priority: "0.9", freq: "weekly" },
-    { path: "/developers", priority: "0.8", freq: "weekly" },
-    { path: "/docs/api", priority: "0.8", freq: "weekly" },
-    { path: "/docs/mcp", priority: "0.8", freq: "weekly" },
-    { path: "/mcp", priority: "0.9", freq: "weekly" },
-    { path: "/docs", priority: "0.8", freq: "weekly" },
-    { path: "/ai-text-rewriter", priority: "0.8", freq: "weekly" },
-    { path: "/login", priority: "0.6", freq: "monthly" },
-    { path: "/signup", priority: "0.6", freq: "monthly" },
-    { path: "/contact", priority: "0.6", freq: "monthly" },
-    ...TOOL_LANDING_PATHS.map((path) => ({ path, priority: "0.9", freq: "weekly" })),
-    { path: "/blog", priority: "0.7", freq: "weekly" },
-    { path: "/blog/ai-info-labels-and-synthid-guide", priority: "0.8", freq: "monthly" },
-    { path: "/terms", priority: "0.4", freq: "monthly" },
-    { path: "/privacy", priority: "0.4", freq: "monthly" },
-    { path: "/refund-policy", priority: "0.4", freq: "monthly" },
-    { path: "/fulfillment-policy", priority: "0.4", freq: "monthly" },
-    { path: "/cookie-policy", priority: "0.4", freq: "monthly" },
-    { path: "/acceptable-use", priority: "0.4", freq: "monthly" },
-    { path: "/dmca", priority: "0.4", freq: "monthly" },
-    { path: "/disclaimer", priority: "0.4", freq: "monthly" },
-  ];
-
-  const urls = paths
+  const entries = getSitemapEntries();
+  const urls = entries
     .map(
       (item) => `  <url>
     <loc>${base}${item.path === "/" ? "/" : item.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${item.freq}</changefreq>
-    <priority>${item.priority}</priority>
+    <lastmod>${item.lastmod}</lastmod>
   </url>`
     )
     .join("\n");
@@ -466,10 +429,14 @@ app.get("/sitemap.xml", (c) => {
 ${urls}
 </urlset>`;
 
-  return c.body(xml, 200, {
+  const headers = {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": "public, max-age=3600",
-  });
+  };
+  if (c.req.method === "HEAD") {
+    return c.body(null, 200, headers);
+  }
+  return c.body(xml, 200, headers);
 });
 
 const KNOWN_SPA_PATHS = new Set([
@@ -538,10 +505,18 @@ app.get("*", async (c) => {
     return c.redirect(reqUrl.toString(), 301);
   }
 
-  const path = reqUrl.pathname === "/" ? "/" : reqUrl.pathname.replace(/\/$/, "");
+  // Trailing slash redirect: /pricing/ -> /pricing (301)
+  if (reqUrl.pathname !== "/" && reqUrl.pathname.endsWith("/")) {
+    reqUrl.pathname = reqUrl.pathname.replace(/\/+$/, "") || "/";
+    return c.redirect(reqUrl.toString(), 301);
+  }
+
+  const path = reqUrl.pathname;
   const legalRedirects: Record<string, string> = {
     "/terms-of-service": "/terms",
     "/tos": "/terms",
+    "/privacy-policy": "/privacy",
+    "/refund": "/refund-policy",
     "/refunds": "/refund-policy",
     "/cookies": "/cookie-policy",
     "/aup": "/acceptable-use",
@@ -567,13 +542,37 @@ app.get("*", async (c) => {
     );
   }
 
-  // Return genuine HTTP 404 status for unknown routes (while still rendering SPA NotFoundPage)
+  // Return genuine HTTP 404 status for unknown routes (noindex, own title, no canonical)
   if (!isKnownAppRoute(path)) {
-    return new Response(assetResponse.body, {
+    const headers404 = new Headers(assetResponse.headers);
+    headers404.set("X-Robots-Tag", "noindex, nofollow");
+    const transformed404 = new HTMLRewriter()
+      .on("title", {
+        element(el) {
+          el.setInnerContent("Page not found | BeverlyFlow");
+        },
+      })
+      .on('link[rel="canonical"]', {
+        element(el) {
+          el.remove();
+        },
+      })
+      .on("head", {
+        element(el) {
+          el.append('<meta name="robots" content="noindex,nofollow">', { html: true });
+        },
+      })
+      .transform(assetResponse);
+    return new Response(transformed404.body, {
       status: 404,
-      headers: assetResponse.headers,
+      headers: headers404,
     });
   }
+
+  const noindex = isNoindexPath(path);
+  const robotsMeta = noindex
+    ? "noindex,nofollow"
+    : "index,follow,max-image-preview:large,max-snippet:-1";
 
   const toolArticle = getToolArticleByPath(path);
   const seo = SEO_PAGES[path];
@@ -626,6 +625,7 @@ app.get("*", async (c) => {
       })
       .on("head", {
         element(el) {
+          el.append(`<meta name="robots" content="${robotsMeta}">`, { html: true });
           el.append(
             `<script id="beverlyflow-jsonld" type="application/ld+json">${jsonLd}</script>`,
             { html: true }
@@ -641,15 +641,30 @@ app.get("*", async (c) => {
   }
 
   if (!seo) {
+    if (noindex) {
+      const headersNoindex = new Headers(assetResponse.headers);
+      headersNoindex.set("X-Robots-Tag", "noindex, nofollow");
+      const transformed = new HTMLRewriter()
+        .on("head", {
+          element(el) {
+            el.append('<meta name="robots" content="noindex,nofollow">', { html: true });
+          },
+        })
+        .transform(assetResponse);
+      return new Response(transformed.body, { status: 200, headers: headersNoindex });
+    }
     return assetResponse;
   }
 
+  const canonicalPath = seo.canonicalPath || seo.path;
   const canonical = `${(c.env.APP_URL || BRAND.url).replace(/\/$/, "")}${
-    seo.path === "/" ? "/" : seo.path
+    canonicalPath === "/" ? "/" : canonicalPath
   }`;
   const jsonLd = buildFaqJsonLd(seo);
+  const ssrHtml = renderSeoPageSsrHtml(seo);
+  const isBlogPost = canonicalPath.startsWith("/blog/");
 
-  return new HTMLRewriter()
+  const rewriter = new HTMLRewriter()
     .on("title", {
       element(el) {
         el.setInnerContent(seo.title);
@@ -680,6 +695,11 @@ app.get("*", async (c) => {
         el.setAttribute("content", canonical);
       },
     })
+    .on('meta[property="og:type"]', {
+      element(el) {
+        if (isBlogPost) el.setAttribute("content", "article");
+      },
+    })
     .on('meta[name="twitter:title"]', {
       element(el) {
         el.setAttribute("content", seo.title);
@@ -692,13 +712,26 @@ app.get("*", async (c) => {
     })
     .on("head", {
       element(el) {
+        el.append(`<meta name="robots" content="${robotsMeta}">`, { html: true });
         el.append(
           `<script id="beverlyflow-jsonld" type="application/ld+json">${jsonLd}</script>`,
           { html: true }
         );
       },
     })
-    .transform(assetResponse);
+    .on("#root", {
+      element(el) {
+        el.setInnerContent(ssrHtml, { html: true });
+      },
+    });
+
+  const out = rewriter.transform(assetResponse);
+  if (noindex) {
+    const headers = new Headers(out.headers);
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+    return new Response(out.body, { status: out.status, headers });
+  }
+  return out;
 });
 
 export default {

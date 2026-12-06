@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BRAND } from "../../shared/config";
-import { buildFaqJsonLd, type SeoPageConfig } from "../../shared/seo";
+import type { SeoPageConfig } from "../../shared/seo";
 
 interface SeoHeadProps {
   title: string;
@@ -22,7 +22,8 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
 export function SeoHead({ title, description, path, seoConfig }: SeoHeadProps) {
   useEffect(() => {
     document.title = title;
-    const canonicalUrl = `${BRAND.url}${path === "/" ? "/" : path}`;
+    const canonicalPath = seoConfig?.canonicalPath || path;
+    const canonicalUrl = `${BRAND.url}${canonicalPath === "/" ? "/" : canonicalPath}`;
 
     setMeta("name", "description", description);
     setMeta("property", "og:title", title);
@@ -38,17 +39,6 @@ export function SeoHead({ title, description, path, seoConfig }: SeoHeadProps) {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", canonicalUrl);
-
-    const existingJsonLd = document.getElementById("beverlyflow-jsonld");
-    if (seoConfig) {
-      const script = existingJsonLd || document.createElement("script");
-      script.id = "beverlyflow-jsonld";
-      script.setAttribute("type", "application/ld+json");
-      script.textContent = buildFaqJsonLd(seoConfig);
-      if (!existingJsonLd) document.head.appendChild(script);
-    } else if (existingJsonLd) {
-      existingJsonLd.remove();
-    }
   }, [title, description, path, seoConfig]);
 
   return null;

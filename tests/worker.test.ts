@@ -196,9 +196,9 @@ describe("Pricing & Tools config integrity", () => {
     expect(PLANS.length).toBe(4);
   });
 
-  it("marks video-watermark-remover honestly as coming_soon", () => {
+  it("marks video-watermark-remover as live", () => {
     expect(TOOLS_REGISTRY.length).toBe(10);
-    expect(getToolBySlug("video-watermark-remover")?.status).toBe("coming_soon");
+    expect(getToolBySlug("video-watermark-remover")?.status).toBe("live");
     expect(getToolBySlug("quality-report")?.status).toBe("live");
   });
 });

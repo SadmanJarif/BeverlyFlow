@@ -1,4 +1,4 @@
-import { BRAND } from "./config";
+import { BRAND, PLANS } from "./config";
 
 export interface FaqItem {
   question: string;
@@ -13,6 +13,9 @@ export interface SeoPageConfig {
   highlight?: string;
   eyebrow?: string;
   subhead: string;
+  lastmod?: string;
+  canonicalPath?: string;
+  breadcrumbs?: { name: string; path: string }[];
   mediaTabs?: ("image" | "video" | "audio")[];
   c2paFirst?: boolean;
   faqs: FaqItem[];
@@ -394,63 +397,121 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   "/terms": {
     path: "/terms",
     title: "Terms & Conditions | BeverlyFlow",
-    description: "Terms and Conditions governing your use of BeverlyFlow (beverlyflow.xyz).",
+    description:
+      "Read the Terms and Conditions governing your use of BeverlyFlow, including credits, crypto payments via NOWPayments, acceptable use, and account ownership.",
     h1: "Terms & Conditions",
-    subhead: "Last updated December 2026.",
+    subhead: "Effective December 6, 2026 — operated by HeyDots.",
+    lastmod: "2026-12-04",
     faqs: [],
     relatedLinks: [],
   },
-  "/privacy-policy": {
-    path: "/privacy-policy",
+  "/privacy": {
+    path: "/privacy",
     title: "Privacy Policy | BeverlyFlow",
-    description: "How BeverlyFlow handles browser scans, private temporary storage, and account data.",
+    description:
+      "Learn how BeverlyFlow handles browser-local image scans, temporary private storage with 24-hour auto-deletion, zero AI training, and GDPR/CCPA rights.",
     h1: "Privacy Policy",
-    subhead: "Last updated December 2026.",
+    subhead: "How BeverlyFlow protects your files and account data.",
+    lastmod: "2026-12-06",
     faqs: [],
     relatedLinks: [],
   },
   "/refund-policy": {
     path: "/refund-policy",
     title: "Refund Policy | BeverlyFlow",
-    description: "BeverlyFlow 3-day refund policy, $1 trial terms, and automatic failed-job credit refunds.",
+    description:
+      "Review BeverlyFlow's digital credit refund policy, 7-day unused credit refunds, automatic failed-job credit restoration, and NOWPayments crypto refund process.",
     h1: "Refund Policy",
-    subhead: "Last updated December 2026.",
+    subhead: "Clear, fair refund rules for credits and subscriptions.",
+    lastmod: "2026-12-04",
     faqs: [],
     relatedLinks: [],
   },
   "/cancellation-policy": {
     path: "/cancellation-policy",
     title: "Cancellation Policy | BeverlyFlow",
-    description: "How to cancel your BeverlyFlow plan or trial anytime from your Account page.",
+    description:
+      "How to cancel your BeverlyFlow subscription or trial anytime from your dashboard while retaining full access through the end of your paid billing period.",
     h1: "Cancellation Policy",
-    subhead: "Last updated December 2026.",
+    subhead: "Cancel anytime with zero lock-in.",
+    lastmod: "2026-12-04",
     faqs: [],
     relatedLinks: [],
   },
   "/fulfillment-policy": {
     path: "/fulfillment-policy",
     title: "Fulfillment Policy | BeverlyFlow",
-    description: "Instant digital delivery of BeverlyFlow credits, API access, and plan trials via NOWPayments.",
+    description:
+      "Instant digital delivery of BeverlyFlow credits, API/MCP access, and plan trials upon NOWPayments blockchain confirmation.",
     h1: "Fulfillment Policy",
-    subhead: "Last updated December 2026.",
+    subhead: "Instant automated delivery of digital credits and plans.",
+    lastmod: "2026-12-04",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/cookie-policy": {
+    path: "/cookie-policy",
+    title: "Cookie Policy | BeverlyFlow",
+    description:
+      "Details on the essential session cookies and preferences BeverlyFlow uses for authentication, security, and reliable site operation.",
+    h1: "Cookie Policy",
+    subhead: "How BeverlyFlow uses essential cookies and local storage.",
+    lastmod: "2026-12-06",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/acceptable-use": {
+    path: "/acceptable-use",
+    title: "Acceptable Use Policy | BeverlyFlow",
+    description:
+      "Responsible-use rules for BeverlyFlow: only process media you own or have permission to edit, and never use our tools for fraud or non-consensual deepfakes.",
+    h1: "Acceptable Use Policy",
+    subhead: "Responsible-use standards for all BeverlyFlow tools and APIs.",
+    lastmod: "2026-12-06",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/dmca": {
+    path: "/dmca",
+    title: "DMCA & Copyright Policy | BeverlyFlow",
+    description:
+      "How to submit a copyright infringement notice or counter-notice to BeverlyFlow under the DMCA, including required contact details and takedown timelines.",
+    h1: "DMCA & Copyright Policy",
+    subhead: "Copyright takedown and counter-notice procedures.",
+    lastmod: "2026-12-06",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/disclaimer": {
+    path: "/disclaimer",
+    title: "Technical Disclaimer | BeverlyFlow",
+    description:
+      "Honest technical disclaimer covering C2PA metadata stripping, SynthID disruption limits, third-party detector evolution, and user responsibility.",
+    h1: "Technical Disclaimer",
+    subhead: "Transparent expectations for metadata and watermark cleaning.",
+    lastmod: "2026-12-06",
     faqs: [],
     relatedLinks: [],
   },
   "/contact": {
     path: "/contact",
     title: "Contact BeverlyFlow | Support & Billing",
-    description: "Contact BeverlyFlow support for billing, API/MCP questions, or account requests.",
+    description:
+      "Contact BeverlyFlow support for billing questions, NOWPayments receipts, REST API or MCP integration help, and account or privacy requests.",
     h1: "Contact BeverlyFlow",
     subhead: "Reach our support team directly or submit a message online.",
+    lastmod: "2026-12-04",
     faqs: [],
     relatedLinks: [],
   },
   "/ai-text-rewriter": {
     path: "/ai-text-rewriter",
     title: "AI Text Rewriter | BeverlyFlow",
-    description: "Rewrite stiff AI-assisted drafts into clear, natural prose with side-by-side word diff on Cloudflare Workers AI.",
+    description:
+      "Rewrite stiff AI-assisted drafts into clear, natural prose with side-by-side word diff on Cloudflare Workers AI—fast, private, and free to test.",
     h1: "AI Text Rewriter",
     subhead: "Natural prose rewrites with side-by-side diff.",
+    lastmod: "2026-12-05",
     faqs: [],
     relatedLinks: [],
   },
@@ -466,27 +527,64 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   "/tools": {
     path: "/tools",
     title: "All AI Image Cleaning Tools | BeverlyFlow",
-    description: "Explore all BeverlyFlow image tools: metadata remover, C2PA/EXIF inspector, Gemini sparkle remover, SynthID remover, AI-detection cleaner, resizer, PSNR/SSIM report, and batch ZIP.",
-    h1: "All Tools",
-    subhead: "Every image utility in one honest workflow.",
+    description:
+      "Explore all BeverlyFlow image and video tools: metadata remover, C2PA/EXIF inspector, Gemini logo remover, SynthID remover, resizer, quality report, and batch ZIP.",
+    h1: "All AI Image & Video Tools",
+    subhead: "Every metadata hygiene and watermark cleaning utility in one honest workflow.",
+    lastmod: "2026-12-06",
     faqs: [],
-    relatedLinks: [],
+    relatedLinks: TOOL_LANDING_LINKS,
   },
   "/developers": {
     path: "/developers",
     title: "REST API v1 & Developers | BeverlyFlow",
-    description: "Idempotent REST API v1 for metadata stripping, Gemini sparkle cleanup, and SynthID disruption with scoped bf_ API keys.",
+    description:
+      "Idempotent REST API v1 for metadata stripping, Gemini sparkle cleanup, and SynthID disruption with scoped bf_ API keys and signed download URLs.",
     h1: "BeverlyFlow REST API v1",
-    subhead: "Clean images from any backend or CI pipeline.",
+    subhead: "Clean images from any backend or CI pipeline with scoped bf_ API keys.",
+    lastmod: "2026-12-06",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/docs/api": {
+    path: "/docs/api",
+    canonicalPath: "/developers",
+    title: "REST API v1 Documentation | BeverlyFlow",
+    description:
+      "Idempotent REST API v1 documentation for metadata stripping, Gemini sparkle cleanup, and SynthID disruption with scoped bf_ API keys.",
+    h1: "BeverlyFlow REST API v1",
+    subhead: "Clean images from any backend or CI pipeline with scoped bf_ API keys.",
+    lastmod: "2026-12-06",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/docs/mcp": {
+    path: "/docs/mcp",
+    canonicalPath: "/mcp",
+    title: "MCP Server Documentation | BeverlyFlow",
+    description:
+      "Connect BeverlyFlow's remote Streamable-HTTP MCP server in Claude Code, Codex, and Cursor to clean AI watermarks directly from your coding agent.",
+    h1: "BeverlyFlow MCP Server",
+    subhead: "Clean AI watermarks directly from Claude Code, Codex, and Cursor.",
+    lastmod: "2026-12-06",
     faqs: [],
     relatedLinks: [],
   },
   "/forgot-password": {
     path: "/forgot-password",
-    title: "Reset Password | BeverlyFlow",
-    description: "Reset your BeverlyFlow account password or contact support for account recovery.",
-    h1: "Reset your password",
-    subhead: "Recover access to your BeverlyFlow account.",
+    title: "Forgot Password | BeverlyFlow",
+    description: "Request a password reset link for your BeverlyFlow account.",
+    h1: "Forgot password?",
+    subhead: "Enter your email and we will send you a password reset link.",
+    faqs: [],
+    relatedLinks: [],
+  },
+  "/reset-password": {
+    path: "/reset-password",
+    title: "Set New Password | BeverlyFlow",
+    description: "Set a new password for your BeverlyFlow account.",
+    h1: "Set a new password",
+    subhead: "Choose a strong new password for your account.",
     faqs: [],
     relatedLinks: [],
   },
@@ -500,18 +598,155 @@ export const TOOL_LANDING_PATHS = [
   "/remove-ai-generated-content-from-tiktok",
 ] as const;
 
+export function getPageLastmod(path: string): string {
+  const entry = SEO_PAGES[path];
+  if (entry?.lastmod) return entry.lastmod;
+  if (path === "/blog/ai-info-labels-and-synthid-guide") return "2026-12-05";
+  if (path === "/blog") return "2026-12-05";
+  if (path === "/" || path === "/pricing") return "2026-12-06";
+  if (path.startsWith("/tools/")) return "2026-12-05";
+  if ((TOOL_LANDING_PATHS as readonly string[]).includes(path)) return "2026-12-05";
+  return "2026-12-06";
+}
+
+const LEGAL_OR_AUTH_PATHS = new Set([
+  "/terms",
+  "/privacy",
+  "/refund-policy",
+  "/cancellation-policy",
+  "/fulfillment-policy",
+  "/cookie-policy",
+  "/acceptable-use",
+  "/dmca",
+  "/disclaimer",
+  "/contact",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+]);
+
+function buildBreadcrumbs(path: string, name: string): Record<string, unknown> {
+  const items: { name: string; item: string }[] = [{ name: "Home", item: `${BRAND.url}/` }];
+  if (path.startsWith("/blog/")) {
+    items.push({ name: "Blog", item: `${BRAND.url}/blog` });
+    items.push({ name, item: `${BRAND.url}${path}` });
+  } else if (path.startsWith("/tools/")) {
+    items.push({ name: "Tools", item: `${BRAND.url}/tools` });
+    items.push({ name, item: `${BRAND.url}${path}` });
+  } else if (path !== "/") {
+    items.push({ name, item: `${BRAND.url}${path}` });
+  }
+
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
 export function buildFaqJsonLd(config: SeoPageConfig): string {
-  const graph: Record<string, unknown>[] = [
-    {
+  const canonicalPath = config.canonicalPath || config.path;
+  const pageUrl = `${BRAND.url}${canonicalPath === "/" ? "/" : canonicalPath}`;
+  const graph: Record<string, unknown>[] = [];
+
+  const orgNode = {
+    "@type": "Organization",
+    "@id": `${BRAND.url}/#organization`,
+    name: BRAND.name,
+    url: BRAND.url,
+    logo: `${BRAND.url}/logo-512.png`,
+  };
+
+  if (canonicalPath === "/") {
+    const prices = PLANS.map((p) => p.monthlyUsd);
+    graph.push(orgNode);
+    graph.push({
+      "@type": "WebSite",
+      "@id": `${BRAND.url}/#website`,
+      name: BRAND.name,
+      url: BRAND.url,
+      publisher: { "@id": `${BRAND.url}/#organization` },
+    });
+    graph.push({
+      "@type": "SoftwareApplication",
+      name: BRAND.name,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web",
+      url: `${BRAND.url}/`,
+      description: config.description,
+      offers: {
+        "@type": "AggregateOffer",
+        lowPrice: "0",
+        highPrice: String(Math.max(...prices)),
+        priceCurrency: "USD",
+        offerCount: PLANS.length + 1,
+      },
+    });
+  } else if (canonicalPath === "/pricing") {
+    graph.push({
+      "@type": "SoftwareApplication",
+      name: `${BRAND.name} Plans`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web",
+      url: pageUrl,
+      description: config.description,
+      offers: PLANS.map((p) => ({
+        "@type": "Offer",
+        name: p.name,
+        price: String(p.monthlyUsd),
+        priceCurrency: "USD",
+        url: pageUrl,
+      })),
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, "Pricing"));
+  } else if (canonicalPath === "/blog") {
+    graph.push({
+      "@type": "Blog",
+      name: `${BRAND.name} Blog`,
+      url: pageUrl,
+      description: config.description,
+      publisher: orgNode,
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, "Blog"));
+  } else if (canonicalPath.startsWith("/blog/")) {
+    const date = getPageLastmod(canonicalPath);
+    graph.push({
+      "@type": "BlogPosting",
+      headline: config.h1,
+      description: config.description,
+      image: `${BRAND.url}/og-image.png`,
+      datePublished: date,
+      dateModified: date,
+      author: orgNode,
+      publisher: orgNode,
+      mainEntityOfPage: pageUrl,
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, config.h1));
+  } else if (LEGAL_OR_AUTH_PATHS.has(canonicalPath)) {
+    graph.push({
+      "@type": "WebPage",
+      name: config.h1,
+      url: pageUrl,
+      description: config.description,
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, config.h1));
+  } else {
+    graph.push({
       "@type": "SoftwareApplication",
       name: `${BRAND.name} — ${config.h1}`,
       applicationCategory: "MultimediaApplication",
       operatingSystem: "Web",
-      url: `${BRAND.url}${config.path === "/" ? "" : config.path}`,
+      url: pageUrl,
       description: config.description,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    },
-  ];
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, config.h1));
+  }
 
   if (config.faqs.length > 0) {
     graph.push({
@@ -521,19 +756,6 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
         name: item.question,
         acceptedAnswer: { "@type": "Answer", text: item.answer },
       })),
-    });
-  }
-
-  if (config.path.startsWith("/blog/")) {
-    graph.push({
-      "@type": "BlogPosting",
-      headline: config.h1,
-      description: config.description,
-      datePublished: "2026-12-05",
-      dateModified: "2026-12-05",
-      author: { "@type": "Organization", name: BRAND.name, url: BRAND.url },
-      publisher: { "@type": "Organization", name: BRAND.name, url: BRAND.url },
-      mainEntityOfPage: `${BRAND.url}${config.path}`,
     });
   }
 
