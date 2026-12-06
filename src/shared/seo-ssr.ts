@@ -1,4 +1,9 @@
-import { BLOG_POSTS, getBlogPostByPath } from "./blog";
+import {
+  BLOG_POSTS,
+  escapeHtml,
+  getBlogPostByPath,
+  renderInlineMarkdownHtml,
+} from "./blog";
 import { PLANS } from "./config";
 import { getPageLastmod, SEO_PAGES, type SeoPageConfig, TOOL_LANDING_PATHS } from "./seo";
 import { ALL_TOOL_ARTICLES } from "./tool-articles";
@@ -51,16 +56,84 @@ export function getSitemapEntries(): { path: string; lastmod: string }[] {
   return entries;
 }
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
   const parts: string[] = [];
+  const blogPost = getBlogPostByPath(seo.path);
+
+  if (blogPost) {
+    parts.push(`<main><article><header><h1>${escapeHtml(blogPost.h1)}</h1>`);
+    parts.push(`<p>${escapeHtml(blogPost.description)}</p></header>`);
+    if (blogPost.heroImage) {
+      parts.push(
+        `<figure><img src="${escapeHtml(blogPost.heroImage.src)}" alt="${escapeHtml(blogPost.heroImage.alt)}" width="${blogPost.heroImage.width}" height="${blogPost.heroImage.height}" />${
+          blogPost.heroImage.caption
+            ? `<figcaption>${escapeHtml(blogPost.heroImage.caption)}</figcaption>`
+            : ""
+        }</figure>`
+      );
+    }
+    if (blogPost.tldr) {
+      parts.push(`<section><h2>TL;DR</h2><p>${renderInlineMarkdownHtml(blogPost.tldr)}</p></section>`);
+    }
+    for (const b of blogPost.blocks) {
+      if (b.type === "h2") {
+        parts.push(`<h2>${renderInlineMarkdownHtml(b.text)}</h2>`);
+      } else if (b.type === "h3") {
+        parts.push(`<h3>${renderInlineMarkdownHtml(b.text)}</h3>`);
+      } else if (b.type === "p") {
+        parts.push(`<p>${renderInlineMarkdownHtml(b.text)}</p>`);
+      } else if (b.type === "ul") {
+        parts.push(
+          `<ul>${b.items.map((it) => `<li>${renderInlineMarkdownHtml(it)}</li>`).join("")}</ul>`
+        );
+      } else if (b.type === "ol") {
+        parts.push(
+          `<ol>${b.items.map((it) => `<li>${renderInlineMarkdownHtml(it)}</li>`).join("")}</ol>`
+        );
+      } else if (b.type === "table") {
+        const ths = b.header.map((h) => `<th>${renderInlineMarkdownHtml(h)}</th>`).join("");
+        const trs = b.rows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${renderInlineMarkdownHtml(cell)}</td>`).join("")}</tr>`
+          )
+          .join("");
+        parts.push(`<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`);
+      } else if (b.type === "image") {
+        const w = b.width || 1200;
+        const h = b.height || 900;
+        parts.push(
+          `<figure><img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt)}" width="${w}" height="${h}" />${
+            b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : ""
+          }</figure>`
+        );
+      } else if (b.type === "cta") {
+        parts.push(`<aside><p>${renderInlineMarkdownHtml(b.text)}</p></aside>`);
+      }
+    }
+    if (blogPost.faqs.length > 0) {
+      parts.push("<section><h2>Frequently asked questions</h2>");
+      for (const faq of blogPost.faqs) {
+        parts.push(
+          `<h3>${escapeHtml(faq.question)}</h3><p>${renderInlineMarkdownHtml(faq.answer)}</p>`
+        );
+      }
+      parts.push("</section>");
+    }
+    const others = BLOG_POSTS.filter((p) => p.slug !== blogPost.slug).slice(0, 4);
+    if (others.length > 0) {
+      parts.push('<nav aria-label="Related guides"><h2>Related guides</h2><ul>');
+      for (const o of others) {
+        parts.push(`<li><a href="${o.path}">${escapeHtml(o.h1)}</a></li>`);
+      }
+      parts.push("</ul></nav>");
+    }
+    parts.push(
+      '</article><footer><nav aria-label="Site"><a href="/tools">All Tools</a> · <a href="/pricing">Pricing</a> · <a href="/blog">Blog</a></nav></footer></main>'
+    );
+    return parts.join("");
+  }
+
   parts.push(
     `<main><header><h1>${escapeHtml(seo.h1)}</h1><p>${escapeHtml(seo.subhead)}</p></header>`
   );
@@ -78,31 +151,14 @@ export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
   if (seo.path === "/blog") {
     parts.push("<section><h2>Latest Articles</h2><ul>");
     for (const post of BLOG_POSTS) {
+      const thumb = post.heroImage
+        ? `<img src="${escapeHtml(post.heroImage.src)}" alt="${escapeHtml(post.heroImage.alt)}" width="${post.heroImage.width}" height="${post.heroImage.height}" />`
+        : "";
       parts.push(
-        `<li><a href="${post.path}"><h3>${escapeHtml(post.h1)}</h3></a><p>${escapeHtml(post.description)}</p></li>`
+        `<li><a href="${post.path}">${thumb}<h3>${escapeHtml(post.h1)}</h3></a><p>${escapeHtml(post.description)}</p></li>`
       );
     }
     parts.push("</ul></section>");
-  }
-
-  const blogPost = getBlogPostByPath(seo.path);
-  if (blogPost) {
-    parts.push("<article>");
-    for (const sec of blogPost.sections) {
-      parts.push(`<section><h2>${escapeHtml(sec.heading)}</h2>`);
-      for (const para of sec.paragraphs) {
-        parts.push(`<p>${escapeHtml(para)}</p>`);
-      }
-      if (sec.bullets) {
-        parts.push("<ul>");
-        for (const b of sec.bullets) {
-          parts.push(`<li><strong>${escapeHtml(b.lead)}</strong> ${escapeHtml(b.text)}</li>`);
-        }
-        parts.push("</ul>");
-      }
-      parts.push("</section>");
-    }
-    parts.push("</article>");
   }
 
   if (seo.faqs.length > 0) {

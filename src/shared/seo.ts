@@ -1,3 +1,10 @@
+import {
+  BLOG_POSTS,
+  getBlogOgImage,
+  getBlogPostByPath,
+  getBlogWordCount,
+  stripInlineMarkdown,
+} from "./blog";
 import { BRAND, PLANS } from "./config";
 
 export interface FaqItem {
@@ -15,6 +22,7 @@ export interface SeoPageConfig {
   subhead: string;
   lastmod?: string;
   canonicalPath?: string;
+  ogImage?: string;
   breadcrumbs?: { name: string; path: string }[];
   mediaTabs?: ("image" | "video" | "audio")[];
   c2paFirst?: boolean;
@@ -372,28 +380,37 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/blog": {
     path: "/blog",
-    title: "BeverlyFlow Blog — Guides on AI Info Labels, C2PA & SynthID",
+    title: "SynthID, C2PA & AI Metadata Guides | BeverlyFlow Blog",
     description:
-      "Practical technical guides explaining how C2PA Content Credentials, EXIF/XMP headers, and invisible SynthID watermarks work across social platforms.",
+      "Technical guides on removing SynthID watermarks, stripping C2PA Content Credentials, inspecting AI image metadata, and avoiding false AI Info labels.",
     eyebrow: "BeverlyFlow Blog",
-    h1: "Guides for AI Info labels and hidden provenance signals",
+    h1: "Guides on SynthID, C2PA & AI Metadata",
     subhead:
-      "Clear, honest breakdowns of how platforms read C2PA metadata, why labels appear on edited photos, and what cleaning can and cannot do.",
+      "Clear, honest breakdowns of how platforms read C2PA metadata, why AI Info labels appear on edited photos, and what cleaning can and cannot do.",
+    lastmod: BLOG_POSTS[0]?.updatedAt || "2026-12-06",
     faqs: [],
     relatedLinks: TOOL_LANDING_LINKS,
   },
-  "/blog/ai-info-labels-and-synthid-guide": {
-    path: "/blog/ai-info-labels-and-synthid-guide",
-    title: "What Does AI Info Mean on Instagram & TikTok? C2PA vs SynthID Guide | BeverlyFlow",
-    description:
-      "A clear technical guide to why Instagram and TikTok attach AI Info labels, how C2PA Content Credentials differ from SynthID, and how to inspect files before uploading.",
-    eyebrow: "Guide · 6 min read",
-    h1: "What Does AI Info Mean on Instagram & TikTok? C2PA vs SynthID Explained",
-    subhead:
-      "Why minor edits trigger AI labels, the exact binary chunks platforms inspect, and how to check your exports locally before publishing.",
-    faqs: [],
-    relatedLinks: TOOL_LANDING_LINKS,
-  },
+  ...Object.fromEntries(
+    BLOG_POSTS.map((post) => [
+      post.path,
+      {
+        path: post.path,
+        title: post.title,
+        description: post.description,
+        eyebrow: `${post.category} · ${post.readTime}`,
+        h1: post.h1,
+        subhead: post.tldr ? stripInlineMarkdown(post.tldr) : post.description,
+        lastmod: post.updatedAt,
+        ogImage: getBlogOgImage(post),
+        faqs: post.faqs.map((f) => ({
+          question: stripInlineMarkdown(f.question),
+          answer: stripInlineMarkdown(f.answer),
+        })),
+        relatedLinks: TOOL_LANDING_LINKS,
+      } satisfies SeoPageConfig,
+    ])
+  ),
   "/terms": {
     path: "/terms",
     title: "Terms & Conditions | BeverlyFlow",
@@ -599,10 +616,10 @@ export const TOOL_LANDING_PATHS = [
 ] as const;
 
 export function getPageLastmod(path: string): string {
+  const blogPost = getBlogPostByPath(path);
+  if (blogPost) return blogPost.updatedAt;
   const entry = SEO_PAGES[path];
   if (entry?.lastmod) return entry.lastmod;
-  if (path === "/blog/ai-info-labels-and-synthid-guide") return "2026-12-05";
-  if (path === "/blog") return "2026-12-05";
   if (path === "/" || path === "/pricing") return "2026-12-06";
   if (path.startsWith("/tools/")) return "2026-12-05";
   if ((TOOL_LANDING_PATHS as readonly string[]).includes(path)) return "2026-12-05";
@@ -712,19 +729,37 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
       description: config.description,
       publisher: orgNode,
     });
+    graph.push({
+      "@type": "ItemList",
+      itemListElement: BLOG_POSTS.map((post, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: `${BRAND.url}${post.path}`,
+        name: post.h1,
+      })),
+    });
     graph.push(buildBreadcrumbs(canonicalPath, "Blog"));
   } else if (canonicalPath.startsWith("/blog/")) {
-    const date = getPageLastmod(canonicalPath);
+    const post = getBlogPostByPath(canonicalPath);
+    const ogImg = `${BRAND.url}${post ? getBlogOgImage(post) : "/og-image.png"}`;
+    const images = post?.heroImage
+      ? [ogImg, `${BRAND.url}${post.heroImage.src}`]
+      : [ogImg];
     graph.push({
       "@type": "BlogPosting",
       headline: config.h1,
       description: config.description,
-      image: `${BRAND.url}/og-image.png`,
-      datePublished: date,
-      dateModified: date,
-      author: orgNode,
+      image: images,
+      datePublished: post?.publishedAt || getPageLastmod(canonicalPath),
+      dateModified: post?.updatedAt || getPageLastmod(canonicalPath),
+      author: post?.author
+        ? { "@type": "Organization", name: post.author, url: BRAND.url }
+        : orgNode,
       publisher: orgNode,
       mainEntityOfPage: pageUrl,
+      ...(post?.tags?.length ? { keywords: post.tags.join(", ") } : {}),
+      ...(post?.category ? { articleSection: post.category } : {}),
+      ...(post ? { wordCount: getBlogWordCount(post) } : {}),
     });
     graph.push(buildBreadcrumbs(canonicalPath, config.h1));
   } else if (LEGAL_OR_AUTH_PATHS.has(canonicalPath)) {

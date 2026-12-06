@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import { BLOG_POSTS, getBlogPostByPath } from "../shared/blog";
 import { BRAND } from "../shared/config";
 import { isAdminPanelRole } from "../shared/rbac";
 import { buildFaqJsonLd, SEO_PAGES, TOOL_LANDING_PATHS } from "../shared/seo";
@@ -346,6 +347,7 @@ app.get("/robots.txt", (c) => {
 
 app.get("/llms.txt", (c) => {
   const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  const blogLines = BLOG_POSTS.map((p) => `- ${p.h1}: ${base}${p.path}`).join("\n");
   const md = `# ${BRAND.name}
 
 > ${BRAND.tagline}
@@ -372,11 +374,10 @@ BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, 
 - All 10 Tools: ${base}/tools
 - Pricing: ${base}/pricing
 - REST API Guide: ${base}/developers
-- Interactive OpenAPI Docs: ${base}/docs
 - OpenAPI JSON Spec: ${base}/api/v1/openapi.json
 - MCP Server Setup: ${base}/mcp
 - Blog & Technical Guides: ${base}/blog
-- Guide — AI Info Labels & SynthID: ${base}/blog/ai-info-labels-and-synthid-guide
+${blogLines}
 - Privacy Policy: ${base}/privacy
 - Terms of Service: ${base}/terms
 - Refund Policy: ${base}/refund-policy
@@ -389,6 +390,18 @@ BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, 
 
 app.get("/rss.xml", (c) => {
   const base = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const items = BLOG_POSTS.map((post) => {
+    const pubDate = new Date(`${post.publishedAt}T00:00:00Z`).toUTCString();
+    return `    <item>
+      <title>${esc(post.h1)}</title>
+      <link>${base}${post.path}</link>
+      <guid isPermaLink="true">${base}${post.path}</guid>
+      <pubDate>${pubDate}</pubDate>
+      <description>${esc(post.description)}</description>
+    </item>`;
+  }).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -397,13 +410,7 @@ app.get("/rss.xml", (c) => {
     <description>Technical notes on C2PA provenance headers, SynthID watermarks, metadata stripping, and image export workflows.</description>
     <language>en-us</language>
     <atom:link href="${base}/rss.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>How AI Info Labels, C2PA Headers, and SynthID Watermarks Work</title>
-      <link>${base}/blog/ai-info-labels-and-synthid-guide</link>
-      <guid isPermaLink="true">${base}/blog/ai-info-labels-and-synthid-guide</guid>
-      <pubDate>Fri, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <description>A technical breakdown of C2PA manifests, XMP/EXIF metadata, visible corner badges, and invisible SynthID-class watermarks—and what metadata stripping vs diffusion regeneration can honestly remove.</description>
-    </item>
+${items}
   </channel>
 </rss>`;
   return c.body(xml, 200, {
@@ -454,7 +461,7 @@ const KNOWN_SPA_PATHS = new Set([
   "/mcp",
   "/ai-text-rewriter",
   "/blog",
-  "/blog/ai-info-labels-and-synthid-guide",
+  ...BLOG_POSTS.map((p) => p.path),
   "/terms",
   "/privacy-policy",
   "/privacy",
@@ -657,12 +664,13 @@ app.get("*", async (c) => {
   }
 
   const canonicalPath = seo.canonicalPath || seo.path;
-  const canonical = `${(c.env.APP_URL || BRAND.url).replace(/\/$/, "")}${
-    canonicalPath === "/" ? "/" : canonicalPath
-  }`;
+  const baseUrl = (c.env.APP_URL || BRAND.url).replace(/\/$/, "");
+  const canonical = `${baseUrl}${canonicalPath === "/" ? "/" : canonicalPath}`;
+  const ogImageUrl = `${baseUrl}${seo.ogImage || "/og-image.png"}`;
   const jsonLd = buildFaqJsonLd(seo);
   const ssrHtml = renderSeoPageSsrHtml(seo);
-  const isBlogPost = canonicalPath.startsWith("/blog/");
+  const blogPost = getBlogPostByPath(canonicalPath);
+  const isBlogPost = Boolean(blogPost);
 
   const rewriter = new HTMLRewriter()
     .on("title", {
@@ -695,6 +703,11 @@ app.get("*", async (c) => {
         el.setAttribute("content", canonical);
       },
     })
+    .on('meta[property="og:image"]', {
+      element(el) {
+        el.setAttribute("content", ogImageUrl);
+      },
+    })
     .on('meta[property="og:type"]', {
       element(el) {
         if (isBlogPost) el.setAttribute("content", "article");
@@ -710,9 +723,30 @@ app.get("*", async (c) => {
         el.setAttribute("content", seo.description);
       },
     })
+    .on('meta[name="twitter:image"]', {
+      element(el) {
+        el.setAttribute("content", ogImageUrl);
+      },
+    })
     .on("head", {
       element(el) {
         el.append(`<meta name="robots" content="${robotsMeta}">`, { html: true });
+        if (blogPost) {
+          el.append(
+            `<meta property="article:published_time" content="${blogPost.publishedAt}">`,
+            { html: true }
+          );
+          el.append(
+            `<meta property="article:modified_time" content="${blogPost.updatedAt}">`,
+            { html: true }
+          );
+          for (const tag of blogPost.tags) {
+            el.append(
+              `<meta property="article:tag" content="${tag.replace(/"/g, "&quot;")}">`,
+              { html: true }
+            );
+          }
+        }
         el.append(
           `<script id="beverlyflow-jsonld" type="application/ld+json">${jsonLd}</script>`,
           { html: true }

@@ -25,12 +25,15 @@ export function SeoHead({ title, description, path, seoConfig }: SeoHeadProps) {
     const canonicalPath = seoConfig?.canonicalPath || path;
     const canonicalUrl = `${BRAND.url}${canonicalPath === "/" ? "/" : canonicalPath}`;
 
+    const ogImageUrl = `${BRAND.url}${seoConfig?.ogImage || "/og-image.png"}`;
     setMeta("name", "description", description);
     setMeta("property", "og:title", title);
     setMeta("property", "og:description", description);
     setMeta("property", "og:url", canonicalUrl);
+    setMeta("property", "og:image", ogImageUrl);
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", ogImageUrl);
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
