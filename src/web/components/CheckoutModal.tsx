@@ -81,13 +81,26 @@ export function CheckoutModal({ checkoutUrl, onClose, onSuccess }: CheckoutModal
           </div>
         </div>
 
-        <div className="p-3 bg-[#090716]">
-          <iframe
-            src={checkoutUrl}
-            title="NOWPayments Invoice"
-            allow="payment"
-            className="h-[540px] w-full rounded-xl border border-white/10 bg-white"
-          />
+        <div className="p-6 bg-[#090716] text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#a78bfa]/35 bg-[#6c47ff]/20 text-[#c4b5fd]">
+            <ExternalLink className="h-5 w-5" />
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-bold text-white">Your NOWPayments invoice is ready</h3>
+            <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
+              NOWPayments checkout opens in a secure tab. Keep this modal open — your credits will
+              refresh automatically as soon as your payment confirms.
+            </p>
+          </div>
+          <a
+            href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6c47ff] to-fuchsia-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_-8px_rgba(168,85,247,0.75)] hover:brightness-110 transition-all"
+          >
+            Open NOWPayments Checkout
+            <ExternalLink className="h-4 w-4" />
+          </a>
         </div>
 
         <div className="flex items-center justify-center gap-2 border-t border-white/10 px-4 py-2.5 text-xs text-slate-300">

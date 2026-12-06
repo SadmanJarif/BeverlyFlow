@@ -28,7 +28,7 @@ export function WeSeeHiddenSection() {
       aria-label="Invisible watermark detection showcase"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="relative isolate w-full overflow-hidden bg-transparent min-h-[440px] sm:min-h-[540px] md:min-h-[560px] md:max-h-[680px] flex flex-col justify-end md:justify-center"
+      className="relative isolate w-full overflow-hidden bg-transparent min-h-[580px] sm:min-h-[540px] md:min-h-[560px] md:max-h-[680px] flex flex-col justify-end md:justify-center"
     >
       {/* Full-bleed 4:3 statues + moon + torn-sky eye artwork (no zoom/scale crop, fades smoothly into page background) */}
       <div

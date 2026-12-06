@@ -135,11 +135,13 @@ export function ToolArticleSection({ article }: { article: ToolArticle }) {
                         }`}
                       />
                     </button>
-                    {open && (
-                      <p className="px-5 pb-4 text-xs sm:text-sm leading-relaxed text-slate-200">
-                        {faq.answer}
-                      </p>
-                    )}
+                    <p
+                      className={`px-5 pb-4 text-xs sm:text-sm leading-relaxed text-slate-200 ${
+                        open ? "block" : "hidden"
+                      }`}
+                    >
+                      {faq.answer}
+                    </p>
                   </div>
                 );
               })}
