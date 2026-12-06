@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { BRAND } from "../../shared/config";
+import { BrandLogo } from "../components/BrandLogo";
 import { SeoHead } from "../components/SeoHead";
 import { TurnstileWidget } from "../components/TurnstileWidget";
 import { api } from "../lib/api";
@@ -59,6 +60,9 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
   );
   const [toast, setToast] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [tokenInvalid, setTokenInvalid] = useState(
+    () => variant === "reset" && (!resetToken || resetToken.length < 16 || Boolean(resetErrorParam))
+  );
 
   useEffect(() => {
     if (me?.authenticated && variant !== "reset") {
@@ -173,6 +177,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
       await api.resetPassword(password, resetToken);
       navigate("/login?reset=success", { replace: true });
     } catch (err) {
+      setTokenInvalid(true);
       setError(
         err instanceof Error
           ? err.message
@@ -195,12 +200,20 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
   const strength = getPasswordStrength(password);
 
   return (
-    <div className="flex min-h-[calc(100dvh-140px)] flex-col items-center justify-center px-4 py-6 sm:py-10">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-6 sm:py-10">
       <SeoHead
         title={metaTitle}
         description={`Sign in or manage your ${BRAND.name} account.`}
         path={location.pathname}
       />
+
+      <Link
+        to="/"
+        aria-label={`${BRAND.name} home`}
+        className="mb-5 inline-flex min-h-[44px] items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]"
+      >
+        <BrandLogo size="sm" />
+      </Link>
 
       {toast && (
         <div
@@ -307,7 +320,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -327,7 +340,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
               Don&apos;t have an account?{" "}
               <Link
                 to={`/signup${location.search}`}
-                className="font-semibold text-[#c4b5fd] hover:text-white"
+                className="inline-flex min-h-[44px] items-center font-semibold text-[#c4b5fd] hover:text-white"
               >
                 Create one
               </Link>
@@ -396,7 +409,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -448,7 +461,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
               Already have an account?{" "}
               <Link
                 to={`/login${location.search}`}
-                className="font-semibold text-[#c4b5fd] hover:text-white"
+                className="inline-flex min-h-[44px] items-center font-semibold text-[#c4b5fd] hover:text-white"
               >
                 Sign in
               </Link>
@@ -513,7 +526,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
 
             <p className="pt-1 text-center text-xs text-slate-300">
               Remembered your password?{" "}
-              <Link to="/login" className="font-semibold text-[#c4b5fd] hover:text-white">
+              <Link to="/login" className="inline-flex min-h-[44px] items-center font-semibold text-[#c4b5fd] hover:text-white">
                 Back to sign in
               </Link>
             </p>
@@ -523,7 +536,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
         {/* RESET PASSWORD FORM */}
         {variant === "reset" && (
           <div className="space-y-4">
-            {!resetToken ? (
+            {!resetToken || tokenInvalid ? (
               <div className="rounded-xl border border-rose-400/35 bg-rose-950/50 p-4 text-center space-y-3">
                 <p className="text-xs text-rose-100">
                   This password reset link is missing or invalid. Please request a fresh reset link.
@@ -558,7 +571,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
                       type="button"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                      className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -611,7 +624,7 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
                   Link expired?{" "}
                   <Link
                     to="/forgot-password"
-                    className="font-semibold text-[#c4b5fd] hover:text-white"
+                    className="inline-flex min-h-[44px] items-center font-semibold text-[#c4b5fd] hover:text-white"
                   >
                     Request a new one
                   </Link>

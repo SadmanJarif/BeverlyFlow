@@ -161,6 +161,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [toolsOpen, menuOpen]);
 
   const isStandalone =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/forgot-password" ||
+    location.pathname === "/reset-password" ||
     location.pathname === "/dashboard" ||
     location.pathname.startsWith("/dashboard/") ||
     location.pathname === "/admin" ||
