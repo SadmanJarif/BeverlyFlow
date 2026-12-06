@@ -73,6 +73,33 @@ export const api = {
     await parseResponse(res);
   },
 
+  async signInWithPassword(email: string, password: string): Promise<void> {
+    const res = await fetch("/api/auth/sign-in/email", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    await parseResponse(res);
+  },
+
+  async signUpWithPassword(
+    name: string,
+    email: string,
+    password: string,
+    turnstileToken?: string
+  ): Promise<void> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (turnstileToken) headers["x-turnstile-token"] = turnstileToken;
+    const res = await fetch("/api/auth/sign-up/email", {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: JSON.stringify({ name, email, password }),
+    });
+    await parseResponse(res);
+  },
+
   async signInWithGoogle(callbackURL: string = "/dashboard"): Promise<void> {
     const res = await fetch("/api/auth/sign-in/social", {
       method: "POST",
@@ -82,6 +109,29 @@ export const api = {
     });
     const data = await parseResponse<{ url?: string }>(res);
     if (data.url) window.location.href = data.url;
+  },
+
+  async requestPasswordReset(email: string, turnstileToken?: string): Promise<void> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (turnstileToken) headers["x-turnstile-token"] = turnstileToken;
+    const redirectTo = `${window.location.origin}/reset-password`;
+    const res = await fetch("/api/auth/request-password-reset", {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: JSON.stringify({ email, redirectTo }),
+    });
+    await parseResponse(res);
+  },
+
+  async resetPassword(newPassword: string, token: string): Promise<void> {
+    const res = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ newPassword, token }),
+    });
+    await parseResponse(res);
   },
 
   async deleteAccount(): Promise<{ deleted: boolean }> {

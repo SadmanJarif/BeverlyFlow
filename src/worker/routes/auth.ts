@@ -161,7 +161,10 @@ authRoutes.on(["GET", "POST"], "/*", async (c) => {
 
   if (
     c.req.method === "POST" &&
-    (path.endsWith("/sign-in/magic-link") || path.endsWith("/email-otp/send-verification-otp")) &&
+    (path.endsWith("/sign-in/magic-link") ||
+      path.endsWith("/email-otp/send-verification-otp") ||
+      path.endsWith("/request-password-reset") ||
+      path.endsWith("/forget-password")) &&
     !c.env.RESEND_API_KEY
   ) {
     return c.json(
@@ -174,7 +177,9 @@ authRoutes.on(["GET", "POST"], "/*", async (c) => {
     c.req.method === "POST" &&
     (path.endsWith("/sign-in/magic-link") ||
       path.endsWith("/sign-up/email") ||
-      path.endsWith("/email-otp/send-verification-otp"))
+      path.endsWith("/email-otp/send-verification-otp") ||
+      path.endsWith("/request-password-reset") ||
+      path.endsWith("/forget-password"))
   ) {
     const turnstileToken = c.req.header("x-turnstile-token");
     const check = await verifyTurnstileToken(c.env, turnstileToken, getClientIp(c.req.raw));

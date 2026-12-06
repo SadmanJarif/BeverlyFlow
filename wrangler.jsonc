@@ -34,6 +34,7 @@
       "/login",
       "/signup",
       "/forgot-password",
+      "/reset-password",
       "/mcp",
       "/developers",
       "/contact",

@@ -1736,3 +1736,63 @@ adminRoutes.put("/settings", async (c) => {
 
   return c.json({ ok: true });
 });
+
+adminRoutes.post("/test-email", async (c) => {
+  const denied = requirePerm(c, "settings:write");
+  if (denied) return denied;
+  const actor = c.get("user")!;
+
+  const body = (await c.req.json().catch(() => ({}))) as {
+    template?: string;
+    to?: string;
+  };
+  const to = (body.to || actor.email || "").trim();
+  if (!to || !to.includes("@")) {
+    return c.json({ error: "Valid recipient email required" }, 400);
+  }
+
+  const {
+    buildCreditsAddedEmail,
+    buildEmailOtpEmail,
+    buildMagicLinkEmail,
+    buildPasswordResetEmail,
+    buildPaymentReceiptEmail,
+    buildSubscriptionCancelEmail,
+    buildWelcomeEmail,
+    sendResendEmail,
+  } = await import("../lib/email");
+
+  const tpl = body.template || "welcome";
+  const built =
+    tpl === "password_reset"
+      ? buildPasswordResetEmail("https://beverlyflow.xyz/reset-password?token=test-token")
+      : tpl === "email_otp"
+        ? buildEmailOtpEmail("123456")
+        : tpl === "magic_link"
+          ? buildMagicLinkEmail("https://beverlyflow.xyz/dashboard")
+          : tpl === "payment_receipt"
+            ? buildPaymentReceiptEmail({
+                description: "BeverlyFlow Pro (Monthly)",
+                amountCents: 1900,
+                credits: 200,
+                invoiceNumber: "BF-TEST-0001",
+              })
+            : tpl === "credits_added"
+              ? buildCreditsAddedEmail({ credits: 50, reason: "Admin test" })
+              : tpl === "subscription_cancel"
+                ? buildSubscriptionCancelEmail({
+                    planName: "Pro",
+                    currentPeriodEnd: new Date(Date.now() + 7 * 86400_000).toISOString(),
+                  })
+                : buildWelcomeEmail(actor.name);
+
+  try {
+    await sendResendEmail(c.env, { to, ...built }, { throwOnMissingKey: true });
+    return c.json({ ok: true, template: tpl, to });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Failed to send test email" },
+      503
+    );
+  }
+});

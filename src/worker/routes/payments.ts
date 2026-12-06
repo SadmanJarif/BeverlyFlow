@@ -547,10 +547,23 @@ paymentsRoutes.post("/billing/cancel", async (c) => {
     })
     .where(eq(userPlans.userId, user.id));
 
+  const periodEndIso = (existing.currentPeriodEnd ?? existing.trialEndsAt)?.toISOString() ?? null;
+  if (user.email) {
+    const planMeta = getPlanById(existing.planId);
+    const { buildSubscriptionCancelEmail, sendTransactionalEmail } = await import("../lib/email");
+    await sendTransactionalEmail(c.env, {
+      to: user.email,
+      ...buildSubscriptionCancelEmail({
+        planName: planMeta?.name || existing.planId,
+        currentPeriodEnd: periodEndIso,
+      }),
+    });
+  }
+
   return c.json({
     ok: true,
     cancelAtPeriodEnd: true,
-    currentPeriodEnd: (existing.currentPeriodEnd ?? existing.trialEndsAt)?.toISOString() ?? null,
+    currentPeriodEnd: periodEndIso,
   });
 });
 

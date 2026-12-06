@@ -478,6 +478,7 @@ const KNOWN_SPA_PATHS = new Set([
   "/login",
   "/signup",
   "/forgot-password",
+  "/reset-password",
   "/dashboard",
   "/tools",
   "/developers",

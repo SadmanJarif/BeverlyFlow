@@ -2,9 +2,14 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { getCreditPackById, getPlanById } from "../../shared/config";
 import { getDb } from "../db";
-import { invoices, payments, userPlans } from "../db/schema";
+import { invoices, payments, userPlans, users } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
 import { appendLedgerEntry } from "../lib/credits";
+import {
+  buildCreditsAddedEmail,
+  buildPaymentReceiptEmail,
+  sendTransactionalEmail,
+} from "../lib/email";
 import { verifyNowPaymentsSignature } from "../lib/signing";
 
 export const webhooksRoutes = new Hono<{ Bindings: WorkerEnv; Variables: AppVariables }>();
@@ -226,13 +231,14 @@ webhooksRoutes.post("/nowpayments", async (c) => {
         ? `BeverlyFlow ${planObj.name} (${meta.isTrial ? "1-day trial" : meta.interval === "yearly" ? "Yearly" : "Monthly"})`
         : "BeverlyFlow Credits Purchase");
 
+  const invoiceNumber = buildInvoiceNumber(paymentRow.id, now);
   await db
     .insert(invoices)
     .values({
       id: `inv_${paymentRow.id.replace(/-/g, "").slice(0, 14)}`,
       paymentId: paymentRow.id,
       userId: paymentRow.userId,
-      invoiceNumber: buildInvoiceNumber(paymentRow.id, now),
+      invoiceNumber,
       planId: meta.planId ?? meta.topupPackId ?? null,
       billingInterval: meta.isTrial ? "trial" : meta.interval ?? "one_time",
       description,
@@ -245,6 +251,32 @@ webhooksRoutes.post("/nowpayments", async (c) => {
       createdAt: now,
     })
     .onConflictDoNothing({ target: invoices.paymentId });
+
+  if (granted) {
+    const buyer = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, paymentRow.userId))
+      .get();
+    if (buyer?.email) {
+      await sendTransactionalEmail(c.env, {
+        to: buyer.email,
+        ...buildPaymentReceiptEmail({
+          description,
+          amountCents: paymentRow.amount,
+          credits: paymentRow.credits,
+          invoiceNumber,
+        }),
+      });
+      await sendTransactionalEmail(c.env, {
+        to: buyer.email,
+        ...buildCreditsAddedEmail({
+          credits: paymentRow.credits,
+          reason: description,
+        }),
+      });
+    }
+  }
 
   return c.json({
     received: true,
