@@ -31,6 +31,7 @@ export interface WorkerEnv {
   // Secrets (from .dev.vars locally or `wrangler secret put` in production)
   BETTER_AUTH_SECRET: string;
   FILE_SIGNING_SECRET?: string;
+  RESEND_API_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   OPENROUTER_API_KEY?: string;
   CREEM_API_KEY?: string;

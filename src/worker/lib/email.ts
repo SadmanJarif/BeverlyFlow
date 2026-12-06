@@ -22,28 +22,56 @@ export async function sendEmail(
   params: SendEmailParams,
   options?: { throwOnMissingBinding?: boolean }
 ): Promise<boolean> {
-  if (!env.EMAIL) {
-    if (options?.throwOnMissingBinding) {
-      console.warn("[Email] Cloudflare EMAIL binding is not configured.");
-      throw new Error("Email delivery is not configured; use password sign-in.");
+  if (env.RESEND_API_KEY) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `${BRAND.name} <noreply@${BRAND.domain}>`,
+        to: [params.to],
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
+        reply_to: BRAND.supportEmail,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error("[Email] Resend delivery failed:", res.status, errText.slice(0, 500));
+      throw new Error("Could not send email.");
     }
-    console.warn("[Email] Skipping transactional email (EMAIL binding not configured).");
-    return false;
+    return true;
   }
 
-  try {
-    await env.EMAIL.send({
-      from: { email: `noreply@${BRAND.domain}`, name: BRAND.name },
-      to: params.to,
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-    });
-    return true;
-  } catch (err) {
-    console.error("[Email] Cloudflare Email Service delivery failed:", err instanceof Error ? err.message : err);
-    throw new Error("Could not send email.");
+  if (env.EMAIL) {
+    try {
+      await env.EMAIL.send({
+        from: { email: `noreply@${BRAND.domain}`, name: BRAND.name },
+        to: params.to,
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
+      });
+      return true;
+    } catch (err) {
+      console.error(
+        "[Email] Cloudflare Email Service delivery failed:",
+        err instanceof Error ? err.message : err
+      );
+      throw new Error("Could not send email.");
+    }
   }
+
+  if (options?.throwOnMissingBinding) {
+    console.warn("[Email] Neither RESEND_API_KEY nor Cloudflare EMAIL binding is configured.");
+    throw new Error("Email delivery is not configured; use password sign-in.");
+  }
+  console.warn("[Email] Skipping transactional email (no email provider configured).");
+  return false;
 }
 
 export async function sendTransactionalEmail(
