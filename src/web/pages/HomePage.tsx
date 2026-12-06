@@ -77,14 +77,14 @@ export function HomePage() {
       {/* 1. MINIMAL FITTED HERO — Top-Middle Logo, Left Text + Compact Upload Box, Right Unobstructed Emperor */}
       <section className="relative bg-transparent px-4 sm:px-6 pt-5 sm:pt-7 lg:pt-8 pb-10 sm:pb-12">
         <div
-          className={`relative mx-auto w-full max-w-[1280px] overflow-hidden md:rounded-[24px] lg:rounded-[28px] md:border md:border-white/15 md:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.75)] flex flex-col md:flex-row md:items-center transition-all ${
+          className={`relative mx-auto w-full max-w-[1280px] overflow-hidden rounded-[22px] md:rounded-[24px] lg:rounded-[28px] border border-white/15 shadow-[0_24px_70px_-18px_rgba(0,0,0,0.75)] md:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.75)] flex flex-col md:flex-row md:items-center transition-all ${
             heroToolActive
               ? "md:min-h-[580px]"
-              : "md:min-h-[520px] lg:min-h-[580px] xl:min-h-[620px]"
+              : "min-h-[540px] sm:min-h-[560px] md:min-h-[520px] lg:min-h-[580px] xl:min-h-[620px]"
           }`}
         >
           {/* Centered top-middle logo inside Hero (transparent, no bar/pill behind it) */}
-          <div className="relative z-20 mb-4 flex justify-center md:mb-0 md:absolute md:top-5 lg:top-6 md:left-1/2 md:-translate-x-1/2">
+          <div className="relative z-20 pt-5 pb-2 flex justify-center md:p-0 md:mb-0 md:absolute md:top-5 lg:top-6 md:left-1/2 md:-translate-x-1/2">
             <Link
               to="/"
               aria-label="BeverlyFlow home"
@@ -94,8 +94,8 @@ export function HomePage() {
             </Link>
           </div>
 
-          {/* Desktop / Tablet (md+): Emperor background fitted cleanly so the guy on the right is fully visible */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+          {/* Emperor background fitted cleanly across mobile, tablet, and desktop */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <picture className="block h-full w-full">
               <source
                 type="image/avif"
@@ -113,12 +113,21 @@ export function HomePage() {
                 height={720}
                 alt=""
                 fetchPriority="high"
-                className="h-full w-full object-cover md:object-[88%_34%] lg:object-[78%_32%]"
+                className="h-full w-full object-cover object-[76%_22%] md:object-[88%_34%] lg:object-[78%_32%]"
               />
             </picture>
-            {/* Soft left-side readability gradient ONLY behind left text & box; 0% over the Emperor */}
+            {/* Mobile readability gradient: lets Emperor show at top/right while keeping text & upload card crisp */}
             <div
-              className="absolute inset-0 transition-opacity duration-300"
+              className="absolute inset-0 md:hidden transition-opacity duration-300"
+              style={{
+                background: heroToolActive
+                  ? "rgba(8, 6, 20, 0.72)"
+                  : "linear-gradient(180deg, rgba(6,4,18,0.48) 0%, rgba(6,4,18,0.34) 28%, rgba(6,4,18,0.68) 65%, rgba(6,4,18,0.82) 100%)",
+              }}
+            />
+            {/* Desktop soft left-side readability gradient ONLY behind left text & box; 0% over the Emperor */}
+            <div
+              className="absolute inset-0 hidden md:block transition-opacity duration-300"
               style={{
                 background: heroToolActive
                   ? "rgba(8, 6, 20, 0.62)"
@@ -128,7 +137,7 @@ export function HomePage() {
           </div>
 
           {/* Foreground: Left text + upload box (expands smoothly when an image is loaded) */}
-          <div className="relative z-10 w-full md:px-7 lg:px-10 md:pt-16 md:pb-8 lg:pt-16 lg:pb-10">
+          <div className="relative z-10 w-full px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-6 md:px-7 lg:px-10 md:pt-16 md:pb-8 lg:pt-16 lg:pb-10">
             <div
               className={
                 heroToolActive
@@ -170,34 +179,6 @@ export function HomePage() {
                 compactHero
                 onPhaseChange={handleHeroPhaseChange}
               />
-
-              {/* Mobile (<768px): full uncropped 16:9 Emperor image right below text + box */}
-              {!heroToolActive && (
-                <div className="md:hidden pt-1">
-                  <div className="relative overflow-hidden rounded-2xl border border-white/15 aspect-video w-full shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
-                    <picture className="block h-full w-full">
-                      <source
-                        type="image/avif"
-                        srcSet="/hero/hero-emperor-army-960.avif 960w, /hero/hero-emperor-army-1280.avif 1280w"
-                        sizes="100vw"
-                      />
-                      <source
-                        type="image/webp"
-                        srcSet="/hero/hero-emperor-army-960.webp 960w, /hero/hero-emperor-army-1280.webp 1280w"
-                        sizes="100vw"
-                      />
-                      <img
-                        src="/hero/hero-emperor-army-original.jpg"
-                        width={1280}
-                        height={720}
-                        alt="Blue halftone emperor in laurel and cape waving across an open field to his army"
-                        fetchPriority="high"
-                        className="h-full w-full object-cover object-center"
-                      />
-                    </picture>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
