@@ -74,6 +74,12 @@
   "ai": {
     "binding": "AI"
   },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@beverlyflow.xyz"]
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *"]
   },
@@ -82,7 +88,6 @@
     "BETTER_AUTH_URL": "https://beverlyflow.xyz",
     "PAYMENTS_ENABLED": "true",
     "ADMIN_EMAIL": "sadmanmubassir@gmail.com",
-    "RESEND_FROM_EMAIL": "BeverlyFlow <noreply@beverlyflow.xyz>",
     "TURNSTILE_SITE_KEY": "",
     "CREEM_API_BASE": "https://api.creem.io",
     "NOWPAYMENTS_API_BASE": "https://api.nowpayments.io",

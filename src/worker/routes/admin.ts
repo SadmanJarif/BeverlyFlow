@@ -1759,7 +1759,7 @@ adminRoutes.post("/test-email", async (c) => {
     buildPaymentReceiptEmail,
     buildSubscriptionCancelEmail,
     buildWelcomeEmail,
-    sendResendEmail,
+    sendEmail,
   } = await import("../lib/email");
 
   const tpl = body.template || "welcome";
@@ -1787,7 +1787,7 @@ adminRoutes.post("/test-email", async (c) => {
                 : buildWelcomeEmail(actor.name);
 
   try {
-    await sendResendEmail(c.env, { to, ...built }, { throwOnMissingKey: true });
+    await sendEmail(c.env, { to, ...built }, { throwOnMissingBinding: true });
     return c.json({ ok: true, template: tpl, to });
   } catch (err) {
     return c.json(

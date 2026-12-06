@@ -43,8 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         creemEnabled: false,
         nowPaymentsEnabled: true,
         turnstileSiteKey: "",
-        googleAuthEnabled: false,
-        resendEnabled: false,
+        emailEnabled: false,
       });
     } finally {
       setLoading(false);

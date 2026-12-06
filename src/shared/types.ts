@@ -117,8 +117,7 @@ export interface AuthMeResponse {
   creemEnabled: boolean;
   nowPaymentsEnabled: boolean;
   turnstileSiteKey: string;
-  googleAuthEnabled: boolean;
-  resendEnabled: boolean;
+  emailEnabled: boolean;
 }
 
 export interface InvoiceRecord {

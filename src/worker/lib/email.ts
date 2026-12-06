@@ -17,42 +17,33 @@ export interface SendEmailParams {
   text: string;
 }
 
-export async function sendResendEmail(
+export async function sendEmail(
   env: WorkerEnv,
   params: SendEmailParams,
-  options?: { throwOnMissingKey?: boolean }
+  options?: { throwOnMissingBinding?: boolean }
 ): Promise<boolean> {
-  if (!env.RESEND_API_KEY) {
-    if (options?.throwOnMissingKey) {
-      console.warn("[Resend] RESEND_API_KEY is not configured.");
+  if (!env.EMAIL) {
+    if (options?.throwOnMissingBinding) {
+      console.warn("[Email] Cloudflare EMAIL binding is not configured.");
       throw new Error("Email delivery is not configured; use password sign-in.");
     }
-    console.warn("[Resend] Skipping transactional email (RESEND_API_KEY not set).");
+    console.warn("[Email] Skipping transactional email (EMAIL binding not configured).");
     return false;
   }
 
-  const from = env.RESEND_FROM_EMAIL || `${BRAND.name} <noreply@${BRAND.domain}>`;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [params.to],
+  try {
+    await env.EMAIL.send({
+      from: { email: `noreply@${BRAND.domain}`, name: BRAND.name },
+      to: params.to,
       subject: params.subject,
       html: params.html,
       text: params.text,
-    }),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    console.error("[Resend] Email delivery failed:", res.status, errText.slice(0, 300));
+    });
+    return true;
+  } catch (err) {
+    console.error("[Email] Cloudflare Email Service delivery failed:", err instanceof Error ? err.message : err);
     throw new Error("Could not send email.");
   }
-  return true;
 }
 
 export async function sendTransactionalEmail(
@@ -60,9 +51,9 @@ export async function sendTransactionalEmail(
   params: SendEmailParams
 ): Promise<void> {
   try {
-    await sendResendEmail(env, params, { throwOnMissingKey: false });
+    await sendEmail(env, params, { throwOnMissingBinding: false });
   } catch (err) {
-    console.error("[Resend] Transactional email error:", err instanceof Error ? err.message : err);
+    console.error("[Email] Transactional email error:", err instanceof Error ? err.message : err);
   }
 }
 

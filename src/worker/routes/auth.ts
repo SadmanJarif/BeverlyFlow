@@ -24,8 +24,7 @@ authRoutes.get("/me", async (c) => {
   const paymentsEnabled = c.env.PAYMENTS_ENABLED === "true";
   const creemEnabled = paymentsEnabled && Boolean(c.env.CREEM_API_KEY);
   const nowPaymentsEnabled = paymentsEnabled && Boolean(c.env.NOWPAYMENTS_API_KEY);
-  const googleAuthEnabled = Boolean(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET);
-  const resendEnabled = Boolean(c.env.RESEND_API_KEY);
+  const emailEnabled = Boolean(c.env.EMAIL);
   const turnstileSiteKey = c.env.TURNSTILE_SECRET_KEY ? c.env.TURNSTILE_SITE_KEY || "" : "";
 
   if (!user) {
@@ -47,8 +46,7 @@ authRoutes.get("/me", async (c) => {
       creemEnabled,
       nowPaymentsEnabled,
       turnstileSiteKey,
-      googleAuthEnabled,
-      resendEnabled,
+      emailEnabled,
     };
     return c.json(body);
   }
@@ -120,8 +118,7 @@ authRoutes.get("/me", async (c) => {
     creemEnabled,
     nowPaymentsEnabled,
     turnstileSiteKey,
-    googleAuthEnabled,
-    resendEnabled,
+    emailEnabled,
   };
 
   return c.json(body);
@@ -165,7 +162,7 @@ authRoutes.on(["GET", "POST"], "/*", async (c) => {
       path.endsWith("/email-otp/send-verification-otp") ||
       path.endsWith("/request-password-reset") ||
       path.endsWith("/forget-password")) &&
-    !c.env.RESEND_API_KEY
+    !c.env.EMAIL
   ) {
     return c.json(
       { error: "Email delivery is not configured; use password sign-in." },

@@ -4,13 +4,21 @@ export interface WorkerEnv {
   FILES?: R2Bucket;
   AI: Ai;
   ASSETS: Fetcher;
+  EMAIL?: {
+    send(message: {
+      from: string | { email: string; name?: string };
+      to: string | string[];
+      subject: string;
+      html?: string;
+      text?: string;
+    }): Promise<unknown>;
+  };
 
   // Config vars
   APP_URL: string;
   BETTER_AUTH_URL?: string;
   PAYMENTS_ENABLED: string;
   ADMIN_EMAIL: string;
-  RESEND_FROM_EMAIL: string;
   TURNSTILE_SITE_KEY?: string;
   CREEM_API_BASE?: string;
   NOWPAYMENTS_API_BASE?: string;
@@ -23,9 +31,6 @@ export interface WorkerEnv {
   // Secrets (from .dev.vars locally or `wrangler secret put` in production)
   BETTER_AUTH_SECRET: string;
   FILE_SIGNING_SECRET?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  RESEND_API_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   OPENROUTER_API_KEY?: string;
   CREEM_API_KEY?: string;
