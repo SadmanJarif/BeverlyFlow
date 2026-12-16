@@ -16,7 +16,11 @@ export const BRAND = {
 } as const;
 
 /** Real social handles only — leave empty until supplied by the owner. */
-export const SOCIALS: readonly { label: string; href: string }[] = [];
+export const SOCIALS: readonly { label: string; href: string }[] = [
+  { label: "Instagram", href: "https://www.instagram.com/beverlyflow.xyz/" },
+  { label: "YouTube", href: "https://www.youtube.com/@beverlyflow" },
+  { label: "TikTok", href: "https://www.tiktok.com/@jitu82k" },
+];
 
 export const AI_MODELS = {
   /** Image-to-image regeneration pass for Deep Clean */

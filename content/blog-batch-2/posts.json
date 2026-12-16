@@ -1191,5 +1191,206 @@
         "answer": "Removing metadata from images you own is a normal editing task. What matters is whether you follow the platform's disclosure and community rules and avoid misleading your audience."
       }
     ]
+  },
+  {
+    "slug": "instagram-reach-limited-ai-label-review",
+    "path": "/blog/instagram-reach-limited-ai-label-review",
+    "title": "Instagram Reach Limited by an AI Label? How to Request a Review | BeverlyFlow",
+    "h1": "Instagram Reach Limited by an AI Label? How to Request a Review",
+    "description": "Instagram limited your reach over a missing AI label, or labelled your real photo as AI? Here's what the label means, how to request a review, and how to check your file before reposting.",
+    "category": "How-To Guide",
+    "tags": [
+      "Instagram",
+      "AI label",
+      "reach",
+      "request a review",
+      "C2PA"
+    ],
+    "primaryKeyword": "instagram reach limited ai label request review",
+    "author": "BeverlyFlow Team",
+    "publishedAt": "2026-12-17",
+    "updatedAt": "2026-12-17",
+    "publishedLabel": "December 17, 2026",
+    "readTime": "6 min read",
+    "tldr": "There are two different problems. If Instagram **limited your reach** because it thinks a required AI label is missing, use **Request a review**. If Instagram put an **AI info label** on your post because of signals inside the file, check what your file declares with the free [metadata inspector](/tools/metadata-inspector) before reposting. Neither fix guarantees your reach comes back.",
+    "heroImage": {
+      "src": "/blog/images/stop-instagram-ai-info-label-hero.webp",
+      "alt": "A smartphone showing an abstract photo feed with a small glowing tag hovering above one tile",
+      "caption": "A reach-limited notice and an AI info label are two different problems with two different fixes.",
+      "width": 1600,
+      "height": 900
+    },
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Short answer"
+      },
+      {
+        "type": "p",
+        "text": "There are two different problems, and they have two different fixes:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "**Instagram limited your reach** because it thinks your post is realistic AI content that needed an AI label and didn't have one. For this, Instagram gives you a **Request a review** option. If the post really is AI, adding the label is the faster fix.",
+          "**Instagram put an \"AI content\" / \"AI info\" label on your post** because of signals inside the file itself. Meta's help pages do not publish an appeal route for this label. The practical fix is to check what your file declares, and if the label is wrong for your own photo, clean the metadata from your original and repost."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Neither fix guarantees your reach comes back. This guide explains what Meta has actually published, so you can pick the honest route for your post."
+      },
+      {
+        "type": "cta",
+        "text": "Check your file free with the [metadata inspector](/tools/metadata-inspector) before you repost."
+      },
+      {
+        "type": "h2",
+        "text": "What the AI label means"
+      },
+      {
+        "type": "p",
+        "text": "Instagram labels content that was created or modified with AI. According to Instagram's Help Center, content may be labelled automatically when it contains industry-standard AI signals, or you can label it yourself with the **Add AI label** toggle when you share a post, reel, or story ([Label AI content on Instagram](https://help.instagram.com/761121959519495))."
+      },
+      {
+        "type": "p",
+        "text": "Meta reads two industry standards in the file: **C2PA Content Credentials** and **IPTC metadata** (including the DigitalSourceType field). Editing apps, phone features, and AI tools can write these fields into a file automatically — sometimes after a small edit, such as a generative fill or an AI cleanup tool, even when the photo itself is a real camera photo."
+      },
+      {
+        "type": "p",
+        "text": "Since 2 December 2026, Meta has also enforced labelling for realistic AI content more strictly: unlabeled realistic AI content that Meta detects can become ineligible for recommendations (Explore, suggested Reels, and similar surfaces), and creators are notified when that happens. Meta says the label itself is informational and does not reduce distribution — what costs reach is posting realistic AI content *without* the required label."
+      },
+      {
+        "type": "h2",
+        "text": "Why your reach may have dropped"
+      },
+      {
+        "type": "p",
+        "text": "If your reach dropped after the December 2026 change, check these in order:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "**A reach-limited notice.** Instagram notifies you when a post or profile becomes ineligible for recommendations because it thinks an AI label is missing. That notice is the starting point for a review.",
+          "**Account Status.** On a professional account, Account Status shows recommendation eligibility. Go to your profile, tap the menu, then **Account Status** under \"More info and support\" ([Recommendations on Instagram](https://help.instagram.com/1615012435678060)).",
+          "**A label on the post itself.** If the post shows \"AI content\" but you received no reach notice, the label most likely came from signals in the file. That is a metadata question, not an appeal question.",
+          "**Something else entirely.** Not every reach drop is about AI labels. If there is no notice, no label, and Account Status is clean, look at the usual causes first — posting time, watch time, shares, and whether the content is being recommended at all."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "How to request a review (reach limited)"
+      },
+      {
+        "type": "p",
+        "text": "Use this route when Instagram limited your reach and you believe the content is **not** realistic AI content that needed a label — for example, a real camera photo flagged by mistake."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Open the notification that says your reach is limited. It is tied to the specific post.",
+          "If you can't find the notification, open **Account Status** from your profile menu and find the flagged content there.",
+          "Open the listed post and confirm it is the one you think it is.",
+          "Choose **Request a review** instead of adding the AI label.",
+          "Wait for Instagram's decision. Meta says most reviews are processed quickly and you are notified of the outcome. If Meta agrees it was a mistake, the post becomes eligible for recommendations again without a label."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Two honest warnings:"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "If the post **did** use realistic AI, requesting a review only delays the fix. Adding the **Add AI label** toggle is what restores recommendation eligibility in that case.",
+          "Don't add an AI label to a genuinely real photo just to end the dispute. That tells your audience something that isn't true. The review is the honest route for a false flag."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Keep your original camera file or project file. It is the best evidence of how the post was made, whichever route you take."
+      },
+      {
+        "type": "h2",
+        "text": "If the label came from your file"
+      },
+      {
+        "type": "p",
+        "text": "When a label appears because of C2PA or IPTC signals in the upload, Meta's help pages describe how the label got there but do not offer a way to contest it on the live post. You cannot switch off an auto-applied label on a post that is already published."
+      },
+      {
+        "type": "p",
+        "text": "What you can do:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "**Check the original file before reposting.** Run it through a metadata inspector and look for C2PA Content Credentials and IPTC DigitalSourceType values such as `trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia`. Our free [metadata inspector](/tools/metadata-inspector) shows these fields in your browser.",
+          "**Work out which tool wrote the signal.** A generative edit in a photo app, a phone AI cleanup feature, or an export preset can add the declaration even when most of the image is a real photograph.",
+          "**Decide what is true for your post.** If AI materially created or changed realistic content, label it — that is what the rule asks, and Meta says the label itself does not hurt distribution. If the signal is wrong for your own photo — for example, an editor wrote an AI declaration after a minor cleanup — you can remove the metadata from your own file and repost the clean original.",
+          "**Repost only after checking.** Delete-and-repost is the only route for a live post with a wrong auto-label, so verify the cleaned file first, or you will repeat the same result."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "For the step-by-step version for posts, see [how to remove AI info from an Instagram post](/remove-ai-info-from-instagram-post). For why real photos get labelled in the first place, read [why the Instagram \"AI info\" label appears](/blog/stop-instagram-ai-info-label)."
+      },
+      {
+        "type": "h2",
+        "text": "Before you post: a 1-minute metadata check"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Inspect the **exported** file, not the project file. Signals are written at export.",
+          "Look for C2PA / Content Credentials and IPTC DigitalSourceType.",
+          "Check GPS and device fields too if privacy matters — metadata can carry location.",
+          "If you clean a file, inspect it again after cleaning to confirm the fields are gone.",
+          "Keep the untouched original. Cleaning is for the copy you publish."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "BeverlyFlow's inspector is free to use. Cleaning credits and plans are on the [pricing page](/pricing)."
+      },
+      {
+        "type": "h2",
+        "text": "What this guide cannot promise"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "It cannot promise a review will succeed, or that reach will return to a previous level.",
+          "Removing metadata from your own file does not change what the content is. If realistic AI content needs a label under Meta's rules, posting it unlabeled can still cost recommendation eligibility.",
+          "Rules change. Check Instagram's Help Center for the current version before you act: [Label AI content on Instagram](https://help.instagram.com/761121959519495)."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Why does Instagram say \"AI info\" / \"AI content\" on my real photo?",
+        "answer": "Usually because of signals inside the file. Meta reads industry-standard AI signals such as C2PA Content Credentials and IPTC metadata, which editing apps and phone AI features can write automatically, even after a small edit to a real camera photo. You can check your original file with a metadata inspector before reposting."
+      },
+      {
+        "question": "Can I appeal an AI label on Instagram?",
+        "answer": "It depends which problem you have. If Instagram limited your reach because it thinks a required AI label is missing, you can request a review from the notification or from Account Status. If the label was auto-applied because of signals in the file, Meta's help pages do not publish an appeal route for the live post; the practical fix is to check the file, clean the metadata from your own original if the signal is wrong, and repost."
+      },
+      {
+        "question": "Does the AI label reduce my reach?",
+        "answer": "Meta says the label is informational and does not penalize distribution. Since 2 December 2026, what can cost reach is realistic AI content posted without a required label, which can become ineligible for recommendations."
+      },
+      {
+        "question": "How do I request a review for limited reach?",
+        "answer": "Open the reach-limited notification, or go to your profile menu and open Account Status, find the flagged post, and choose \"Request a review\" instead of adding the label. Meta says most reviews are processed quickly and you are notified of the outcome."
+      },
+      {
+        "question": "Should I delete and repost?",
+        "answer": "Only for a live post with a wrong auto-applied label, because that label cannot be switched off after posting. Check and, if needed, clean the original file first, then repost. If your reach was limited and a review is available, use the review instead of deleting."
+      },
+      {
+        "question": "What metadata should I check before posting?",
+        "answer": "Look for C2PA Content Credentials and IPTC DigitalSourceType values that declare AI creation or editing, and check GPS/device fields if privacy matters. Inspect the exported file you will actually upload, and re-inspect after any cleaning."
+      }
+    ]
   }
 ]
