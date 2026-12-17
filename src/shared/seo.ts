@@ -547,10 +547,44 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     description:
       "Explore all BeverlyFlow image and video tools: metadata remover, C2PA/EXIF inspector, Gemini logo remover, SynthID remover, resizer, quality report, and batch ZIP.",
     h1: "All AI Image & Video Tools",
-    subhead: "Every metadata hygiene and watermark cleaning utility in one honest workflow.",
-    lastmod: "2026-12-06",
-    faqs: [],
-    relatedLinks: TOOL_LANDING_LINKS,
+    subhead:
+      "Every metadata hygiene and watermark cleaning utility in one honest workflow: inspect a file for C2PA Content Credentials, XMP and EXIF first, strip what you do not want to share, then clean visible logos or disrupt invisible SynthID-class signals before you post.",
+    lastmod: "2026-12-17",
+    faqs: [
+      {
+        question: "Which BeverlyFlow tool should I use first?",
+        answer: "Start with the free metadata inspector. It runs in your browser and shows whether your image or video carries C2PA Content Credentials, XMP packets, EXIF headers or GPS location data, so you know exactly what a platform or viewer could read before you decide what to clean.",
+      },
+      {
+        question: "What is the difference between metadata stripping and Deep Clean?",
+        answer: "Metadata stripping removes the signed credentials and headers stored inside the file container and preserves your visible pixels. Deep Clean goes further: it also removes visible corner logos and uses a low-strength diffusion pass to disrupt invisible pixel-level signals such as SynthID-class watermarks, which re-synthesizes fine textures.",
+      },
+      {
+        question: "Are the BeverlyFlow tools free to use?",
+        answer: "Scanning and browser-side C2PA/metadata stripping are free. Every new account also gets 3 free credits with no card required, plus 1 free daily refill credit. Visible logo removal costs 1 credit and Deep Clean costs 3 credits; failed removals refund their credits automatically.",
+      },
+      {
+        question: "Can I clean Instagram or TikTok posts that were labelled as AI?",
+        answer: "If your own photo or video was labelled because an editor embedded C2PA or IPTC metadata, cleaning that metadata before re-uploading can stop the same signal being read again. Platforms also use visual detection, so removal is never guaranteed, and you should always follow each platform's AI disclosure rules for genuinely AI-generated content.",
+      },
+      {
+        question: "Do my files get uploaded when I scan them?",
+        answer: "No. Credential inspection for C2PA, XMP and EXIF runs locally in your browser before any upload. Files are only sent to BeverlyFlow's private Worker storage when you start a server-side cleaning pass, and website jobs auto-delete after 24 hours.",
+      },
+    ],
+    relatedLinks: [
+      ...TOOL_LANDING_LINKS,
+      {
+        path: "/blog/instagram-reach-limited-ai-label-review",
+        label: "Instagram AI Label Review Guide",
+        desc: "Why real photos get an AI info label, how reach review works, and what to check before you post.",
+      },
+      {
+        path: "/pricing",
+        label: "Plans & Pricing",
+        desc: "Start free with 3 credits, then upgrade from $9/month or try a plan for $1 for one day.",
+      },
+    ],
   },
   "/developers": {
     path: "/developers",
