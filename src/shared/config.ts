@@ -19,7 +19,6 @@ export const BRAND = {
 export const SOCIALS: readonly { label: string; href: string }[] = [
   { label: "Instagram", href: "https://www.instagram.com/beverlyflow.xyz/" },
   { label: "YouTube", href: "https://www.youtube.com/@beverlyflow" },
-  { label: "TikTok", href: "https://www.tiktok.com/@jitu82k" },
 ];
 
 export const AI_MODELS = {
