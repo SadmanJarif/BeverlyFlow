@@ -14,7 +14,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { BRAND } from "../../shared/config";
+import { BRAND, CREDIT_PACKS } from "../../shared/config";
 import { SEO_PAGES } from "../../shared/seo";
 import { SeoHead } from "../components/SeoHead";
 import PricingSection from "../components/ui/pricing-section";
@@ -53,6 +53,55 @@ export function PricingPage() {
           <Link to="/refund-policy" className="font-medium text-[#c4b5fd] hover:text-white hover:underline">
             Read refund policy →
           </Link>
+        </div>
+      </section>
+
+      {/* One-time credit packs — no subscription */}
+      <section className="border-b border-white/10 bg-transparent py-16 sm:py-20">
+        <div className="mx-auto max-w-[1000px] px-4 sm:px-6">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a78bfa]">
+            No subscription
+          </p>
+          <h2 className="mt-2 text-title text-white">One-time credit packs.</h2>
+          <p className="mt-2 max-w-[640px] text-body text-slate-300">
+            Only clean a few files now and then? Buy credits once instead of subscribing.
+            Pack credits stack on top of your balance, never expire, and work across the web
+            app, REST API, and MCP server.
+          </p>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {CREDIT_PACKS.map((pack) => (
+              <div key={pack.id} className="bf-card flex flex-col p-6">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[16px] font-bold text-white">{pack.name}</h3>
+                  {pack.badge && (
+                    <span className="rounded-full bg-[#6c47ff]/25 px-2 py-0.5 text-[11px] font-semibold text-[#c4b5fd]">
+                      {pack.badge}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 text-white">
+                  <span className="text-3xl font-bold">${pack.priceUsd}</span>{" "}
+                  <span className="text-[13px] text-slate-300">
+                    one-time · ≈ ${(pack.priceUsd / pack.credits).toFixed(2)} per credit
+                  </span>
+                </p>
+                <p className="mt-2 flex-1 text-[13px] leading-relaxed text-slate-300">
+                  {pack.description}
+                </p>
+                <Link
+                  to="/dashboard/billing"
+                  className="btn-gradient mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[14px] font-semibold text-white"
+                >
+                  Buy {pack.credits} credits <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-[12px] text-slate-400">
+            New here? Create a free account first — you get 3 free credits, then packs are in
+            Dashboard → Billing. Paid via NOWPayments crypto, same as plans.
+          </p>
         </div>
       </section>
 

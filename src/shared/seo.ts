@@ -164,12 +164,13 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     path: "/pricing",
     title: "Plans & Pricing | BeverlyFlow",
     description:
-      "Start with 3 free credits—no card needed. Try Starter ($9/mo) or Grow ($19/mo) for $1 via NOWPayments crypto, or scale up to 4,000 credits/month.",
+      "Start with 3 free credits—no card needed. $1 one-day trial, plans from $9/mo, or one-time credit packs from $9 with no subscription.",
     h1: "Stop getting flagged as AI content.",
     highlight: "AI content.",
     eyebrow: "Pricing",
+    lastmod: "2026-12-18",
     subhead:
-      "Every new account gets 3 free credits. Upgrade with a $1 one-day trial via NOWPayments crypto when you need ongoing removals, API, or MCP access.",
+      "Every new account gets 3 free credits. Upgrade with a $1 one-day trial, a monthly plan, or a one-time credit pack with no subscription when you need ongoing removals, API, or MCP access.",
     faqs: [
       {
         question: "What is included for free?",
@@ -180,6 +181,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         question: "How does the $1 one-day trial work?",
         answer:
           "Click any plan to generate a $1 NOWPayments crypto invoice. Once confirmed, your workspace unlocks that plan's credits and priority processing with zero automatic card rebilling.",
+      },
+      {
+        question: "Can I buy credits without a subscription?",
+        answer:
+          "Yes. One-time credit packs cost $9 for 50 credits, $22 for 150 credits, or $49 for 400 credits. Pack credits stack on top of your balance, never expire, and work across the web app, REST API, and MCP server. Buy them from Dashboard → Billing after creating a free account.",
       },
       {
         question: "What payment methods do you accept?",
