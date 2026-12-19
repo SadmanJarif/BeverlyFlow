@@ -67,6 +67,21 @@ export function isOwnerEmail(email?: string | null): boolean {
   return (email || "").trim().toLowerCase() === OWNER_EMAIL;
 }
 
+/** Parse a comma-separated ADMIN_EMAIL config value into normalized emails. */
+export function parseAdminEmails(raw?: string | null): string[] {
+  return (raw || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** True when email is in the comma-separated ADMIN_EMAIL list (owner always counts). */
+export function isAdminEmail(email?: string | null, adminEmailConfig?: string | null): boolean {
+  const normalized = (email || "").trim().toLowerCase();
+  if (!normalized) return false;
+  return normalized === OWNER_EMAIL || parseAdminEmails(adminEmailConfig).includes(normalized);
+}
+
 export function isAdminPanelRole(role?: string | null): boolean {
   const r = normalizeRole(role);
   return r === "owner" || r === "admin" || r === "staff";

@@ -87,7 +87,7 @@
     "APP_URL": "https://beverlyflow.xyz",
     "BETTER_AUTH_URL": "https://beverlyflow.xyz",
     "PAYMENTS_ENABLED": "true",
-    "ADMIN_EMAIL": "sadmanmubassir@gmail.com",
+    "ADMIN_EMAIL": "sadmanmubassir@gmail.com,jihadul557@gmail.com",
     "TURNSTILE_SITE_KEY": "",
     "CREEM_API_BASE": "https://api.creem.io",
     "NOWPAYMENTS_API_BASE": "https://api.nowpayments.io",

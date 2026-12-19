@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { isOwnerEmail, normalizeRole, type UserRole } from "../../shared/rbac";
+import { isAdminEmail, isOwnerEmail, normalizeRole, type UserRole } from "../../shared/rbac";
 import type { AppDb } from "../db";
 import { adminAuditLog, users } from "../db/schema";
 
@@ -42,7 +42,8 @@ export async function resolveDbUserAuth(
   db: AppDb,
   userId: string,
   email: string,
-  ipAddress?: string | null
+  ipAddress?: string | null,
+  adminEmailConfig?: string | null
 ): Promise<{ role: UserRole; banned: boolean; banReason: string | null }> {
   const row = await db
     .select({
@@ -56,7 +57,12 @@ export async function resolveDbUserAuth(
     .get();
 
   if (!row) {
-    return { role: isOwnerEmail(email) ? "owner" : "user", banned: false, banReason: null };
+    const role: UserRole = isOwnerEmail(email)
+      ? "owner"
+      : isAdminEmail(email, adminEmailConfig)
+        ? "admin"
+        : "user";
+    return { role, banned: false, banReason: null };
   }
 
   let role = normalizeRole(row.role);
@@ -71,6 +77,15 @@ export async function resolveDbUserAuth(
     await db
       .update(users)
       .set({ role: "owner", banned: false, banReason: null, bannedAt: null })
+      .where(eq(users.id, userId));
+  } else if (isAdminEmail(email, adminEmailConfig) && role !== "admin" && role !== "owner") {
+    // Emails in the comma-separated ADMIN_EMAIL config are always admins.
+    role = "admin";
+    banned = false;
+    banReason = null;
+    await db
+      .update(users)
+      .set({ role: "admin", banned: false, banReason: null, bannedAt: null })
       .where(eq(users.id, userId));
   }
 

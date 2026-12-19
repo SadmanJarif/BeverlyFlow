@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { LIMITS } from "../../shared/config";
+import { isAdminEmail } from "../../shared/rbac";
 import type { CreditsResponse } from "../../shared/types";
 import { getDb } from "../db";
 import type { AppVariables, WorkerEnv } from "../env";
@@ -29,8 +30,7 @@ creditsRoutes.get("/", async (c) => {
   await ensureSignupBonus(db, user.id);
   const refill = await ensureDailyFreeRefill(db, user.id);
 
-  const adminEmail = (c.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const isAdmin = Boolean(adminEmail && user.email.toLowerCase() === adminEmail);
+  const isAdmin = isAdminEmail(user.email, c.env.ADMIN_EMAIL);
 
   const [balance, paid, logoToday, deepToday, textToday, ledgerRows] = await Promise.all([
     getCreditBalance(db, user.id),

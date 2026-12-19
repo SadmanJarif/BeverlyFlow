@@ -9,6 +9,7 @@ import {
   type DeepCleanStrengthKey,
 } from "../../shared/config";
 import type { JobParams, JobRecord, JobStatus, JobType } from "../../shared/types";
+import { isAdminEmail } from "../../shared/rbac";
 import { getDb } from "../db";
 import { jobs } from "../db/schema";
 import type { AppVariables, WorkerEnv } from "../env";
@@ -214,9 +215,7 @@ jobsRoutes.get("/:id", async (c) => {
     return c.json({ error: "Job not found" }, 404);
   }
 
-  const isAdmin =
-    Boolean(c.env.ADMIN_EMAIL) &&
-    user.email.toLowerCase() === c.env.ADMIN_EMAIL.trim().toLowerCase();
+  const isAdmin = isAdminEmail(user.email, c.env.ADMIN_EMAIL);
 
   if (row.userId !== user.id && !isAdmin) {
     return c.json({ error: "Forbidden" }, 403);
@@ -261,8 +260,7 @@ jobsRoutes.post("/", async (c) => {
   const jobType: "logo_remove" | "deep_clean" = jobTypeRaw;
 
   const isBatch = String(formData.get("isBatch") || "false") === "true";
-  const adminEmail = (c.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const isAdmin = Boolean(adminEmail && user.email.toLowerCase() === adminEmail);
+  const isAdmin = isAdminEmail(user.email, c.env.ADMIN_EMAIL);
   const paid = isAdmin || (await isPaidUser(db, user.id));
 
   if (isBatch && !paid) {
@@ -598,9 +596,7 @@ jobsRoutes.delete("/:id", async (c) => {
   const row = await db.select().from(jobs).where(eq(jobs.id, id)).get();
   if (!row) return c.json({ error: "Job not found" }, 404);
 
-  const isAdmin =
-    Boolean(c.env.ADMIN_EMAIL) &&
-    user.email.toLowerCase() === c.env.ADMIN_EMAIL.trim().toLowerCase();
+  const isAdmin = isAdminEmail(user.email, c.env.ADMIN_EMAIL);
   if (row.userId !== user.id && !isAdmin) {
     return c.json({ error: "Forbidden" }, 403);
   }

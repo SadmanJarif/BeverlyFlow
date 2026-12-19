@@ -64,7 +64,7 @@ app.use("/api/*", async (c, next) => {
     if (session?.user) {
       const db = getDb(c.env.DB);
       const ip = getClientIp(c.req.raw);
-      const authState = await resolveDbUserAuth(db, session.user.id, session.user.email, ip);
+      const authState = await resolveDbUserAuth(db, session.user.id, session.user.email, ip, c.env.ADMIN_EMAIL);
       c.set("user", {
         id: session.user.id,
         name: session.user.name,
@@ -273,7 +273,7 @@ async function gateAdminHtml(c: import("hono").Context<{ Bindings: WorkerEnv; Va
     if (session?.user) {
       actorId = session.user.id;
       actorEmail = session.user.email;
-      const state = await resolveDbUserAuth(db, session.user.id, session.user.email, ip);
+      const state = await resolveDbUserAuth(db, session.user.id, session.user.email, ip, c.env.ADMIN_EMAIL);
       actorRole = state.role;
       if (!state.banned && isAdminPanelRole(state.role)) {
         allowed = true;
