@@ -208,7 +208,7 @@ export function UsersSection({
   const pageCount = Math.max(1, Math.ceil(totalFiltered / 20));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">
@@ -287,7 +287,7 @@ export function UsersSection({
       ) : users.length === 0 ? (
         <EmptyState title="No users matched your filters" hint="Try clearing your search query or status filter." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[820px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
@@ -706,7 +706,7 @@ export function PaymentsSection({
   }, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">Payments</h1>
@@ -720,6 +720,7 @@ export function PaymentsSection({
           <option value="all">All statuses</option>
           <option value="completed">Completed</option>
           <option value="pending">Pending</option>
+          <option value="expired">Expired</option>
           <option value="failed">Failed</option>
         </select>
       </div>
@@ -729,7 +730,7 @@ export function PaymentsSection({
       ) : items.length === 0 ? (
         <EmptyState title="No payments found" hint="NOWPayments invoices will appear here automatically." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
@@ -758,7 +759,9 @@ export function PaymentsSection({
                       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         p.status === "completed"
                           ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-amber-500/15 text-amber-300"
+                          : p.status === "expired" || p.status === "failed"
+                            ? "bg-red-500/15 text-red-400"
+                            : "bg-amber-500/15 text-amber-300"
                       }`}
                     >
                       {p.status}
@@ -836,7 +839,7 @@ export function SubscriptionsSection({ notify }: { notify: NotifyFn }) {
   }, [notify]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div>
         <h1 className="text-xl font-semibold text-white">Subscriptions</h1>
         <p className="text-xs text-zinc-400">Active, trialing, and cancelled plan holders</p>
@@ -846,7 +849,7 @@ export function SubscriptionsSection({ notify }: { notify: NotifyFn }) {
       ) : items.length === 0 ? (
         <EmptyState title="No active subscriptions yet" hint="Paid subscribers will appear here once invoices settle." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
@@ -948,7 +951,7 @@ export function CouponsSection({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 min-w-0 max-w-full">
       <div>
         <h1 className="text-xl font-semibold text-white">Coupons</h1>
         <p className="text-xs text-zinc-400">
@@ -960,45 +963,60 @@ export function CouponsSection({
         onSubmit={create}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 rounded-2xl border border-white/[0.08] bg-[#111115] p-4"
       >
-        <input
-          required
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="CODE (e.g. LAUNCH20)"
-          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white uppercase"
-        />
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value as "percent" | "fixed" | "credits")}
-          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-zinc-200"
-        >
-          <option value="percent">% Discount</option>
-          <option value="fixed">Fixed USD Cents</option>
-          <option value="credits">Bonus Credits</option>
-        </select>
-        <input
-          type="number"
-          min={1}
-          required
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Value"
-          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
-        />
-        <input
-          type="number"
-          min={1}
-          value={maxUses}
-          onChange={(e) => setMaxUses(e.target.value)}
-          placeholder="Max uses"
-          className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
-        />
-        <button
-          type="submit"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#6c47ff] px-4 text-xs font-semibold text-white hover:bg-[#5a36e6] cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" /> Create
-        </button>
+        <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+          Coupon code
+          <input
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="CODE (e.g. LAUNCH20)"
+            className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white uppercase"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+          Reward type
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value as "percent" | "fixed" | "credits")}
+            className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-zinc-200"
+          >
+            <option value="percent">% Discount</option>
+            <option value="fixed">Fixed USD Cents</option>
+            <option value="credits">Bonus Credits</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+          {type === "percent" ? "Discount (%)" : type === "fixed" ? "Discount (USD cents)" : "Bonus credits"}
+          <input
+            type="number"
+            min={1}
+            required
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={type === "percent" ? "e.g. 20" : type === "fixed" ? "e.g. 500" : "e.g. 50"}
+            className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+          Max uses
+          <input
+            type="number"
+            min={1}
+            value={maxUses}
+            onChange={(e) => setMaxUses(e.target.value)}
+            placeholder="e.g. 100"
+            className="h-9 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-xs text-white"
+          />
+        </label>
+        <div className="flex flex-col gap-1">
+          <span className="text-[11px] font-medium text-transparent select-none" aria-hidden="true">Create</span>
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#6c47ff] px-4 text-xs font-semibold text-white hover:bg-[#5a36e6] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" /> Create
+          </button>
+        </div>
       </form>
 
       {loading ? (
@@ -1006,7 +1024,7 @@ export function CouponsSection({
       ) : items.length === 0 ? (
         <EmptyState title="No coupons created yet" hint="Create a promo or bonus-credit code above." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
@@ -1133,7 +1151,7 @@ export function MessagesSection({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div>
         <h1 className="text-xl font-semibold text-white">Messages</h1>
         <p className="text-xs text-zinc-400">
@@ -1262,7 +1280,7 @@ export function JobsSection({
   }, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-white">Generations &amp; Jobs</h1>
@@ -1282,14 +1300,15 @@ export function JobsSection({
       ) : items.length === 0 ? (
         <EmptyState title="No jobs yet" hint="Processing jobs will stream here automatically." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
-          <table className="w-full min-w-[740px] text-left text-xs">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
+          <table className="w-full min-w-[900px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-3">Tool</th>
                 <th className="py-3 px-3">Status</th>
                 <th className="py-3 px-3">Credits</th>
+                <th className="py-3 px-3">Error</th>
                 <th className="py-3 px-3">Created</th>
                 {canWrite && <th className="py-3 px-4 text-right">Actions</th>}
               </tr>
@@ -1313,7 +1332,14 @@ export function JobsSection({
                     </span>
                   </td>
                   <td className="py-3 px-3 font-mono text-[#c4b5fd]">{j.credits}</td>
-                  <td className="py-3 px-3 text-zinc-400">
+                  <td className="py-3 px-3 text-[11px] text-red-300 max-w-[280px]">
+                    {j.status === "failed" ? (
+                      <span className="break-words">{j.error || "No error recorded"}</span>
+                    ) : (
+                      <span className="text-zinc-600">—</span>
+                    )}
+                  </td>
+                  <td className="py-3 px-3 text-zinc-400 whitespace-nowrap">
                     {new Date(j.createdAt).toLocaleString()}
                   </td>
                   {canWrite && (
@@ -1408,7 +1434,7 @@ export function ApiKeysSection({
   }, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div>
         <h1 className="text-xl font-semibold text-white">API Keys</h1>
         <p className="text-xs text-zinc-400">All user bf_ keys for /api/v1 and /api/mcp</p>
@@ -1418,7 +1444,7 @@ export function ApiKeysSection({
       ) : items.length === 0 ? (
         <EmptyState title="No API keys issued" hint="Users can generate bf_ keys from their Account page." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
@@ -1512,7 +1538,7 @@ export function AuditLogSection({ notify }: { notify: NotifyFn }) {
   }, [notify]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 max-w-full">
       <div>
         <h1 className="text-xl font-semibold text-white">Audit Log</h1>
         <p className="text-xs text-zinc-400">
@@ -1524,7 +1550,7 @@ export function AuditLogSection({ notify }: { notify: NotifyFn }) {
       ) : items.length === 0 ? (
         <EmptyState title="No audit events recorded yet" hint="Admin actions and access attempts will appear here." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#111115]">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] rounded-2xl border border-white/[0.08] bg-[#111115]">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead className="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>

@@ -64,6 +64,20 @@ adminRoutes.use("*", async (c, next) => {
   return next();
 });
 
+/** Pending invoices older than this are reported as expired (read-time only;
+ * the DB row is untouched so a late NOWPayments webhook can still complete it). */
+const PENDING_PAYMENT_TTL_MS = 24 * 60 * 60 * 1000;
+function effectivePaymentStatus(status: string, createdAt: Date, nowMs = Date.now()): string {
+  const s = status.toLowerCase();
+  if (
+    (s === "pending" || s === "waiting" || s === "confirming") &&
+    nowMs - createdAt.getTime() > PENDING_PAYMENT_TTL_MS
+  ) {
+    return "expired";
+  }
+  return status;
+}
+
 function requirePerm(c: AdminCtx, perm: AdminPermission) {
   const user = c.get("user")!;
   if (!hasPermission(user.role, perm)) {
@@ -479,7 +493,7 @@ adminRoutes.get("/stats", async (c) => {
       email: userEmailMap.get(p.userId) || p.userId,
       plan: planName,
       amountUsd: p.amount / 100,
-      status: p.status,
+      status: effectivePaymentStatus(p.status, p.createdAt),
       createdAt: p.createdAt.toISOString(),
     };
   });
@@ -494,7 +508,9 @@ adminRoutes.get("/stats", async (c) => {
       .filter((p) => nowMs - p.createdAt.getTime() <= 30 * 24 * 60 * 60 * 1000)
       .reduce((s, p) => s + p.amount, 0) / 100;
   const failedPaymentsCount = allPayments.filter((p) =>
-    ["failed", "expired", "partially_paid"].includes(p.status.toLowerCase())
+    ["failed", "expired", "partially_paid"].includes(
+      effectivePaymentStatus(p.status, p.createdAt).toLowerCase()
+    )
   ).length;
 
   return c.json({
@@ -1156,7 +1172,7 @@ adminRoutes.get("/payments", async (c) => {
       planId,
       interval,
       invoiceUrl,
-      status: p.status,
+      status: effectivePaymentStatus(p.status, p.createdAt),
       createdAt: p.createdAt.toISOString(),
     };
   });

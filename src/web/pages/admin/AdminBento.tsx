@@ -286,7 +286,9 @@ export function AdminBento({
     [onBadgeSync]
   );
 
+  const kpiRequestRef = useRef(0);
   const loadKpis = useCallback(async (p: KpiPeriod) => {
+    const requestId = ++kpiRequestRef.current;
     setKpisLoading(true);
     try {
       const res = await fetch(`/api/admin/kpis?period=${encodeURIComponent(p)}`, {
@@ -294,11 +296,14 @@ export function AdminBento({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as AdminKpisResponse;
+      // Ignore stale responses: a slower earlier-period fetch must not
+      // overwrite the cards for the period currently selected.
+      if (requestId !== kpiRequestRef.current || json.period !== p) return;
       setKpis(json.cards);
     } catch {
-      // Keep existing error banner or fallback gracefully
+      // Keep last good cards instead of blanking/zeroing the KPI row.
     } finally {
-      setKpisLoading(false);
+      if (requestId === kpiRequestRef.current) setKpisLoading(false);
     }
   }, []);
 

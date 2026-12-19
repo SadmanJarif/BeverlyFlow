@@ -499,6 +499,8 @@ export function PeakChart({
     suffix: valueSuffix,
     decimals,
     loop,
+    clock: 0,
+    started: false,
     kick: () => {},
   })
   live.current.labels = pointLabels
@@ -567,8 +569,10 @@ export function PeakChart({
     const halo = buildHalo(width)
     const tLand = (frac: number) => T_DRAW0 + T_DRAW * inverseEase(frac)
 
-    let clock = reduce ? T_REST + 0.01 : 0
-    let started = reduce
+    // Preserve animation progress across effect re-runs (e.g. width changes
+    // from ResizeObserver) so the headline number never resets to 0.
+    let clock = reduce ? T_REST + 0.01 : L.clock
+    let started = reduce || L.started
     let visible = true
     let raf = 0
     let last = performance.now()
@@ -592,6 +596,8 @@ export function PeakChart({
         const frozen = hovering && tl >= T_REST && (!loopS || tl < loopS - 2.2)
         if (!frozen) clock += dt
       }
+      L.clock = clock
+      L.started = started
       const t = loopS ? clock % loopS : clock
       const F = started ? frameAt(t, loopS) : frameAt(0, 0)
       if (reduce) { F.breath = 0 }
@@ -759,7 +765,7 @@ export function PeakChart({
     draw(0)
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
-      if (visible) { started = true; kick() }
+      if (visible) { started = true; L.started = true; kick() }
       else if (raf) { cancelAnimationFrame(raf); raf = 0 }
     })
     io.observe(card)
