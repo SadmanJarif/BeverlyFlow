@@ -295,10 +295,31 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "No. For PNG files, BeverlyFlow exports a clean lossless PNG; for JPEG files, it exports at 95% quality with all C2PA, XMP, and EXIF blocks removed.",
       },
+      {
+        question: "How do I remove AI Info from an Instagram post before posting?",
+        answer:
+          "Scan the file first with the free metadata inspector, strip the C2PA/XMP/EXIF headers in your browser, then upload the cleaned export to Instagram. Cleaning before upload matters because Instagram reads the metadata at upload time and offers no toggle afterwards.",
+      },
+      {
+        question: "Is it free to check and clean an Instagram photo?",
+        answer:
+          "Yes. Scanning and browser-side metadata stripping are free, and every new account gets 3 free credits plus 1 daily refill credit for paid passes like visible logo removal or Deep Clean.",
+      },
     ],
-    relatedLinks: TOOL_LANDING_LINKS.filter(
-      (l) => l.path !== "/remove-ai-info-from-instagram-post"
-    ),
+    lastmod: "2026-12-19",
+    relatedLinks: [
+      ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-info-from-instagram-post"),
+      {
+        path: "/blog/stop-instagram-ai-info-label",
+        label: "Why Instagram Adds an AI Info Label",
+        desc: "What triggers the AI Info label on real photos and how to fix it before posting.",
+      },
+      {
+        path: "/pricing",
+        label: "Plans & Pricing",
+        desc: "Start free with 3 credits, then upgrade from $9/month, a $1 one-day trial, or a one-time credit pack.",
+      },
+    ],
   },
   "/remove-ai-info-from-instagram-story": {
     path: "/remove-ai-info-from-instagram-story",
@@ -323,10 +344,31 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "Yes. BeverlyFlow preserves your exact dimensions and aspect ratio on both metadata stripping and full cleaning passes.",
       },
+      {
+        question: "How do I stop an Instagram Story getting an AI Info label?",
+        answer:
+          "Check the vertical export for C2PA and XMP tags before sharing, strip the container metadata in your browser, and upload the cleaned file. Stories are checked on upload, so cleaning after posting cannot remove a label already applied.",
+      },
+      {
+        question: "Does cleaning a Story change its size or quality?",
+        answer:
+          "No. Dimensions and the 9:16 aspect ratio are preserved, PNG exports stay lossless, and JPEG exports use 95% quality with the AI metadata blocks removed.",
+      },
     ],
-    relatedLinks: TOOL_LANDING_LINKS.filter(
-      (l) => l.path !== "/remove-ai-info-from-instagram-story"
-    ),
+    lastmod: "2026-12-19",
+    relatedLinks: [
+      ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-info-from-instagram-story"),
+      {
+        path: "/blog/stop-instagram-ai-info-label",
+        label: "Why Instagram Adds an AI Info Label",
+        desc: "What triggers the AI Info label on real photos and how to fix it before posting.",
+      },
+      {
+        path: "/pricing",
+        label: "Plans & Pricing",
+        desc: "Start free with 3 credits, then upgrade from $9/month, a $1 one-day trial, or a one-time credit pack.",
+      },
+    ],
   },
   "/remove-ai-info-from-instagram-reels": {
     path: "/remove-ai-info-from-instagram-reels",
@@ -351,10 +393,31 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "Scanning and browser C2PA stripping are free. Paid image passes use 3–5 credits, audio uses 5 credits per started minute, and video uses 15 credits per started second.",
       },
+      {
+        question: "How do I remove AI Info from an Instagram Reel before uploading?",
+        answer:
+          "Inspect the cover frame, clips and audio for C2PA Content Credentials, strip the metadata from each asset, then upload the cleaned files. The cover thumbnail is the most common hidden trigger, so check it even when the footage is camera-shot.",
+      },
+      {
+        question: "Is checking a Reel for AI metadata free?",
+        answer:
+          "Yes. Scanning and browser-side C2PA stripping are free, and new accounts start with 3 free credits plus a daily refill for paid cleaning passes.",
+      },
     ],
-    relatedLinks: TOOL_LANDING_LINKS.filter(
-      (l) => l.path !== "/remove-ai-info-from-instagram-reels"
-    ),
+    lastmod: "2026-12-19",
+    relatedLinks: [
+      ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-info-from-instagram-reels"),
+      {
+        path: "/blog/stop-instagram-ai-info-label",
+        label: "Why Instagram Adds an AI Info Label",
+        desc: "What triggers the AI Info label on real photos and how to fix it before posting.",
+      },
+      {
+        path: "/pricing",
+        label: "Plans & Pricing",
+        desc: "Start free with 3 credits, then upgrade from $9/month, a $1 one-day trial, or a one-time credit pack.",
+      },
+    ],
   },
   "/remove-ai-generated-content-from-tiktok": {
     path: "/remove-ai-generated-content-from-tiktok",
@@ -379,10 +442,31 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "No. Stripping C2PA removes metadata-based triggers, and diffusion regeneration disrupts pixel-level watermarks, but platform classifiers can still evaluate visual style independently. Follow TikTok's disclosure policies.",
       },
+      {
+        question: "How do I remove the AI-generated label signal from a TikTok upload?",
+        answer:
+          "Scan the image or clip for C2PA Content Credentials, strip the provenance headers in your browser, and upload the cleaned export. TikTok reads those credentials automatically on upload, so the check has to happen before posting.",
+      },
+      {
+        question: "Is it free to check a TikTok file for AI metadata?",
+        answer:
+          "Yes. Scanning and browser-side metadata stripping are free, and every new account receives 3 free credits plus 1 daily refill credit for paid passes.",
+      },
     ],
-    relatedLinks: TOOL_LANDING_LINKS.filter(
-      (l) => l.path !== "/remove-ai-generated-content-from-tiktok"
-    ),
+    lastmod: "2026-12-19",
+    relatedLinks: [
+      ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-generated-content-from-tiktok"),
+      {
+        path: "/blog/stop-instagram-ai-info-label",
+        label: "Why Instagram Adds an AI Info Label",
+        desc: "What triggers the AI Info label on real photos and how to fix it before posting.",
+      },
+      {
+        path: "/pricing",
+        label: "Plans & Pricing",
+        desc: "Start free with 3 credits, then upgrade from $9/month, a $1 one-day trial, or a one-time credit pack.",
+      },
+    ],
   },
   "/blog": {
     path: "/blog",
