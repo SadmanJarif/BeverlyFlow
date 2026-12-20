@@ -16,9 +16,9 @@
     "primaryKeyword": "best ai watermark remover",
     "author": "BeverlyFlow Team",
     "publishedAt": "2026-12-06",
-    "updatedAt": "2026-12-06",
+    "updatedAt": "2026-12-20",
     "publishedLabel": "December 6, 2026",
-    "readTime": "5 min read",
+    "readTime": "6 min read",
     "tldr": "\"AI watermark\" can mean a visible logo, file metadata, or an invisible pixel pattern like SynthID, and **no single trick fixes all three**. Screenshots and EXIF cleaners handle metadata only. Diffusion regeneration is the main approach for pixel-level signals. BeverlyFlow combines a free in-browser [Metadata Remover](/tools/metadata-remover), a [Gemini Sparkle Remover](/tools/gemini-logo-remover) and a credit-based [SynthID Remover](/tools/synthid-remover) in one place. Use any of them only on images you own, and keep your originals.",
     "heroImage": {
       "src": "/blog/images/best-ai-watermark-removers-2026-hero.webp",
@@ -231,6 +231,100 @@
       },
       {
         "type": "h2",
+        "text": "What it actually costs: the real numbers"
+      },
+      {
+        "type": "p",
+        "text": "Comparison pages often hide the maths. Here is ours, checked against our [pricing page](/pricing) on 20 December 2026. Free methods cost nothing but only handle metadata. BeverlyFlow scanning and metadata stripping are free in your browser; pixel-level Deep Clean costs 3 credits per image, and every new account starts with 3 free credits plus 1 free refill credit a day, so your first Deep Clean can cost $0."
+      },
+      {
+        "type": "table",
+        "header": [
+          "Option",
+          "What you pay",
+          "Cost per Deep Clean (3 credits)",
+          "Best for"
+        ],
+        "rows": [
+          [
+            "Screenshot / EXIF cleaner / ExifTool",
+            "Free",
+            "Not possible — metadata only",
+            "Privacy cleanup, GPS removal"
+          ],
+          [
+            "BeverlyFlow free credits",
+            "$0 (3 credits on signup, +1/day)",
+            "$0 for the first one",
+            "Trying it on one image"
+          ],
+          [
+            "One-time pack: 50 credits",
+            "$9, never expires",
+            "About $0.54",
+            "Occasional cleaning, no subscription"
+          ],
+          [
+            "One-time pack: 150 credits",
+            "$22, never expires",
+            "About $0.44",
+            "Regular creator use"
+          ],
+          [
+            "One-time pack: 400 credits",
+            "$49, never expires",
+            "About $0.37",
+            "Batches and client work"
+          ],
+          [
+            "Starter plan",
+            "$9/month for 500 credits",
+            "About $0.05",
+            "Daily volume, API/MCP automation"
+          ],
+          [
+            "$1 one-day trial",
+            "$1 for one day of a plan",
+            "Depends on plan credits",
+            "Testing a plan before committing"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Two honest limits: payment is currently cryptocurrency via NOWPayments, so if you can only pay by card, BeverlyFlow is not the right choice yet. And a cheaper per-image price never buys certainty — no method guarantees passing every detector."
+      },
+      {
+        "type": "h2",
+        "text": "Verdict by use case"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "**Only GPS/EXIF privacy:** use your phone settings or a free EXIF cleaner. Paying anyone is unnecessary.",
+          "**C2PA or AI metadata on your own image:** a free local stripper such as our [Metadata Remover](/tools/metadata-remover) is enough; verify afterwards with the [Metadata Inspector](/tools/metadata-inspector).",
+          "**Visible Gemini sparkle only:** a targeted patch (1 credit here) beats full regeneration, because every other pixel stays untouched.",
+          "**Invisible SynthID-class signal:** diffusion regeneration is the only method aimed at it. Compare before/after quality with numbers, and keep your original.",
+          "**Scripted offline pipeline, no accounts:** ExifTool wins. BeverlyFlow needs an account for credit-based cleaning.",
+          "**Card-only payment:** choose a competitor that takes cards until our card option arrives."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Try it safely in 5 steps"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Keep your original file untouched; always clean a copy.",
+          "Run the free [AI Image Scan](/tools/ai-image-scan) to see which marker you actually have.",
+          "Strip metadata free in your browser, then re-inspect to confirm it is gone.",
+          "Only if a pixel-level signal remains, spend credits on one Deep Clean and compare quality before/after.",
+          "Check the result with the tools you rely on, and follow the platform's AI disclosure rules before publishing."
+        ]
+      },
+      {
+        "type": "h2",
         "text": "Red flags when choosing a tool"
       },
       {
@@ -272,6 +366,10 @@
       {
         "question": "Will a free tool be enough for me?",
         "answer": "For privacy and metadata cleaning, often yes. For invisible pixel watermarks, free metadata tools will not help, because the signal is in the pixels."
+      },
+      {
+        "question": "How much does BeverlyFlow cost per image?",
+        "answer": "Scanning and metadata stripping are free. Deep Clean costs 3 credits: $0 with your 3 free signup credits, about $0.54 with the $9 one-time pack, about $0.37 with the $49 pack, or about $0.05 on the $9/month Starter plan. See [pricing](/pricing) for current packs and plans."
       }
     ]
   },
