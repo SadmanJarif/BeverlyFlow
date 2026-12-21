@@ -10,7 +10,7 @@ export const TOOL_ARTICLES_PART_2: ToolArticle[] = [
     primaryKeyword: "AI image detection cleaner",
     secondaryKeywords: [
       "clean AI metadata from images",
-      "remove AI Info provenance tags",
+      "inspect AI provenance tags in your own files",
       "scrub C2PA Content Credentials",
       "reduce AI image labeling triggers",
       "hygienic image export pipeline",
@@ -118,7 +118,7 @@ export const TOOL_ARTICLES_PART_2: ToolArticle[] = [
     ],
     faqs: [
       {
-        question: "Does this guarantee an image will bypass every AI detector?",
+        question: "Does this guarantee a platform will not label my image?",
         answer:
           "No. We never promise 100% undetectability. BeverlyFlow removes structured metadata (C2PA/EXIF/XMP) and applies calibrated pixel regeneration, while external visual classifiers continue to evolve.",
       },

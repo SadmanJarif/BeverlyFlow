@@ -406,7 +406,7 @@ export const TOOL_ARTICLES_PART_3: ToolArticle[] = [
         id: "limitations",
         heading: "Honest limitations to keep in mind",
         paragraphs: [
-          "BeverlyFlow's Text Rewriter is an editorial clarity tool—not a magic 'undetectable AI bypasser' for academic misconduct. Always fact-check rewritten prose to ensure technical nuances, numbers, and domain terminology remain 100% accurate before publishing.",
+          "BeverlyFlow's Text Rewriter is an editorial clarity tool—not a tool for academic misconduct. Always fact-check rewritten prose to ensure technical nuances, numbers, and domain terminology remain 100% accurate before publishing.",
           "For highly specialized legal contracts, medical guidance, or regulated financial disclosures, treat any automated rewrite as a rough editing suggestion and have a qualified specialist sign off on final wording.",
         ],
       },

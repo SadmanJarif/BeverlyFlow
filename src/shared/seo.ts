@@ -126,22 +126,22 @@ export const TOOL_LANDING_LINKS = [
   },
   {
     path: "/remove-ai-info-from-instagram-post",
-    label: "Remove AI Info from Instagram Post",
+    label: "Check AI Metadata Before an Instagram Post",
     desc: "Inspect and strip C2PA & EXIF tags before publishing Instagram feed posts.",
   },
   {
     path: "/remove-ai-info-from-instagram-story",
-    label: "Remove AI Info from Instagram Story",
+    label: "Check AI Metadata Before an Instagram Story",
     desc: "Clear hidden AI provenance headers before uploading Instagram Stories.",
   },
   {
     path: "/remove-ai-info-from-instagram-reels",
-    label: "Remove AI Info from Instagram Reels",
+    label: "Check AI Metadata Before Instagram Reels",
     desc: "Inspect Reels covers and video clips for embedded AI metadata.",
   },
   {
     path: "/remove-ai-generated-content-from-tiktok",
-    label: "Remove AI Generated Content from TikTok",
+    label: "Check AI Metadata Before Posting to TikTok",
     desc: "Strip C2PA Content Credentials and metadata before posting to TikTok.",
   },
 ];
@@ -269,11 +269,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/remove-ai-info-from-instagram-post": {
     path: "/remove-ai-info-from-instagram-post",
-    title: "How to Remove AI Info From an Instagram Post | BeverlyFlow",
+    title: "Check AI Metadata Before Posting to Instagram | BeverlyFlow",
     description:
       "Check your image for C2PA Content Credentials, IPTC DigitalSourceType, and EXIF/XMP tags that trigger Instagram's AI Info label, and strip them before posting.",
     eyebrow: "Instagram AI Info Cleaner · Image & Video",
-    h1: "How to remove AI Info from an Instagram post",
+    h1: "Check AI metadata in your photo before posting to Instagram",
     highlight: "AI Info",
     subhead:
       "Instagram scans uploads for C2PA manifests, IPTC trainedAlgorithmicMedia tags, and embedded AI headers. Inspect what's in your file locally and strip it cleanly before you post.",
@@ -296,7 +296,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
           "No. For PNG files, BeverlyFlow exports a clean lossless PNG; for JPEG files, it exports at 95% quality with all C2PA, XMP, and EXIF blocks removed.",
       },
       {
-        question: "How do I remove AI Info from an Instagram post before posting?",
+        question: "How do I check AI metadata in my photo before posting to Instagram?",
         answer:
           "Scan the file first with the free metadata inspector, strip the C2PA/XMP/EXIF headers in your browser, then upload the cleaned export to Instagram. Cleaning before upload matters because Instagram reads the metadata at upload time and offers no toggle afterwards.",
       },
@@ -323,11 +323,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/remove-ai-info-from-instagram-story": {
     path: "/remove-ai-info-from-instagram-story",
-    title: "Remove AI Info From an Instagram Story Before Sharing | BeverlyFlow",
+    title: "Check AI Metadata Before Sharing an Instagram Story | BeverlyFlow",
     description:
       "Strip C2PA Content Credentials and hidden AI metadata from your vertical images before posting to Instagram Stories.",
     eyebrow: "Instagram Story Cleaner · Image & Video",
-    h1: "Remove AI Info from an Instagram Story before sharing",
+    h1: "Check AI metadata in your Story before sharing",
     highlight: "AI Info",
     subhead:
       "Check vertical exports for C2PA manifests and XMP tags right in your browser, strip container metadata free, and optionally run a diffusion pass for invisible watermarks.",
@@ -345,7 +345,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
           "Yes. BeverlyFlow preserves your exact dimensions and aspect ratio on both metadata stripping and full cleaning passes.",
       },
       {
-        question: "How do I stop an Instagram Story getting an AI Info label?",
+        question: "How do I check what metadata my Instagram Story carries?",
         answer:
           "Check the vertical export for C2PA and XMP tags before sharing, strip the container metadata in your browser, and upload the cleaned file. Stories are checked on upload, so cleaning after posting cannot remove a label already applied.",
       },
@@ -372,11 +372,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/remove-ai-info-from-instagram-reels": {
     path: "/remove-ai-info-from-instagram-reels",
-    title: "Remove AI Info From Instagram Reels Before Uploading | BeverlyFlow",
+    title: "Check AI Metadata Before Uploading Instagram Reels | BeverlyFlow",
     description:
       "Inspect Instagram Reels covers, clips, and audio for C2PA Content Credentials and hidden AI provenance tags before publishing.",
     eyebrow: "Instagram Reels Cleaner · Image, Video & Audio",
-    h1: "Remove AI Info from Instagram Reels before posting",
+    h1: "Check AI Metadata Before Instagram Reels before posting",
     highlight: "AI Info",
     subhead:
       "Inspect Reels thumbnails and media for C2PA and XMP tags in your browser, strip metadata locally, and clean AI cover frames cleanly.",
@@ -394,7 +394,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
           "Scanning and browser C2PA stripping are free. Paid image passes use 3–5 credits, audio uses 5 credits per started minute, and video uses 15 credits per started second.",
       },
       {
-        question: "How do I remove AI Info from an Instagram Reel before uploading?",
+        question: "How do I check AI metadata in a Reel before uploading?",
         answer:
           "Inspect the cover frame, clips and audio for C2PA Content Credentials, strip the metadata from each asset, then upload the cleaned files. The cover thumbnail is the most common hidden trigger, so check it even when the footage is camera-shot.",
       },
@@ -421,11 +421,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/remove-ai-generated-content-from-tiktok": {
     path: "/remove-ai-generated-content-from-tiktok",
-    title: "Remove AI Generated Content Signals From TikTok Uploads | BeverlyFlow",
+    title: "Check AI Metadata Before Uploading to TikTok | BeverlyFlow",
     description:
       "Inspect and strip C2PA Content Credentials and AI metadata before uploading images or clips to TikTok.",
     eyebrow: "TikTok AI Signal Cleaner · Image & Video",
-    h1: "Remove AI generated content signals from TikTok uploads",
+    h1: "Check AI metadata in your video before uploading to TikTok",
     highlight: "AI generated content",
     subhead:
       "TikTok reads C2PA Content Credentials automatically to apply AI-generated labels. Scan your file locally, strip provenance headers, and run a pixel pass when needed.",
