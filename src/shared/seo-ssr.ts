@@ -56,6 +56,36 @@ export function getSitemapEntries(): { path: string; lastmod: string }[] {
   return entries;
 }
 
+
+// Prerendered first paint: styled hero/header shown immediately on link
+// click, before the JS bundle loads. React replaces #root on mount with
+// the same design, so there is no black shell / unstyled flash. The SEO
+// <main> below stays in the same HTML for crawlers/no-JS.
+function renderPrerenderHeader(seo: SeoPageConfig): string {
+  if (seo.path === "/") {
+    return (
+      '<div class="bf-pre" aria-hidden="true">' +
+      '<div class="bf-pre-card">' +
+      '<picture><source type="image/avif" srcset="/hero/hero-emperor-army-960.avif 960w, /hero/hero-emperor-army-1280.avif 1280w" sizes="(max-width:1280px) 100vw,1280px">' +
+      '<img src="/hero/hero-emperor-army-original.jpg" alt="" width="1280" height="720" fetchpriority="high"></picture>' +
+      '<div class="bf-pre-shade"></div>' +
+      '<div class="bf-pre-logo">BeverlyFlow</div>' +
+      '<div class="bf-pre-body">' +
+      '<span class="bf-pre-badge"><b>NEW</b> Free scan \u00b7 No signup required</span>' +
+      '<p class="bf-pre-h1">Remove AI watermarks.<span>Keep every pixel.</span></p>' +
+      '<p class="bf-pre-sub">Strip <b>C2PA</b>, <b>EXIF</b> and invisible <b>SynthID</b> traces in seconds \u2014 original resolution, zero quality loss.</p>' +
+      '<div class="bf-pre-upload">Drop your image here<br><small>or click to browse \u00b7 free scan</small></div>' +
+      "</div></div></div>"
+    );
+  }
+  return (
+    '<div class="bf-pre bf-pre-page" aria-hidden="true"><div class="bf-pre-card bf-pre-card-page">' +
+    '<div class="bf-pre-logo">BeverlyFlow</div>' +
+    '<div class="bf-pre-body"><p class="bf-pre-h1 bf-pre-h1-page">' + escapeHtml(seo.h1) + "</p>" +
+    '<p class="bf-pre-sub">' + escapeHtml(seo.subhead) + "</p></div></div></div>"
+  );
+}
+
 export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
   const parts: string[] = [];
   const blogPost = getBlogPostByPath(seo.path);
@@ -131,7 +161,7 @@ export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
     parts.push(
       '</article><footer><nav aria-label="Site"><a href="/tools">All Tools</a> · <a href="/pricing">Pricing</a> · <a href="/blog">Blog</a></nav></footer></main>'
     );
-    return parts.join("");
+    return renderPrerenderHeader(seo) + parts.join("");
   }
 
   parts.push(
@@ -203,5 +233,5 @@ export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
   parts.push(
     '<footer><nav aria-label="Site"><a href="/tools">All Tools</a> · <a href="/pricing">Pricing</a> · <a href="/blog">Blog</a></nav></footer></main>'
   );
-  return parts.join("");
+  return renderPrerenderHeader(seo) + parts.join("");
 }

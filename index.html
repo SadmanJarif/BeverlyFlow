@@ -41,23 +41,24 @@
       />
     </noscript>
     <style>
-      /* Critical CSS: paint the SSR fallback in brand colours immediately,
-         before the JS/CSS bundle arrives (no white/unstyled flash). */
-      html { background: #000; }
-      body { margin: 0; background: #000; color: #e2e8f0;
-             font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-      /* SSR SEO fallback is a direct child <main> of #root; React replaces
-         it on mount. Hide its unstyled flash behind a branded shell.
-         Content stays in the DOM for crawlers/no-JS (same HTML for all). */
-      #root > main { visibility: hidden; }
-      #root > main::before {
-        content: "BeverlyFlow";
-        visibility: visible;
-        position: fixed; inset: 0;
-        display: grid; place-items: center;
-        background: #000; color: #fff;
-        font-size: 1.5rem; font-weight: 800; letter-spacing: .02em;
-      }
+      html{background:#060412}body{margin:0;background:#060412;color:#edf0f5;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+      #root>main{visibility:hidden;height:0;overflow:hidden}
+      .bf-pre{padding:20px 16px 40px}
+      .bf-pre-card{position:relative;max-width:1280px;margin:0 auto;min-height:540px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:#120c2a;box-shadow:0 24px 70px -18px rgba(0,0,0,.75)}
+      .bf-pre-card picture,.bf-pre-card picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 22%}
+      .bf-pre-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,4,18,.48),rgba(6,4,18,.34) 28%,rgba(6,4,18,.68) 65%,rgba(6,4,18,.82))}
+      @media(min-width:768px){.bf-pre-shade{background:linear-gradient(90deg,rgba(6,4,18,.74),rgba(6,4,18,.44) 30%,rgba(6,4,18,.12) 45%,rgba(6,4,18,0) 53%)}.bf-pre-card{min-height:580px}.bf-pre-body{max-width:460px;padding:64px 40px 40px}}
+      .bf-pre-logo{position:relative;z-index:2;text-align:center;padding:20px 0 8px;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+      .bf-pre-body{position:relative;z-index:2;padding:12px 16px 24px}
+      .bf-pre-badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.15);background:rgba(18,12,42,.7);border-radius:999px;padding:4px 12px 4px 4px;font-size:11.5px;color:#ede9fe}
+      .bf-pre-badge b{background:linear-gradient(90deg,#6c47ff,#d946ef);border-radius:999px;padding:2px 8px;font-size:10px;letter-spacing:.12em;color:#fff}
+      .bf-pre-h1{font-size:34px;line-height:1.02;font-weight:800;letter-spacing:-.045em;color:#fff;margin:14px 0 12px}
+      @media(min-width:640px){.bf-pre-h1{font-size:42px}}@media(min-width:1024px){.bf-pre-h1{font-size:52px}}
+      .bf-pre-h1 span{display:block;background:linear-gradient(90deg,#a5f3fc,#f0abfc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .bf-pre-sub{font-size:15px;line-height:1.6;color:#e2e8f0;max-width:400px;margin:0}
+      .bf-pre-upload{margin-top:20px;border:1.5px dashed rgba(255,255,255,.35);background:rgba(18,12,42,.55);backdrop-filter:blur(8px);border-radius:18px;padding:28px 20px;text-align:center;font-weight:600;color:#fff}
+      .bf-pre-upload small{font-weight:400;color:#cbd5e1}
+      .bf-pre-card-page{min-height:320px}.bf-pre-h1-page{font-size:32px}
     </style>
 
     <meta property="og:type" content="website" />
