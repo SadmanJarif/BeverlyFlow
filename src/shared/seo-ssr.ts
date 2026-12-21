@@ -148,6 +148,27 @@ export function renderSeoPageSsrHtml(seo: SeoPageConfig): string {
     parts.push("</ul></section>");
   }
 
+  if (seo.path === "/tools") {
+    // Hub-and-spoke: the tools hub must link to every individual tool page
+    // with descriptive anchor text so crawlers (and buyers) can reach each
+    // tool in one click instead of relying on the sitemap alone.
+    parts.push(
+      "<section><h2>Every BeverlyFlow Tool, in Workflow Order</h2>" +
+        "<p>Start by inspecting what your file carries, strip the metadata you do not want to share, " +
+        "then clean visible logos or disrupt invisible signals. Each tool below has its own page with " +
+        "steps, limits, pricing in credits, and answers to common questions.</p><ul>"
+    );
+    for (const art of ALL_TOOL_ARTICLES) {
+      parts.push(
+        `<li><a href="${art.path}">${escapeHtml(art.h1)}</a> — ${escapeHtml(art.seoDescription)}</li>`
+      );
+    }
+    parts.push(
+      '<li><a href="/ai-text-rewriter">AI Text Rewriter</a> — Rewrite AI-drafted text in a more natural voice before you publish it.</li>'
+    );
+    parts.push("</ul></section>");
+  }
+
   if (seo.path === "/blog") {
     parts.push("<section><h2>Latest Articles</h2><ul>");
     for (const post of BLOG_POSTS) {

@@ -639,7 +639,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     h1: "All AI Image & Video Tools",
     subhead:
       "Every metadata hygiene and watermark cleaning utility in one honest workflow: inspect a file for C2PA Content Credentials, XMP and EXIF first, strip what you do not want to share, then clean visible logos or disrupt invisible SynthID-class signals before you post.",
-    lastmod: "2026-12-17",
+    lastmod: "2026-12-21",
     faqs: [
       {
         question: "Which BeverlyFlow tool should I use first?",
