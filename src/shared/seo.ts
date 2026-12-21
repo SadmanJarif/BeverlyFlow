@@ -116,13 +116,13 @@ export const HOME_FAQS: FaqItem[] = [
 export const TOOL_LANDING_LINKS = [
   {
     path: "/",
-    label: "SynthID & Watermark Remover",
-    desc: "Scan C2PA, remove corner logos, and disrupt invisible pixel watermarks.",
+    label: "Image Metadata Privacy Cleaner",
+    desc: "Inspect C2PA, XMP and EXIF metadata in your own images and clean private tags before sharing.",
   },
   {
     path: "/humanize-ai-image",
-    label: "AI Image Humanizer",
-    desc: "Clean hidden metadata and re-synthesize overly synthetic AI textures.",
+    label: "Image Metadata & Texture Cleaner",
+    desc: "Inspect embedded metadata and clean private tags in images you own.",
   },
   {
     path: "/remove-ai-info-from-instagram-post",
@@ -205,7 +205,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     title: "Sign in | BeverlyFlow",
     description:
       "Sign in to BeverlyFlow with a 6-digit email verification code. Every new account starts with 3 free credits.",
-    h1: "Clean AI watermarks & metadata",
+    h1: "Inspect and clean your file metadata",
     subhead:
       "Sign in with a 6-digit email code to access your 3 free credits, download cleaned files, and manage API keys.",
     faqs: [],
@@ -216,7 +216,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     title: "MCP Server & REST API | BeverlyFlow",
     description:
       "Connect BeverlyFlow's remote Streamable-HTTP MCP server in Claude Code, Codex, and Cursor, or automate watermark cleaning with the /api/v1 REST API.",
-    h1: "Clean AI watermarks from inside Claude Code.",
+    h1: "Inspect file metadata from inside Claude Code.",
     subhead:
       "Ask your coding agent to clean an image or video file via MCP—or call our REST API directly with a bf_ key.",
     faqs: [
@@ -255,12 +255,12 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
   },
   "/humanize-ai-image": {
     path: "/humanize-ai-image",
-    title: "AI Image Humanizer — Clean Metadata & Disrupt Watermarks | BeverlyFlow",
+    title: "Image Metadata & Texture Cleaner | BeverlyFlow",
     description:
       "Strip C2PA Content Credentials, remove corner sparkles, and run low-strength diffusion regeneration so your AI images read cleanly across platforms.",
-    eyebrow: "AI Image Humanizer",
-    h1: "Clear the AI image watermark",
-    highlight: "AI image watermark",
+    eyebrow: "Image Metadata & Texture Cleaner",
+    h1: "Inspect and clean metadata in your own image",
+    highlight: "metadata in your own image",
     subhead:
       "Inspect embedded C2PA and XMP headers in your browser, strip container tags losslessly, and run a subtle diffusion pass to disrupt SynthID-class signals.",
     mediaTabs: ["image"],
@@ -672,7 +672,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     path: "/tools",
     title: "All AI Image Cleaning Tools | BeverlyFlow",
     description:
-      "Explore all BeverlyFlow image and video tools: metadata remover, C2PA/EXIF inspector, Gemini logo remover, SynthID remover, resizer, quality report, and batch ZIP.",
+      "Explore all BeverlyFlow image and video tools: metadata remover, C2PA/EXIF inspector, Gemini corner mark cleaner, image metadata privacy cleaner, resizer, quality report, and batch ZIP.",
     h1: "All AI Image & Video Tools",
     subhead:
       "Every metadata hygiene and watermark cleaning utility in one honest workflow: inspect a file for C2PA Content Credentials, XMP and EXIF first, strip what you do not want to share, then clean visible logos or disrupt invisible SynthID-class signals before you post.",

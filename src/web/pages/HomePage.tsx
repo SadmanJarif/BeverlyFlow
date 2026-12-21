@@ -157,17 +157,17 @@ export function HomePage() {
 
                   <h1 className="text-[34px] sm:text-[42px] lg:text-[52px] font-extrabold tracking-[-0.045em] leading-[1.02] text-balance">
                     <span className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
-                      Remove AI watermarks.
+                      Know your file's metadata.
                     </span>
                     <span className="block bg-gradient-to-r from-cyan-200 via-fuchsia-300 to-violet-300 bg-[length:200%_auto] bg-clip-text text-transparent animate-hero-shimmer drop-shadow-[0_0_28px_rgba(217,70,239,0.35)]">
-                      Keep every pixel.
+                      Share it with confidence.
                     </span>
                   </h1>
 
                   <p className="max-w-[400px] text-[15px] sm:text-[16px] font-normal leading-relaxed text-slate-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                    Strip <span className="font-semibold text-white">C2PA</span>,{" "}
-                    <span className="font-semibold text-white">EXIF</span> and invisible{" "}
-                    <span className="font-semibold text-fuchsia-200">SynthID</span> traces in seconds — original
+                    Inspect <span className="font-semibold text-white">C2PA</span>,{" "}
+                    <span className="font-semibold text-white">EXIF</span> and private{" "}
+                    <span className="font-semibold text-fuchsia-200">SynthID</span> metadata in seconds — original
                     resolution, zero quality loss.
                   </p>
                 </div>
@@ -203,7 +203,7 @@ export function HomePage() {
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-white text-balance">
-                Precision watermark removal.{" "}
+                Precision metadata privacy.{" "}
                 <span className="bg-gradient-to-r from-violet-200 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
                   Zero visual compromise.
                 </span>
@@ -328,7 +328,7 @@ export function HomePage() {
                   </span>
                 </div>
                 <p className="relative z-10 text-[13px] leading-relaxed text-slate-300">
-                  Controlled diffusion disruption removes invisible watermark signals and repairs visible corner logos while keeping fine edges, grain, and texture intact.
+                  Controlled processing cleans private metadata in your own files and repairs visible corner marks while keeping fine edges, grain, and texture intact.
                 </p>
                 <div className="relative z-10 flex flex-wrap items-center gap-2 pt-1 font-mono text-[10.5px] text-violet-100">
                   <span className="rounded-lg border border-violet-400/25 bg-violet-500/10 px-2.5 py-1">
@@ -660,7 +660,7 @@ export function HomePage() {
                 href="#tool"
                 className="btn-gradient !rounded-full inline-flex min-h-[48px] items-center gap-2 px-7 text-sm font-semibold text-white"
               >
-                Remove a watermark free <ArrowRight className="h-4 w-4" />
+                Check your file free <ArrowRight className="h-4 w-4" />
               </a>
               <Link
                 to="/pricing"

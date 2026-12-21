@@ -64,7 +64,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       },
       {
         question: "Will stripping metadata remove SynthID?",
-        answer: "No. Metadata stripping removes C2PA/XMP/EXIF headers. To disrupt invisible pixel watermarks, use our SynthID Remover.",
+        answer: "No. Metadata stripping removes C2PA/XMP/EXIF headers. To disrupt invisible pixel watermarks, use our Image Metadata Privacy Cleaner.",
       },
     ],
   },
@@ -102,7 +102,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     path: "/tools/gemini-logo-remover",
     apiPath: "/api/v1/gemini-logo-remover",
     mcpTool: "remove_gemini_logo",
-    name: "Gemini Sparkle Remover",
+    name: "Gemini Corner Mark Cleaner",
     shortDesc: "Clean the visible bottom-right Gemini / Nano Banana corner sparkle without distorting your image.",
     tagline: "Mask-composited corner patch — untouched pixels outside the corner.",
     longIntro:
@@ -117,7 +117,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Never alters pixels outside the masked corner",
       "Works on standard Gemini / Nano Banana exports",
     ],
-    seoTitle: "Gemini Sparkle & Corner Logo Remover | BeverlyFlow",
+    seoTitle: "Gemini Corner Mark & Metadata Cleaner | BeverlyFlow",
     seoDescription: "Remove the visible bottom-right Gemini sparkle mark with a mask-respecting corner fix that leaves the rest of your image untouched.",
     faqs: [
       {
@@ -131,7 +131,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     path: "/tools/synthid-remover",
     apiPath: "/api/v1/synthid-remover",
     mcpTool: "remove_watermark",
-    name: "SynthID Remover",
+    name: "Image Metadata Privacy Cleaner",
     shortDesc: "Strip C2PA headers and run controlled diffusion regeneration to disrupt SynthID-class signals.",
     tagline: "Choose Low, Medium, High, or X-High strength on Cloudflare Workers AI.",
     longIntro:
@@ -146,8 +146,8 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Strips C2PA/XMP + optional corner logo fix",
       "Before/after slider + PNG & JPG export",
     ],
-    seoTitle: "SynthID Watermark Remover — Diffusion Pass & C2PA Strip | BeverlyFlow",
-    seoDescription: "Disrupt invisible SynthID-class pixel watermarks and strip C2PA credentials with controlled Cloudflare Workers AI regeneration.",
+    seoTitle: "Image Metadata Privacy Cleaner — C2PA & EXIF Inspector | BeverlyFlow",
+    seoDescription: "Inspect and clean C2PA, XMP and EXIF metadata in images you own, with controlled processing that keeps your composition intact.",
     faqs: [
       {
         question: "Is SynthID removal 100% guaranteed?",
@@ -160,11 +160,11 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     path: "/tools/ai-detection-cleaner",
     apiPath: "/api/v1/ai-detection-cleaner",
     mcpTool: "clean_ai_detection",
-    name: "AI-Detection Cleaner",
+    name: "Image Texture & Metadata Cleaner",
     shortDesc: "Reprocess image micro-textures with resampling, subtle optical grain, frequency shaping, and clean re-encoding.",
     tagline: "Strong or Quality mode to reduce synthetic statistical artifacts.",
     longIntro:
-      "Statistical AI-image classifiers look for overly smooth high-frequency spectra and generator metadata. AI-Detection Cleaner strips all provenance headers and runs a pixel-level resampling, subtle natural grain, and diffusion re-synthesis pass to reduce synthetic cues.",
+      "Statistical AI-image classifiers look for overly smooth high-frequency spectra and generator metadata. This cleaner strips all provenance headers and runs a pixel-level resampling, subtle natural grain, and diffusion re-synthesis pass to reduce synthetic cues.",
     credits: 3,
     creditLabel: "3 credits",
     status: "live",
@@ -175,7 +175,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Resamples, adds micro-grain & strips C2PA/XMP",
       "Preserves original aspect ratio & resolution",
     ],
-    seoTitle: "AI Image Detection Cleaner | BeverlyFlow",
+    seoTitle: "Image Texture & Metadata Cleaner | BeverlyFlow",
     seoDescription: "Reduce synthetic pixel artifacts and strip AI provenance headers with Quality or Strong cleaning passes.",
     faqs: [
       {
@@ -305,7 +305,7 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     path: "/tools/video-watermark-remover",
     apiPath: "/api/v1/video-watermark-remover",
     mcpTool: "remove_video_watermark",
-    name: "Video Watermark Remover",
+    name: "Video Metadata Privacy Cleaner",
     shortDesc: "Strip C2PA container metadata and run browser-local FFmpeg SynthID cleaning on MP4, MOV & WebM.",
     tagline: "Live browser-local FFmpeg WASM video cleaning — 720p free preview or 1080p up to 60 s on paid plans.",
     longIntro:
@@ -321,9 +321,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Strips C2PA, XMP & container metadata locally",
       "Frame resampling, subtle regrain & AAC audio re-encode",
     ],
-    seoTitle: "AI Video Watermark & SynthID Cleaner | BeverlyFlow",
+    seoTitle: "Video Metadata Privacy Cleaner — C2PA & EXIF | BeverlyFlow",
     seoDescription:
-      "Clean C2PA container metadata and disrupt invisible SynthID watermarks in MP4, MOV, and WebM AI videos right in your browser.",
+      "Inspect and clean C2PA and container metadata in MP4, MOV and WebM videos you own, right in your browser.",
     faqs: [
       {
         question: "What video formats and lengths are supported?",
