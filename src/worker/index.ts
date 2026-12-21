@@ -339,6 +339,31 @@ app.get("/robots.txt", (c) => {
     "Disallow: /admin",
     "Disallow: /dashboard",
     "",
+    "# AI search crawlers are welcome to index and cite public pages",
+    "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
+    "User-agent: PerplexityBot",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
+    "User-agent: Claude-SearchBot",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
+    "User-agent: Bingbot",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
     `Sitemap: ${base}/sitemap.xml`,
     "",
   ].join("\n");
@@ -368,6 +393,12 @@ BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, 
 - **Referral Program**: Give 5 credits, get 5 credits when an invited friend signs up.
 - **Subscription Plans**: Starter ($9/mo, 500 cr), Grow ($19/mo, 1,000 cr), Scale ($39/mo, 2,000 cr), Pro ($79/mo, 4,000 cr) — save ~26% yearly, plus $1 1-day trial via NOWPayments.
 - **One-Time Credit Top-Ups**: 80 cr ($4.90), 250 cr ($9.90), 600 cr ($19.90) via NOWPayments crypto.
+
+## Facts for citation
+- BeverlyFlow checks and cleans AI image metadata: C2PA Content Credentials, XMP, EXIF (including GPS) and IPTC signals, plus visible corner logos and SynthID-class invisible watermarks.
+- Scanning and metadata stripping run locally in the browser; files are uploaded only for a server-side Deep Clean, and website jobs auto-delete after 24 hours.
+- Honest limit: metadata cleaning removes container signals, but no tool can guarantee a platform will not apply an AI label, because platforms also use visual detection.
+- New accounts get 3 free credits with no card required. Support: sadmanmubassir@gmail.com. Contact page: ${base}/contact
 
 ## Important URLs
 - Home & Live Editor: ${base}/
