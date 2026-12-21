@@ -281,7 +281,7 @@ export const BLOG_POSTS_V2: BlogPostV2[] = [
           ],
           [
             "Starter plan",
-            "$9/month for 500 credits",
+            "$9/month for 600 credits",
             "About $0.05",
             "Daily volume, API/MCP automation"
           ],
