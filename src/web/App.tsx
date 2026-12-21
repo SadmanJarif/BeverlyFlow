@@ -1,7 +1,15 @@
 import React, { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Loader2, RefreshCw } from "lucide-react";
-import { TOOL_LANDING_PATHS } from "../shared/seo";
+// Inlined (not imported from ../shared/seo) so the 48KB SSR SEO content
+// module stays out of the initial client bundle.
+const TOOL_LANDING_PATHS = [
+  "/humanize-ai-image",
+  "/remove-ai-info-from-instagram-post",
+  "/remove-ai-info-from-instagram-story",
+  "/remove-ai-info-from-instagram-reels",
+  "/remove-ai-generated-content-from-tiktok",
+] as const;
 import { Layout } from "./components/Layout";
 import { BackgroundSnippet } from "./components/ui/tailwind-css-background-snippet";
 import { AuthProvider } from "./lib/auth-context";

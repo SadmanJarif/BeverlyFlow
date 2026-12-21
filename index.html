@@ -29,14 +29,27 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    />
-    <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
+    <style>
+      /* Critical CSS: paint the SSR fallback in brand colours immediately,
+         before the JS/CSS bundle arrives (no white/unstyled flash). */
+      html { background: #000; }
+      body { margin: 0; background: #000; color: #e2e8f0;
+             font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #root > main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.25rem; }
+      #root > main h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.1; color: #fff; }
+      #root > main a { color: #a5b4fc; }
+    </style>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BeverlyFlow" />
@@ -59,13 +72,23 @@
     <meta name="twitter:image" content="https://beverlyflow.xyz/og-image.png" />
     <link rel="preconnect" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4D8QT7FS0W"></script>
+    <!-- Google tag (gtag.js), deferred until idle so it never competes
+         with first paint / the app bundle. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-4D8QT7FS0W');
+      (function () {
+        var load = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4D8QT7FS0W';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
+        else window.addEventListener('load', function () { setTimeout(load, 1000); });
+      })();
     </script>
   </head>
   <body>
