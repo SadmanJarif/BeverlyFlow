@@ -72,7 +72,7 @@ function renderPrerenderHeader(seo: SeoPageConfig): string {
       '<div class="bf-pre-logo">BeverlyFlow</div>' +
       '<div class="bf-pre-body">' +
       '<span class="bf-pre-badge"><b>NEW</b> Free scan \u00b7 No signup required</span>' +
-      '<p class="bf-pre-h1">Know your file's metadata.<span>Share it with confidence.</span></p>' +
+      '<p class="bf-pre-h1">Know your file\'s metadata.<span>Share it with confidence.</span></p>' +
       '<p class="bf-pre-sub">Inspect <b>C2PA</b>, <b>EXIF</b> and private metadata in your own files in seconds \u2014 original resolution, zero quality loss.</p>' +
       '<div class="bf-pre-upload">Drop your image here<br><small>or click to browse \u00b7 free scan</small></div>' +
       "</div></div></div>"
