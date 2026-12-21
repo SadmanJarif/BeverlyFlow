@@ -259,21 +259,21 @@
             "Trying it on one image"
           ],
           [
-            "One-time pack: 50 credits",
-            "$9, never expires",
-            "About $0.54",
+            "One-time pack: 80 credits",
+            "$4.90, never expires",
+            "About $0.18",
             "Occasional cleaning, no subscription"
           ],
           [
-            "One-time pack: 150 credits",
-            "$22, never expires",
-            "About $0.44",
+            "One-time pack: 250 credits",
+            "$9.90, never expires",
+            "About $0.12",
             "Regular creator use"
           ],
           [
-            "One-time pack: 400 credits",
-            "$49, never expires",
-            "About $0.37",
+            "One-time pack: 600 credits",
+            "$19.90, never expires",
+            "About $0.10",
             "Batches and client work"
           ],
           [
@@ -369,7 +369,7 @@
       },
       {
         "question": "How much does BeverlyFlow cost per image?",
-        "answer": "Scanning and metadata stripping are free. Deep Clean costs 3 credits: $0 with your 3 free signup credits, about $0.54 with the $9 one-time pack, about $0.37 with the $49 pack, or about $0.05 on the $9/month Starter plan. See [pricing](/pricing) for current packs and plans."
+        "answer": "Scanning and metadata stripping are free. Deep Clean costs 3 credits: $0 with your 3 free signup credits, about $0.18 with the $4.90 one-time pack, about $0.10 with the $19.90 pack, or about $0.05 on the $9/month Starter plan. See [pricing](/pricing) for current packs and plans."
       }
     ]
   },

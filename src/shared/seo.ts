@@ -185,7 +185,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       {
         question: "Can I buy credits without a subscription?",
         answer:
-          "Yes. One-time credit packs cost $9 for 50 credits, $22 for 150 credits, or $49 for 400 credits. Pack credits stack on top of your balance, never expire, and work across the web app, REST API, and MCP server. Buy them from Dashboard → Billing after creating a free account.",
+          "Yes. One-time credit packs cost $4.90 for 80 credits, $9.90 for 250 credits, or $19.90 for 600 credits. Pack credits stack on top of your balance, never expire, and work across the web app, REST API, and MCP server. Buy them from Dashboard → Billing after creating a free account.",
       },
       {
         question: "What payment methods do you accept?",

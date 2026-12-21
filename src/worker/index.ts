@@ -367,7 +367,7 @@ BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, 
 - **Free Signup**: 3 free starter credits + unlimited browser-side C2PA/metadata inspection.
 - **Referral Program**: Give 5 credits, get 5 credits when an invited friend signs up.
 - **Subscription Plans**: Starter ($9/mo, 500 cr), Grow ($19/mo, 1,000 cr), Scale ($39/mo, 2,000 cr), Pro ($79/mo, 4,000 cr) — save ~26% yearly, plus $1 1-day trial via NOWPayments.
-- **One-Time Credit Top-Ups**: 50 cr ($9), 150 cr ($22), 400 cr ($49) via NOWPayments crypto.
+- **One-Time Credit Top-Ups**: 80 cr ($4.90), 250 cr ($9.90), 600 cr ($19.90) via NOWPayments crypto.
 
 ## Important URLs
 - Home & Live Editor: ${base}/

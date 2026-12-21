@@ -81,7 +81,7 @@ export function PricingPage() {
                   )}
                 </div>
                 <p className="mt-3 text-white">
-                  <span className="text-3xl font-bold">${pack.priceUsd}</span>{" "}
+                  <span className="text-3xl font-bold">${pack.priceUsd.toFixed(2)}</span>{" "}
                   <span className="text-[13px] text-slate-300">
                     one-time · ≈ ${(pack.priceUsd / pack.credits).toFixed(2)} per credit
                   </span>
