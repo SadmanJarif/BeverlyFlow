@@ -881,13 +881,22 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
       operatingSystem: "Web",
       url: pageUrl,
       description: config.description,
-      offers: PLANS.map((p) => ({
-        "@type": "Offer",
-        name: p.name,
-        price: String(p.monthlyUsd),
-        priceCurrency: "USD",
-        url: pageUrl,
-      })),
+      offers: PLANS.flatMap((p) => [
+        {
+          "@type": "Offer",
+          name: `${p.name} monthly (${p.credits.toLocaleString()} credits/month)`,
+          price: String(p.monthlyUsd),
+          priceCurrency: "USD",
+          url: pageUrl,
+        },
+        {
+          "@type": "Offer",
+          name: `${p.name} yearly ($${p.yearlyMonthlyUsd}/month billed yearly, ${p.credits.toLocaleString()} credits/month)`,
+          price: String(p.yearlyTotalUsd),
+          priceCurrency: "USD",
+          url: pageUrl,
+        },
+      ]),
     });
     graph.push(buildBreadcrumbs(canonicalPath, "Pricing"));
   } else if (canonicalPath === "/blog") {

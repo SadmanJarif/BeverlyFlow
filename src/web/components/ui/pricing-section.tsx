@@ -165,7 +165,7 @@ const PricingSwitch = ({
           <span className="relative flex items-center gap-2">
             Yearly
             <span className="rounded-full bg-[#6c47ff]/25 border border-[#a78bfa]/40 px-2 py-0.5 text-[11px] font-semibold text-[#e9d5ff]">
-              Save 26%
+              Save up to 26%
             </span>
           </span>
         </button>
@@ -340,7 +340,7 @@ export default function PricingSection({
                     </div>
                     {isYearly ? (
                       <p className="text-xs font-medium text-[#c4b5fd] mt-1 tabular-nums">
-                        ${plan.yearlyMonthlyUsd}/mo billed yearly (save 26%)
+                        ${plan.yearlyMonthlyUsd}/mo billed yearly (save {Math.round((1 - plan.yearlyMonthlyUsd / plan.price) * 100)}%) — same {plan.credits.toLocaleString()} credits/month
                       </p>
                     ) : (
                       <p className="text-xs font-medium text-slate-400 mt-1">
