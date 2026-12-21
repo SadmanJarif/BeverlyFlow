@@ -149,13 +149,13 @@ export const TOOL_LANDING_LINKS = [
 export const SEO_PAGES: Record<string, SeoPageConfig> = {
   "/": {
     path: "/",
-    title: "BeverlyFlow — Clean Hidden AI Watermarks & C2PA Metadata",
+    title: "BeverlyFlow — AI Metadata Inspector & Privacy Cleaner for Your Own Files",
     description:
-      "Inspect files in your browser, strip C2PA Content Credentials and XMP/EXIF headers, remove visible corner sparkles, and run diffusion regeneration to disrupt SynthID-class signals.",
-    eyebrow: "BeverlyFlow Watermark Cleaner",
-    h1: "Stop Platforms Flagging Your AI Images & Videos",
+      "Inspect your own files in your browser and manage embedded C2PA, XMP and EXIF metadata for privacy before sharing. For media you own or have permission to edit; disclosure duties still apply.",
+    eyebrow: "BeverlyFlow Metadata Privacy Tools",
+    h1: "Know and Control the Metadata in Your Own Files",
     subhead:
-      "Strip C2PA Content Credentials in your browser and run low-strength diffusion regeneration to disrupt invisible AI watermarks like SynthID before publishing.",
+      "Check what C2PA, XMP and EXIF data your own images and videos carry, remove private metadata before sharing, and keep honest AI disclosure where platforms or law require it.",
     mediaTabs: ["image", "video"],
     faqs: HOME_FAQS,
     relatedLinks: TOOL_LANDING_LINKS,
@@ -165,8 +165,8 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     title: "Plans & Pricing | BeverlyFlow",
     description:
       "Start with 3 free credits—no card needed. $1 one-day trial, plans from $9/mo, or one-time credit packs from $9 with no subscription.",
-    h1: "Stop getting flagged as AI content.",
-    highlight: "AI content.",
+    h1: "Simple pricing for metadata privacy tools.",
+    highlight: "metadata privacy tools.",
     eyebrow: "Pricing",
     lastmod: "2026-12-18",
     subhead:
@@ -598,8 +598,13 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       "Responsible-use rules for BeverlyFlow: only process media you own or have permission to edit, and never use our tools for fraud or non-consensual deepfakes.",
     h1: "Acceptable Use Policy",
     subhead: "Responsible-use standards for all BeverlyFlow tools and APIs.",
-    lastmod: "2026-12-06",
-    faqs: [],
+    lastmod: "2026-12-21",
+    faqs: [
+      { question: "What is BeverlyFlow for?", answer: "BeverlyFlow helps creators inspect and manage metadata (C2PA, XMP, EXIF) in media they own or have permission to edit, for privacy and accurate provenance reporting before sharing." },
+      { question: "What uses are prohibited?", answer: "Do not use BeverlyFlow to remove another person's watermark or attribution, pass off someone else's work as your own, evade legally or platform-required AI disclosure, commit fraud or impersonation, or create non-consensual deepfakes. Accounts that do so may be suspended." },
+      { question: "Does cleaning metadata remove my disclosure duty?", answer: "No. If a platform, client, employer or law requires you to disclose AI-generated or AI-edited content, you must still disclose it. BeverlyFlow does not guarantee any platform labelling outcome." },
+      { question: "Whose files may I process?", answer: "Only files you created, own, or have documented permission to edit. You are responsible for rights, consent and disclosure for every file you process." },
+    ],
     relatedLinks: [],
   },
   "/dmca": {
