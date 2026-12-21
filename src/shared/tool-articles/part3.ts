@@ -4,7 +4,7 @@ export const TOOL_ARTICLES_PART_3: ToolArticle[] = [
   {
     slug: "batch",
     path: "/tools/batch",
-    seoTitle: "Batch AI Watermark & Metadata Cleaner (20× ZIP) | BeverlyFlow",
+    seoTitle: "Batch Image Metadata Cleaner (20× ZIP) | BeverlyFlow",
     seoDescription:
       "Clean up to 20 AI images in one queue, retry failed items individually, preserve original PNG/JPG/WebP formats, and download everything in a single ZIP.",
     primaryKeyword: "batch AI watermark remover online",
@@ -164,7 +164,7 @@ export const TOOL_ARTICLES_PART_3: ToolArticle[] = [
   {
     slug: "video-watermark-remover",
     path: "/tools/video-watermark-remover",
-    seoTitle: "AI Video Watermark & SynthID Cleaner | BeverlyFlow",
+    seoTitle: "Video Metadata Privacy Cleaner — C2PA & EXIF | BeverlyFlow",
     seoDescription:
       "Clean C2PA container metadata and disrupt invisible SynthID watermarks in MP4, MOV, and WebM AI videos right in your browser with FFmpeg WASM.",
     primaryKeyword: "remove watermark from video AI",

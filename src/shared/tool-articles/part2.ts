@@ -4,7 +4,7 @@ export const TOOL_ARTICLES_PART_2: ToolArticle[] = [
   {
     slug: "ai-detection-cleaner",
     path: "/tools/ai-detection-cleaner",
-    seoTitle: "AI Detection Cleaner — Strip C2PA & Clean Pixels | BeverlyFlow",
+    seoTitle: "Image Texture & Metadata Cleaner | BeverlyFlow",
     seoDescription:
       "Clean embedded AI provenance headers, corner emblems, and high-frequency watermark artifacts from images you own in one transparent workflow.",
     primaryKeyword: "AI image detection cleaner",

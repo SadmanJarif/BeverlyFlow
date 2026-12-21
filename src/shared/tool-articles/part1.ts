@@ -328,7 +328,7 @@ export const TOOL_ARTICLES_PART_1: ToolArticle[] = [
   {
     slug: "gemini-logo-remover",
     path: "/tools/gemini-logo-remover",
-    seoTitle: "Gemini Watermark & Sparkle Remover Online | BeverlyFlow",
+    seoTitle: "Gemini Corner Mark & Metadata Cleaner | BeverlyFlow",
     seoDescription:
       "Remove the bottom-right Gemini sparkle logo cleanly with mask-composited edge inpainting while keeping 97%+ of your original pixels untouched.",
     primaryKeyword: "how to remove Gemini watermark from image",
@@ -489,7 +489,7 @@ export const TOOL_ARTICLES_PART_1: ToolArticle[] = [
   {
     slug: "synthid-remover",
     path: "/tools/synthid-remover",
-    seoTitle: "SynthID Watermark Remover — Pixel & Metadata Cleaner | BeverlyFlow",
+    seoTitle: "Image Metadata Privacy Cleaner — C2PA & EXIF Inspector | BeverlyFlow",
     seoDescription:
       "Clean invisible SynthID-class pixel signals and strip C2PA/EXIF headers using controlled low-strength edge diffusion while preserving image sharpness.",
     primaryKeyword: "remove SynthID watermark",
