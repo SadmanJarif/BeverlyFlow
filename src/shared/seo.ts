@@ -164,11 +164,11 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     path: "/pricing",
     title: "Plans & Pricing | BeverlyFlow",
     description:
-      "Start with 3 free credits—no card needed. $1 one-day trial, plans from $9/mo, or one-time credit packs from $9 with no subscription.",
+      "Start with 3 free credits—no card needed. $1 one-day trial, plans from $9/mo, or one-time credit packs from $4.90 (80 credits) with no subscription.",
     h1: "Simple pricing for metadata privacy tools.",
     highlight: "metadata privacy tools.",
     eyebrow: "Pricing",
-    lastmod: "2026-12-18",
+    lastmod: "2026-12-22",
     subhead:
       "Every new account gets 3 free credits. Upgrade with a $1 one-day trial, a monthly plan, or a one-time credit pack with no subscription when you need ongoing removals, API, or MCP access.",
     faqs: [

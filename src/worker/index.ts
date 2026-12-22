@@ -377,7 +377,7 @@ app.get("/llms.txt", (c) => {
 
 > ${BRAND.tagline}
 
-BeverlyFlow is an edge-native image cleaning, C2PA/EXIF/XMP metadata stripping, visible watermark removal, and SynthID-disrupting diffusion regeneration platform running on Cloudflare Workers.
+BeverlyFlow is an AI metadata inspector and privacy cleaner for your own files: it checks C2PA, XMP and EXIF metadata in the browser, helps remove private metadata before sharing, and offers credit-based cleaning tools, a REST API and an MCP server on Cloudflare Workers. Use it only for media you own or have permission to edit; AI disclosure duties still apply.
 
 ## Key Capabilities
 - **Free Browser Detector & C2PA Stripper**: Inspect PNG caBX/jumb/iTXt and JPEG APP11/EXIF/XMP markers locally in the browser with confidence breakdown before uploading. Lossless PNG output preserved.
