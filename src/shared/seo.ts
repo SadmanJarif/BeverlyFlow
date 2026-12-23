@@ -151,7 +151,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     path: "/",
     title: "BeverlyFlow — AI Metadata Inspector & Privacy Cleaner for Your Own Files",
     description:
-      "Inspect your own files in your browser and manage embedded C2PA, XMP and EXIF metadata for privacy before sharing. For media you own or have permission to edit; disclosure duties still apply.",
+      "Inspect C2PA, XMP and EXIF metadata in your own files, free in your browser, and clean private metadata before sharing. Start with 3 free credits.",
     eyebrow: "BeverlyFlow Metadata Privacy Tools",
     h1: "Know and Control the Metadata in Your Own Files",
     subhead:
@@ -646,6 +646,27 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       { path: "/tools/metadata-inspector", label: "Free Metadata Inspector", desc: "Check C2PA, EXIF and XMP signals in your own file before cleaning." },
       { path: "/pricing", label: "Plans & Pricing", desc: "Start free with 3 credits; one-time packs and subscriptions explained." },
       { path: "/blog/ai-info-labels-and-synthid-guide", label: "AI Labels, C2PA & SynthID Guide", desc: "How AI info labels work and what metadata cleaning can and cannot do." },
+    ],
+  },
+  "/about": {
+    path: "/about",
+    title: "About BeverlyFlow | Metadata Privacy Tools by HeyDots",
+    description:
+      "BeverlyFlow is a metadata inspector and privacy cleaner by HeyDots (Bangladesh): check C2PA, XMP and EXIF in your own files free in your browser, clean before sharing.",
+    h1: "About BeverlyFlow",
+    subhead:
+      "BeverlyFlow helps creators, photographers and teams see exactly what metadata their own images and videos carry — C2PA Content Credentials, XMP packets, EXIF headers and GPS location — and remove private metadata before sharing. Scanning runs locally in your browser; cleaning is credit-based with honest limits.",
+    lastmod: "2026-12-23",
+    faqs: [
+      { question: "Who operates BeverlyFlow?", answer: "BeverlyFlow is operated by HeyDots (Sadman Mubassir Jarif, Bangladesh). Support: sadmanmubassir@gmail.com or the contact page; billing questions should include your account email and transaction ID." },
+      { question: "What does BeverlyFlow do, exactly?", answer: "It inspects your own files for C2PA, XMP and EXIF metadata in the browser for free, strips private metadata before sharing, and offers credit-based cleaning tools, a REST API and an MCP server. Use it only for media you own or have permission to edit; AI disclosure duties still apply." },
+      { question: "How much does BeverlyFlow cost?", answer: "Every new account gets 3 free credits with no card needed. One-time packs cost $4.90 for 80 credits, $9.90 for 250, or $19.90 for 600 with no subscription; monthly plans start at $9. Payment is by cryptocurrency via NOWPayments." },
+      { question: "Does BeverlyFlow guarantee a file will pass every detector?", answer: "No. Metadata stripping removes credentials and headers stored in the file, but invisible watermarks and platform classifiers evolve, so no outcome on any third-party platform is guaranteed. Keep your original file and follow each platform's AI disclosure rules." },
+    ],
+    relatedLinks: [
+      { path: "/tools/metadata-inspector", label: "Free Metadata Inspector", desc: "Check C2PA, EXIF and XMP signals in your own file before cleaning." },
+      { path: "/pricing", label: "Plans & Pricing", desc: "Start free with 3 credits; one-time packs from $4.90, plans from $9/mo." },
+      { path: "/contact", label: "Contact Support", desc: "Billing, API/MCP and privacy questions answered by the operator." },
     ],
   },
   "/ai-text-rewriter": {

@@ -46,6 +46,7 @@ function LegalShell({
           <Link to="/acceptable-use" className="hover:text-white underline">Acceptable Use</Link>
           <Link to="/dmca" className="hover:text-white underline">DMCA</Link>
           <Link to="/disclaimer" className="hover:text-white underline">Disclaimer</Link>
+          <Link to="/about" className="hover:text-white underline">About</Link>
           <Link to="/contact" className="hover:text-white underline">Contact</Link>
         </nav>
       </div>
@@ -473,6 +474,51 @@ export function DisclaimerPage() {
       <p>
         Features labeled &ldquo;Coming soon&rdquo; are in active
         development and are not part of current live service commitments.
+      </p>
+    </LegalShell>
+  );
+}
+
+export function AboutPage() {
+  return (
+    <LegalShell
+      title="About BeverlyFlow"
+      description="BeverlyFlow is a metadata inspector and privacy cleaner by HeyDots (Bangladesh): check C2PA, XMP and EXIF in your own files free in your browser, clean before sharing."
+      path="/about"
+    >
+      <p>
+        <strong>BeverlyFlow</strong> helps creators, photographers and teams see exactly what
+        metadata their own images and videos carry — C2PA Content Credentials, XMP packets, EXIF
+        headers and GPS location — and remove private metadata before sharing. Scanning runs
+        locally in your browser; cleaning is credit-based with honest limits.
+      </p>
+      <h2>Who operates BeverlyFlow?</h2>
+      <p>
+        BeverlyFlow is operated by <strong>{OPERATOR_NAME}</strong> ({OWNER_NAME}, Bangladesh).
+        Support is at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or via the{" "}
+        <Link to="/contact">contact page</Link>; billing questions should include your account
+        email and transaction ID.
+      </p>
+      <h2>What does BeverlyFlow do, exactly?</h2>
+      <p>
+        It inspects your own files for C2PA, XMP and EXIF metadata in the browser for free, strips
+        private metadata before sharing, and offers credit-based cleaning tools, a REST API and an
+        MCP server. Use it only for media you own or have permission to edit; AI disclosure duties
+        still apply.
+      </p>
+      <h2>How much does it cost?</h2>
+      <p>
+        Every new account gets 3 free credits with no card needed. One-time packs cost $4.90 for 80
+        credits, $9.90 for 250, or $19.90 for 600 with no subscription; monthly plans start at $9.
+        Payment is by cryptocurrency via NOWPayments. See <Link to="/pricing">pricing</Link>.
+      </p>
+      <h2>Honest limits</h2>
+      <p>
+        Metadata stripping removes credentials and headers stored in the file, but invisible
+        watermarks and platform classifiers evolve, so no outcome on any third-party platform is
+        guaranteed. Keep your original file and follow each platform&rsquo;s AI disclosure rules.
+        Start with the free <Link to="/tools/metadata-inspector">metadata inspector</Link>.
       </p>
     </LegalShell>
   );

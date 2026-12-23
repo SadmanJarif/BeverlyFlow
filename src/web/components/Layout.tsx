@@ -61,6 +61,7 @@ const FOOTER_COLS = [
       { label: "Cookies", to: "/cookie-policy" },
       { label: "DMCA", to: "/dmca" },
       { label: "Disclaimer", to: "/disclaimer" },
+      { label: "About", to: "/about" },
       { label: "Contact", to: "/contact" },
     ],
   },

@@ -150,6 +150,9 @@ const DisclaimerPage = lazyWithRetry(() =>
 const ContactPage = lazyWithRetry(() =>
   import("./pages/LegalPages").then((m) => ({ default: m.ContactPage }))
 );
+const AboutPage = lazyWithRetry(() =>
+  import("./pages/LegalPages").then((m) => ({ default: m.AboutPage }))
+);
 const AdminPage = lazyWithRetry(() =>
   import("./pages/AdminPage").then((m) => ({ default: m.AdminPage }))
 );
@@ -207,6 +210,7 @@ export function App() {
                 <Route path="/acceptable-use" element={<AcceptableUsePage />} />
                 <Route path="/dmca" element={<DmcaPage />} />
                 <Route path="/disclaimer" element={<DisclaimerPage />} />
+                <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
 
                 <Route path="/admin" element={<AdminPage />} />
