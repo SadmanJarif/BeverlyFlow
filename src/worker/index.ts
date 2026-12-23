@@ -504,6 +504,7 @@ const KNOWN_SPA_PATHS = new Set([
   "/acceptable-use",
   "/dmca",
   "/disclaimer",
+  "/about",
   "/contact",
   ...TOOL_LANDING_PATHS,
 ]);
