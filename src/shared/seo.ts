@@ -5,7 +5,7 @@ import {
   getBlogWordCount,
   stripInlineMarkdown,
 } from "./blog";
-import { BRAND, PLANS } from "./config";
+import { BRAND, CREDIT_PACKS, PLANS } from "./config";
 
 export interface FaqItem {
   question: string;
@@ -168,7 +168,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     h1: "Simple pricing for metadata privacy tools.",
     highlight: "metadata privacy tools.",
     eyebrow: "Pricing",
-    lastmod: "2026-12-22",
+    lastmod: "2026-12-23",
     subhead:
       "Every new account gets 3 free credits. Upgrade with a $1 one-day trial, a monthly plan, or a one-time credit pack with no subscription when you need ongoing removals, API, or MCP access.",
     faqs: [
@@ -846,6 +846,13 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
     name: BRAND.name,
     url: BRAND.url,
     logo: `${BRAND.url}/logo-512.png`,
+    description: BRAND.tagline,
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: BRAND.supportEmail,
+      contactType: "customer support",
+      url: `${BRAND.url}/contact`,
+    },
   };
 
   if (canonicalPath === "/") {
@@ -881,7 +888,8 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
       operatingSystem: "Web",
       url: pageUrl,
       description: config.description,
-      offers: PLANS.flatMap((p) => [
+      offers: [
+        ...PLANS.flatMap((p) => [
         {
           "@type": "Offer",
           name: `${p.name} monthly (${p.credits.toLocaleString()} credits/month)`,
@@ -896,7 +904,15 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
           priceCurrency: "USD",
           url: pageUrl,
         },
-      ]),
+        ]),
+        ...CREDIT_PACKS.map((pack) => ({
+          "@type": "Offer",
+          name: `One-time credit pack (${pack.credits} credits, never expires, no subscription)`,
+          price: pack.priceUsd.toFixed(2),
+          priceCurrency: "USD",
+          url: pageUrl,
+        })),
+      ],
     });
     graph.push(buildBreadcrumbs(canonicalPath, "Pricing"));
   } else if (canonicalPath === "/blog") {
