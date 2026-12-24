@@ -305,8 +305,23 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "Yes. Scanning and browser-side metadata stripping are free, and every new account gets 3 free credits plus 1 daily refill credit for paid passes like visible logo removal or Deep Clean.",
       },
+      {
+        question: "How much does it cost to clean one Instagram photo with BeverlyFlow?",
+        answer:
+          "Checking and stripping C2PA/XMP/EXIF metadata in your browser is free. A paid image pass uses 3-5 credits, so on the $4.90 one-time pack (80 credits, no subscription, credits never expire) one paid pass costs about $0.18-$0.31. New accounts also start with 3 free credits and get 1 free refill credit on later days, so the first paid pass can cost $0.",
+      },
+      {
+        question: "What are the exact steps before posting to Instagram?",
+        answer:
+          "1) Scan the export to see which C2PA, IPTC, XMP or EXIF tags it carries. 2) Strip those headers in your browser and download the cleaned file (PNG stays lossless, JPEG exports at 95% quality, dimensions unchanged). 3) Optionally run a paid Deep Clean pass if you also want texture regeneration. 4) Upload the cleaned export, not the original. Keep the original file as your backup, and keep any AI disclosure that Instagram rules or the law require for your post.",
+      },
+      {
+        question: "Will cleaning metadata guarantee no AI Info label?",
+        answer:
+          "No. Removing C2PA/IPTC/XMP/EXIF headers removes the file-metadata signals Instagram reads at upload, but Meta can also use other detection signals, and no tool can guarantee a label decision. BeverlyFlow shows you exactly which tags were in your file and which were removed, so you can verify the cleaned export yourself before posting.",
+      },
     ],
-    lastmod: "2026-12-19",
+    lastmod: "2026-12-24",
     relatedLinks: [
       ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-info-from-instagram-post"),
       {
