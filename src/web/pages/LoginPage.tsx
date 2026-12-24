@@ -512,15 +512,13 @@ export function LoginPage({ variant = "login" }: LoginPageProps) {
                   Automated password reset emails are currently unavailable. Contact our support
                   team and we&apos;ll help you regain access quickly.
                 </p>
-                <a
-                  href={`mailto:${BRAND.supportEmail}?subject=${encodeURIComponent(
-                    `${BRAND.name} password reset request`
-                  )}`}
+                <Link
+                  to="/contact"
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6c47ff] to-fuchsia-500 px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110"
                 >
                   <Mail className="h-4 w-4" />
-                  Email {BRAND.supportEmail}
-                </a>
+                  Contact support
+                </Link>
               </div>
             )}
 

@@ -89,7 +89,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "What is your refund policy?",
     answer:
-      "Failed jobs refund their credits automatically. For plan trials or unused billing periods, you can request a refund within 3 days by emailing sadmanmubassir@gmail.com—see our Refund Policy for details.",
+      "Failed jobs refund their credits automatically. For plan trials or unused billing periods, you can request a refund within 3 days via the contact page at beverlyflow.xyz/contact—see our Refund Policy for details.",
   },
   {
     question: "What is the difference between SynthID and C2PA?",
@@ -195,7 +195,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       {
         question: "Is there a refund policy?",
         answer:
-          "Failed removals automatically refund their credits. Unused plan purchases can be reviewed within 3 days—email sadmanmubassir@gmail.com.",
+          "Failed removals automatically refund their credits. Unused plan purchases can be reviewed within 3 days via the contact page at beverlyflow.xyz/contact.",
       },
     ],
     relatedLinks: TOOL_LANDING_LINKS,
@@ -653,7 +653,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     subhead: "Reach our support team directly or submit a message online.",
     lastmod: "2026-12-21",
     faqs: [
-      { question: "How do I contact BeverlyFlow support?", answer: "Email sadmanmubassir@gmail.com or use the contact form on this page. Include your account email and, for billing questions, your payment receipt or transaction ID." },
+      { question: "How do I contact BeverlyFlow support?", answer: "Use the contact form on this page. Include your account email and, for billing questions, your payment receipt or transaction ID." },
       { question: "What should I include in a billing question?", answer: "Your account email, the plan or credit pack purchased, the payment date and the transaction or invoice ID, so support can match the payment to your account." },
       { question: "Where do I get API or MCP help?", answer: "See the Developers and MCP pages for REST API v1 and MCP server setup, then contact support with your API key prefix (never the full key) and the error message you received." },
     ],
@@ -673,7 +673,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       "BeverlyFlow helps creators, photographers and teams see exactly what metadata their own images and videos carry — C2PA Content Credentials, XMP packets, EXIF headers and GPS location — and remove private metadata before sharing. Scanning runs locally in your browser; cleaning is credit-based with honest limits.",
     lastmod: "2026-12-23",
     faqs: [
-      { question: "Who operates BeverlyFlow?", answer: "BeverlyFlow is operated by HeyDots (Sadman Mubassir Jarif, Bangladesh). Support: sadmanmubassir@gmail.com or the contact page; billing questions should include your account email and transaction ID." },
+      { question: "Who operates BeverlyFlow?", answer: "BeverlyFlow is operated by HeyDots (Sadman Mubassir Jarif, Bangladesh). Support is via the contact page; billing questions should include your account email and transaction ID." },
       { question: "What does BeverlyFlow do, exactly?", answer: "It inspects your own files for C2PA, XMP and EXIF metadata in the browser for free, strips private metadata before sharing, and offers credit-based cleaning tools, a REST API and an MCP server. Use it only for media you own or have permission to edit; AI disclosure duties still apply." },
       { question: "How much does BeverlyFlow cost?", answer: "Every new account gets 3 free credits with no card needed. One-time packs cost $4.90 for 80 credits, $9.90 for 250, or $19.90 for 600 with no subscription; monthly plans start at $9. Payment is by cryptocurrency via NOWPayments." },
       { question: "Does BeverlyFlow guarantee a file will pass every detector?", answer: "No. Metadata stripping removes credentials and headers stored in the file, but invisible watermarks and platform classifiers evolve, so no outcome on any third-party platform is guaranteed. Keep your original file and follow each platform's AI disclosure rules." },
@@ -885,7 +885,6 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
     description: BRAND.tagline,
     contactPoint: {
       "@type": "ContactPoint",
-      email: BRAND.supportEmail,
       contactType: "customer support",
       url: `${BRAND.url}/contact`,
     },

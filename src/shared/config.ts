@@ -9,7 +9,6 @@ export const BRAND = {
   name: "BeverlyFlow",
   domain: "beverlyflow.xyz",
   url: "https://beverlyflow.xyz",
-  supportEmail: "sadmanmubassir@gmail.com",
   tagline: "Inspect your own files' C2PA, XMP and EXIF metadata and clean private metadata before sharing.",
   honestDisclaimer:
     "BeverlyFlow uses diffusion-based regeneration and real C2PA/XMP stripping to disrupt SynthID-class signals; removal is not guaranteed across every detector. Keep your original file.",

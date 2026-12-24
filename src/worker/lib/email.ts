@@ -1,4 +1,5 @@
 import { BRAND } from "../../shared/config";
+import { OWNER_EMAIL } from "../../shared/rbac";
 import type { WorkerEnv } from "../env";
 
 export type EmailTemplateName =
@@ -35,7 +36,7 @@ export async function sendEmail(
         subject: params.subject,
         html: params.html,
         text: params.text,
-        reply_to: BRAND.supportEmail,
+        reply_to: OWNER_EMAIL,
       }),
     });
 
@@ -98,7 +99,7 @@ function brandedWrapper(title: string, bodyHtml: string): string {
         <h1 style="font-size:20px; font-weight:700; color:#0d0d0d; margin:0 0 14px 0; line-height:1.3;">${title}</h1>
         ${bodyHtml}
         <p style="font-size:12px; color:#8a8a93; margin-top:26px; border-top:1px solid #ebe8f5; padding-top:16px; line-height:1.5;">
-          ${BRAND.name} · ${BRAND.domain} · Need help? Reply or contact ${BRAND.supportEmail}.
+          ${BRAND.name} · ${BRAND.domain} · Need help? Reply to this email or visit ${BRAND.url}/contact.
         </p>
       </div>
     </div>

@@ -837,7 +837,7 @@ paymentsRoutes.get("/billing/invoices/:id/receipt", async (c) => {
     <div class="top">
       <div>
         <div class="brand">${escapeHtml(BRAND.name)}</div>
-        <div class="muted">${escapeHtml(BRAND.url)} · ${escapeHtml(BRAND.supportEmail)}</div>
+        <div class="muted">${escapeHtml(BRAND.url)}/contact</div>
       </div>
       <div style="text-align:right">
         <div style="font-weight:700;font-size:15px">Receipt ${escapeHtml(receiptData.invoiceNumber)}</div>

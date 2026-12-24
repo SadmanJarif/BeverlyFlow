@@ -398,7 +398,7 @@ BeverlyFlow is an AI metadata inspector and privacy cleaner for your own files: 
 - BeverlyFlow checks and cleans AI image metadata: C2PA Content Credentials, XMP, EXIF (including GPS) and IPTC signals, plus visible corner logos and SynthID-class invisible watermarks.
 - Scanning and metadata stripping run locally in the browser; files are uploaded only for a server-side Deep Clean, and website jobs auto-delete after 24 hours.
 - Honest limit: metadata cleaning removes container signals, but no tool can guarantee a platform will not apply an AI label, because platforms also use visual detection.
-- New accounts get 3 free credits with no card required. Support: sadmanmubassir@gmail.com. Contact page: ${base}/contact
+- New accounts get 3 free credits with no card required. Support via the contact page: ${base}/contact
 
 ## Important URLs
 - Home & Live Editor: ${base}/

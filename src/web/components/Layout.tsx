@@ -257,12 +257,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 >
                   {me?.authenticated ? "Open dashboard" : "Try free"}
                 </Link>
-                <a
-                  href={`mailto:${BRAND.supportEmail}`}
+                <Link
+                  to="/contact"
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/[0.14] bg-white/[0.07] px-4 text-[13px] font-medium text-white transition-all hover:-translate-y-0.5 hover:border-white/[0.28] hover:bg-white/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8] motion-reduce:hover:translate-y-0"
                 >
-                  Email support
-                </a>
+                  Contact support
+                </Link>
               </div>
 
               {SOCIALS.length > 0 && (

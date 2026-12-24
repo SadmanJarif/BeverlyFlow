@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Check, Loader2, Mail, Send } from "lucide-react";
+import { Check, Loader2, Send } from "lucide-react";
 import { BRAND } from "../../shared/config";
 import { SeoHead } from "../components/SeoHead";
 
 const EFFECTIVE_DATE = "December 6, 2026";
 const OPERATOR_NAME = "HeyDots";
 const OWNER_NAME = "Sadman Mubassir Jarif";
-const CONTACT_EMAIL = "sadmanmubassir@gmail.com";
 
 function LegalShell({
   title,
@@ -73,8 +72,8 @@ export function TermsPage() {
       <p>
         You must be at least 13 years old (or 16 years old in the European Economic Area) to create
         an account. You are responsible for safeguarding your login credentials and any{" "}
-        <code>bf_</code> API keys issued under your account. Promptly notify{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> if you suspect unauthorized access.
+        <code>bf_</code> API keys issued under your account. Promptly notify us via the{" "}
+        <Link to="/contact">contact page</Link> if you suspect unauthorized access.
       </p>
 
       <h2>2. Plans, Prepaid Periods &amp; Credits</h2>
@@ -135,8 +134,8 @@ export function TermsPage() {
 
       <h2>9. Contact</h2>
       <p>
-        Questions regarding these Terms may be directed to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Questions regarding these Terms may be directed via our{" "}
+        <Link to="/contact">contact page</Link>.
       </p>
     </LegalShell>
   );
@@ -212,7 +211,7 @@ export function PrivacyPage() {
         Account records and billing invoices are retained while your account is active and as
         required for tax and accounting compliance. Regardless of where you reside (including the EU,
         UK, and California), you have the right to access, correct, export, or delete your personal
-        data. Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to exercise any privacy
+        data. Contact us via the <Link to="/contact">contact page</Link> to exercise any privacy
         right; we respond within 30 days.
       </p>
 
@@ -220,7 +219,7 @@ export function PrivacyPage() {
       <p>
         BeverlyFlow is not intended for children under 13 years of age (or under 16 in the EU/EEA).
         We do not knowingly collect personal information from children. If you believe a minor has
-        created an account, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> for
+        created an account, contact us via the <Link to="/contact">contact page</Link> for
         immediate removal.
       </p>
     </LegalShell>
@@ -278,7 +277,7 @@ export function RefundPage() {
       <h2>5. How to Request a Refund</h2>
       <ol>
         <li>
-          Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the email address on
+          Contact us via the <Link to="/contact">contact page</Link>, mentioning the email address on
           your BeverlyFlow account.
         </li>
         <li>Include your invoice number (e.g. <code>BF-2026...</code>) and NOWPayments reference.</li>
@@ -323,7 +322,7 @@ export function FulfillmentPage() {
       <h2>3. Delayed Settlement Support</h2>
       <p>
         If your crypto transfer has confirmed on-chain but your balance has not updated within 30
-        minutes, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your invoice ID
+        minutes, contact us via the <Link to="/contact">contact page</Link> with your invoice ID
         for manual verification.
       </p>
     </LegalShell>
@@ -354,8 +353,8 @@ export function CookiePolicyPage() {
       <h2>3. Controlling Cookies</h2>
       <p>
         You can clear or block cookies at any time through your browser settings (Chrome, Safari,
-        Firefox, Edge). For privacy questions, email{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Firefox, Edge). For privacy questions, reach us via our{" "}
+        <Link to="/contact">contact page</Link>.
       </p>
     </LegalShell>
   );
@@ -400,8 +399,8 @@ export function AcceptableUsePage() {
       <h2>3. Enforcement</h2>
       <p>
         Violations of this Acceptable Use Policy result in immediate account suspension or permanent
-        termination without refund. Report abuse to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        termination without refund. Report abuse via our{" "}
+        <Link to="/contact">contact page</Link>.
       </p>
     </LegalShell>
   );
@@ -422,8 +421,8 @@ export function DmcaPage() {
       </p>
       <h2>1. Submitting a DMCA Takedown Notice</h2>
       <p>
-        Send a written notice to our designated copyright contact at{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> containing:
+        Send a written notice to our designated copyright contact via the{" "}
+        <Link to="/contact">contact page</Link> containing:
       </p>
       <ol>
         <li>Your physical or electronic signature and full contact details.</li>
@@ -440,8 +439,8 @@ export function DmcaPage() {
       </ol>
       <h2>2. Counter-Notice Procedure</h2>
       <p>
-        If your account or material was removed by mistake, you may send a written counter-notice to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> identifying the material, stating
+        If your account or material was removed by mistake, you may send a written counter-notice via the{" "}
+        <Link to="/contact">contact page</Link> identifying the material, stating
         under penalty of perjury that removal was a mistake, and providing your consent to
         jurisdiction.
       </p>
@@ -495,8 +494,7 @@ export function AboutPage() {
       <h2>Who operates BeverlyFlow?</h2>
       <p>
         BeverlyFlow is operated by <strong>{OPERATOR_NAME}</strong> ({OWNER_NAME}, Bangladesh).
-        Support is at{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or via the{" "}
+        Support is via the{" "}
         <Link to="/contact">contact page</Link>; billing questions should include your account
         email and transaction ID.
       </p>
@@ -565,12 +563,7 @@ export function ContactPage() {
     >
       <p>
         Need help with billing, refunds, API integration, or privacy requests? Reach{" "}
-        <strong>{OPERATOR_NAME}</strong> directly at{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 font-semibold">
-          <Mail className="h-4 w-4" />
-          {CONTACT_EMAIL}
-        </a>{" "}
-        or send a message below.
+        <strong>{OPERATOR_NAME}</strong> by sending a message below.
       </p>
 
       {sent ? (
