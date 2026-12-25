@@ -467,8 +467,18 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "Yes. Scanning and browser-side metadata stripping are free, and every new account receives 3 free credits plus 1 daily refill credit for paid passes.",
       },
+      {
+        question: "How much does it cost to clean a TikTok image or clip with BeverlyFlow?",
+        answer:
+          "Checking and stripping C2PA and other metadata in your browser is free. A paid image pass uses 3-5 credits, so on the $4.90 one-time pack (80 credits, no subscription, credits never expire) one image pass costs about $0.18-$0.31. Browser-local video cleaning uses 10 credits per clip (up to 60s 1080p on paid plans), about $0.61 on the same pack. New accounts start with 3 free credits, so the first paid pass can cost $0.",
+      },
+      {
+        question: "What are the exact steps before uploading to TikTok?",
+        answer:
+          "1) Scan the image or clip to see which C2PA Content Credentials and other metadata it carries. 2) Strip those headers in your browser and download the cleaned export. 3) Optionally run a paid cleaning pass if you also want texture regeneration. 4) Upload the cleaned export to TikTok, not the original. TikTok reads Content Credentials automatically on upload, so the check has to happen before posting, and keep any AI disclosure that TikTok rules or the law require.",
+      },
     ],
-    lastmod: "2026-12-19",
+    lastmod: "2026-12-25",
     relatedLinks: [
       ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-generated-content-from-tiktok"),
       {
