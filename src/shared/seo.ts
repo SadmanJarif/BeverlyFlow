@@ -369,8 +369,18 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
         answer:
           "No. Dimensions and the 9:16 aspect ratio are preserved, PNG exports stay lossless, and JPEG exports use 95% quality with the AI metadata blocks removed.",
       },
+      {
+        question: "How much does it cost to clean one Instagram Story image with BeverlyFlow?",
+        answer:
+          "BeverlyFlow checks and strips C2PA, XMP and EXIF metadata from an Instagram Story image free in your browser. A paid BeverlyFlow image pass uses 3-5 credits, about $0.18-$0.31 on the $4.90 pack of 80 credits with no subscription. New BeverlyFlow accounts start with 3 free credits, so the first paid pass can cost $0.",
+      },
+      {
+        question: "What are the exact steps before sharing an Instagram Story?",
+        answer:
+          "1) Scan the vertical Story export in BeverlyFlow to see its C2PA and XMP tags. 2) Strip that container metadata free in your browser and download the cleaned 9:16 file. 3) Optionally run a paid BeverlyFlow pass for texture regeneration. 4) Share the cleaned export to Instagram Stories, not the original AI-editor export.",
+      },
     ],
-    lastmod: "2026-12-19",
+    lastmod: "2026-12-26",
     relatedLinks: [
       ...TOOL_LANDING_LINKS.filter((l) => l.path !== "/remove-ai-info-from-instagram-story"),
       {
