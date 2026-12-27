@@ -732,7 +732,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     h1: "All AI Image & Video Tools",
     subhead:
       "Every metadata hygiene and watermark cleaning utility in one honest workflow: inspect a file for C2PA Content Credentials, XMP and EXIF first, strip what you do not want to share, then clean visible logos or disrupt invisible SynthID-class signals before you post.",
-    lastmod: "2026-12-21",
+    lastmod: "2026-12-27",
     faqs: [
       {
         question: "Which BeverlyFlow tool should I use first?",
@@ -970,6 +970,39 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
       ],
     });
     graph.push(buildBreadcrumbs(canonicalPath, "Pricing"));
+  } else if (canonicalPath === "/tools") {
+    graph.push({
+      "@type": "SoftwareApplication",
+      name: `${BRAND.name} — ${config.h1}`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web",
+      url: pageUrl,
+      description: config.description,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    });
+    graph.push({
+      "@type": "ItemList",
+      name: "BeverlyFlow AI image and video tools",
+      numberOfItems: 10,
+      itemListElement: [
+        { name: "AI Image Metadata Remover", path: "/tools/metadata-remover" },
+        { name: "Metadata Inspector", path: "/tools/metadata-inspector" },
+        { name: "Gemini Logo Remover", path: "/tools/gemini-logo-remover" },
+        { name: "SynthID Remover", path: "/tools/synthid-remover" },
+        { name: "AI Detection Cleaner", path: "/tools/ai-detection-cleaner" },
+        { name: "AI Image Scan", path: "/tools/ai-image-scan" },
+        { name: "Image Resizer & Format Converter", path: "/tools/image-resizer-converter" },
+        { name: "Quality Report", path: "/tools/quality-report" },
+        { name: "Batch Cleaner", path: "/tools/batch" },
+        { name: "AI Video Watermark Remover", path: "/tools/video-watermark-remover" },
+      ].map((tool, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: tool.name,
+        url: `${BRAND.url}${tool.path}`,
+      })),
+    });
+    graph.push(buildBreadcrumbs(canonicalPath, "Tools"));
   } else if (canonicalPath === "/blog") {
     graph.push({
       "@type": "Blog",
