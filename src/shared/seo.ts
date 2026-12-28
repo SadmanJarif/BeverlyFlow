@@ -732,8 +732,20 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
     h1: "All AI Image & Video Tools",
     subhead:
       "Every metadata hygiene and watermark cleaning utility in one honest workflow: inspect a file for C2PA Content Credentials, XMP and EXIF first, strip what you do not want to share, then clean visible logos or disrupt invisible SynthID-class signals before you post.",
-    lastmod: "2026-12-27",
+    lastmod: "2026-12-28",
     faqs: [
+      {
+        question: "What is C2PA Content Credentials?",
+        answer: "C2PA Content Credentials are signed metadata manifests stored inside a file, recording who created or edited it and with what tool. For example, an AI-edited photo may carry a C2PA manifest in a JPEG APP11 JUMBF box or PNG caBX chunk, which platforms can read to apply an AI info label. BeverlyFlow's free inspector shows whether your own file carries one before you share it.",
+      },
+      {
+        question: "What is SynthID?",
+        answer: "SynthID is an invisible watermark that embeds statistical patterns directly across an image's pixel frequencies instead of in file headers. Unlike C2PA metadata, it can survive re-saving and cropping, so disrupting SynthID-class signals requires pixel regeneration rather than metadata stripping, and removal is never guaranteed because detection models evolve.",
+      },
+      {
+        question: "What is EXIF metadata?",
+        answer: "EXIF metadata is camera and capture information stored inside a photo file, such as device model, timestamp, settings and sometimes GPS location coordinates. It is useful for organising your own photos, but sharing a file with GPS EXIF intact can reveal where it was taken, so BeverlyFlow lets you inspect and clean private EXIF tags before posting.",
+      },
       {
         question: "Which BeverlyFlow tool should I use first?",
         answer: "Start with the free metadata inspector. It runs in your browser and shows whether your image or video carries C2PA Content Credentials, XMP packets, EXIF headers or GPS location data, so you know exactly what a platform or viewer could read before you decide what to clean.",
@@ -1001,6 +1013,37 @@ export function buildFaqJsonLd(config: SeoPageConfig): string {
         name: tool.name,
         url: `${BRAND.url}${tool.path}`,
       })),
+    });
+    graph.push({
+      "@type": "DefinedTermSet",
+      name: "AI image metadata glossary",
+      url: pageUrl,
+      hasDefinedTerm: [
+        {
+          "@type": "DefinedTerm",
+          name: "C2PA Content Credentials",
+          description:
+            "Signed metadata manifests stored inside a file, recording who created or edited it and with what tool; platforms can read them to apply an AI info label.",
+          url: pageUrl,
+          inDefinedTermSet: pageUrl,
+        },
+        {
+          "@type": "DefinedTerm",
+          name: "SynthID",
+          description:
+            "An invisible watermark that embeds statistical patterns directly across an image's pixel frequencies instead of in file headers, so it can survive re-saving and cropping.",
+          url: pageUrl,
+          inDefinedTermSet: pageUrl,
+        },
+        {
+          "@type": "DefinedTerm",
+          name: "EXIF metadata",
+          description:
+            "Camera and capture information stored inside a photo file, such as device model, timestamp, settings and sometimes GPS location coordinates.",
+          url: pageUrl,
+          inDefinedTermSet: pageUrl,
+        },
+      ],
     });
     graph.push(buildBreadcrumbs(canonicalPath, "Tools"));
   } else if (canonicalPath === "/blog") {
