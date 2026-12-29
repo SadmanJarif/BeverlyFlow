@@ -117,8 +117,8 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Never alters pixels outside the masked corner",
       "Works on standard Gemini / Nano Banana exports",
     ],
-    seoTitle: "Gemini Corner Mark & Metadata Cleaner | BeverlyFlow",
-    seoDescription: "Remove the visible bottom-right Gemini sparkle mark with a mask-respecting corner fix that leaves the rest of your image untouched.",
+    seoTitle: "Gemini Logo Remover: Sparkle Clean, 1 Credit | BeverlyFlow",
+    seoDescription: "Remove the Gemini corner sparkle logo without cropping or blurring your image — 97%+ of pixels stay untouched. 1 credit, 3 free to start. Try it free.",
     faqs: [
       {
         question: "Does it modify the whole image?",
