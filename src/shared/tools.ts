@@ -175,12 +175,20 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Resamples, adds micro-grain & strips C2PA/XMP",
       "Preserves original aspect ratio & resolution",
     ],
-    seoTitle: "Image Texture & Metadata Cleaner | BeverlyFlow",
-    seoDescription: "Reduce synthetic pixel artifacts and strip AI provenance headers with Quality or Strong cleaning passes.",
+    seoTitle: "Metadata & Texture Cleaner — 3 Credits | BeverlyFlow",
+    seoDescription: "Strip C2PA/XMP/EXIF headers free in your browser, then refresh image micro-textures for 3 credits. New accounts start with 3 free credits — try your first clean free.",
     faqs: [
       {
         question: "What is the difference between Quality and Strong mode?",
         answer: "Quality uses a gentler micro-texture pass to stay closest to your source; Strong applies deeper re-synthesis for stronger statistical disruption.",
+      },
+      {
+        question: "How much does the Image Texture & Metadata Cleaner cost?",
+        answer: "Metadata stripping is free in your browser. A full texture-cleaning pass costs 3 credits, and every new BeverlyFlow account starts with 3 free credits, so your first pass is free. After that, one-time credit packs start at $4.90 for 80 credits with no subscription — see beverlyflow.xyz/pricing.",
+      },
+      {
+        question: "Which BeverlyFlow tool should I use first?",
+        answer: "Start with the free AI Image Scan (beverlyflow.xyz/tools/ai-image-scan) to see what C2PA, XMP and EXIF headers your file carries. If you only need headers gone, the free Metadata Remover is enough. Use this cleaner when you also want the pixel micro-texture refreshed, and the Gemini Logo Remover when a visible corner sparkle needs repair.",
       },
     ],
   },
