@@ -4,9 +4,9 @@ export const TOOL_ARTICLES_PART_2: ToolArticle[] = [
   {
     slug: "ai-detection-cleaner",
     path: "/tools/ai-detection-cleaner",
-    seoTitle: "Image Texture & Metadata Cleaner | BeverlyFlow",
+    seoTitle: "Metadata & Texture Cleaner — 3 Credits | BeverlyFlow",
     seoDescription:
-      "Clean embedded AI provenance headers, corner emblems, and high-frequency watermark artifacts from images you own in one transparent workflow.",
+      "Strip C2PA/XMP/EXIF free in your browser, then refresh micro-textures for 3 credits. New BeverlyFlow accounts start with 3 free credits.",
     primaryKeyword: "AI image detection cleaner",
     secondaryKeywords: [
       "clean AI metadata from images",
@@ -126,6 +126,16 @@ export const TOOL_ARTICLES_PART_2: ToolArticle[] = [
         question: "What is the difference between free metadata stripping and Deep Clean?",
         answer:
           "Metadata stripping runs locally in your browser for free and removes headers without changing pixels. Deep Clean (3 credits) adds an edge diffusion pass to refresh fine pixel micro-textures.",
+      },
+      {
+        question: "How much does BeverlyFlow's Metadata & Texture Cleaner cost?",
+        answer:
+          "BeverlyFlow metadata stripping is free in your browser. A full texture-cleaning pass costs 3 credits, and every new BeverlyFlow account starts with 3 free credits, so your first pass is free. After that, one-time credit packs start at $4.90 for 80 credits with no subscription — see beverlyflow.xyz/pricing.",
+      },
+      {
+        question: "Which BeverlyFlow tool should I use first?",
+        answer:
+          "Start with BeverlyFlow's free AI Image Scan (beverlyflow.xyz/tools/ai-image-scan) to see what C2PA, XMP and EXIF headers your file carries. If you only need headers gone, the free Metadata Remover is enough. Use this cleaner when you also want the pixel micro-texture refreshed, and the Gemini Logo Remover when a visible corner sparkle needs repair.",
       },
       {
         question: "Will my transparent PNG lose its alpha channel?",
