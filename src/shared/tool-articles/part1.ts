@@ -167,9 +167,9 @@ export const TOOL_ARTICLES_PART_1: ToolArticle[] = [
   {
     slug: "metadata-inspector",
     path: "/tools/metadata-inspector",
-    seoTitle: "Free C2PA, EXIF & XMP Metadata Inspector | BeverlyFlow",
+    seoTitle: "Free C2PA Metadata Viewer & EXIF Inspector | BeverlyFlow",
     seoDescription:
-      "Inspect hidden C2PA Content Credentials, JUMBF manifests, EXIF camera tags, XMP prompts, and PNG chunks locally in your browser with zero upload.",
+      "Free C2PA metadata viewer: inspect Content Credentials, JUMBF manifests, EXIF camera tags, XMP prompts, and PNG chunks locally in your browser, zero upload, unlimited.",
     primaryKeyword: "C2PA metadata inspector online",
     secondaryKeywords: [
       "check image for C2PA credentials",
@@ -310,6 +310,16 @@ export const TOOL_ARTICLES_PART_1: ToolArticle[] = [
         question: "Does it detect invisible SynthID watermarks?",
         answer:
           "No header parser can read Google's proprietary SynthID pixel payload directly. Use our AI Image Scan for heuristic checks and SynthID Remover for pixel cleaning.",
+      },
+      {
+        question: "Is BeverlyFlow's Metadata Inspector a C2PA metadata viewer?",
+        answer:
+          "Yes. BeverlyFlow's Metadata Inspector is a free C2PA metadata viewer that reads Content Credentials, JUMBF manifests, caBX chunks, EXIF, and XMP directly in your browser with zero upload and no daily limit, so you can see exactly which provenance headers a PNG, JPEG, or WebP file carries before you publish it.",
+      },
+      {
+        question: "What should I do after viewing my image metadata?",
+        answer:
+          "If the viewer finds headers you do not want to share, strip them free with BeverlyFlow's Metadata Remover at /tools/metadata-remover, which rebuilds the file locally without changing pixels. If you also need pixel-level texture cleaning, that costs 3 credits, covered by the 3 free credits on a new account, with one-time packs from $4.90 at /pricing.",
       },
     ],
     relatedTools: [

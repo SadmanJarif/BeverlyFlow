@@ -860,6 +860,7 @@ export function getPageLastmod(path: string): string {
   if (path === "/" || path === "/pricing") return "2026-12-06";
   if (path === "/tools/gemini-logo-remover") return "2026-12-29";
   if (path === "/tools/ai-detection-cleaner") return "2026-12-31";
+  if (path === "/tools/metadata-inspector") return "2027-01-01";
   if (path.startsWith("/tools/")) return "2026-12-05";
   if ((TOOL_LANDING_PATHS as readonly string[]).includes(path)) return "2026-12-05";
   return "2026-12-06";
