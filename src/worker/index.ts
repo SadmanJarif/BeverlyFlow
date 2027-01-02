@@ -358,6 +358,25 @@ app.get("/robots.txt", (c) => {
     "Disallow: /admin",
     "Disallow: /dashboard",
     "",
+    "# User-triggered AI fetchers (a person asked the assistant to open this page)",
+    "User-agent: ChatGPT-User",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
+    "User-agent: Claude-User",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
+    "User-agent: Perplexity-User",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /admin",
+    "Disallow: /dashboard",
+    "",
     "User-agent: Bingbot",
     "Allow: /",
     "Disallow: /api/",
@@ -403,6 +422,8 @@ BeverlyFlow is an AI metadata inspector and privacy cleaner for your own files: 
 ## Important URLs
 - Home & Live Editor: ${base}/
 - All 10 Tools: ${base}/tools
+- Free C2PA Metadata Viewer & EXIF Inspector: ${base}/tools/metadata-inspector
+- About BeverlyFlow (who runs it): ${base}/about
 - Pricing: ${base}/pricing
 - REST API Guide: ${base}/developers
 - OpenAPI JSON Spec: ${base}/api/v1/openapi.json
